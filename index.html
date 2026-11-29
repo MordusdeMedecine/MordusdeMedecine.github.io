@@ -1473,6 +1473,29 @@ html[data-skin="soir"] #aud-body [style*="width:"][class*="bg-"],
 html[data-skin="soir"] #aud-body [style*="height:"][class*="bg-"]{background-color:#C9D1DC!important;color:#0B1222!important}
 html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-full{background-color:#8A6A4E!important}
 </style>
+<script>
+    // SEO par onglet : titre, description et adresse officielle propres à chaque page publique (invisible pour les visiteurs)
+    var MM_SEO = {
+        accueil: ['Mordus de Médecine – Magazine d’humour médical et anecdotes de garde', 'Mordus de Médecine, mon cahier de garde : le magazine d’humour médical d’Haïti. Anecdotes de garde, cas cliniques, jeux et numéros à lire pour les médecins, étudiants en médecine, infirmiers et passionnés de santé.', ''],
+        numeros: ['La pharmacie des numéros – Mordus de Médecine', 'Tous les numéros du magazine d’humour médical Mordus de Médecine. À consommer sans modération : aperçu gratuit, sans ordonnance.', '?tab=numeros'],
+        gratuit: ['Contenu gratuit : lire, jouer, partager – Mordus de Médecine', 'Un petit cadeau de la rédaction : cas cliniques, jeux et anecdotes de médecine à lire, à jouer et à partager. Aucune inscription nécessaire.', '?tab=gratuit'],
+        garde: ['Salle de garde : le mur des anecdotes – Mordus de Médecine', 'Les anecdotes de garde les plus drôles de médecins et d’étudiants en médecine, relues par l’équipe avant publication.', '?tab=garde'],
+        appreciation: ['Prise de température : vos avis – Mordus de Médecine', 'Les avis des lecteurs sur chaque numéro du magazine Mordus de Médecine : prenez la température de chaque numéro.', '?tab=appreciation']
+    };
+    function mmSeoSync(tab) {
+        try {
+            var d = MM_SEO[tab], pub = !!d; d = d || MM_SEO.accueil;
+            var url = 'https://mordus2med.com/' + d[2];
+            document.title = d[0];
+            var set = function (sel, val) { var e = document.querySelector(sel); if (e) e.setAttribute(e.tagName === 'LINK' ? 'href' : 'content', val); };
+            set('meta[name="description"]', d[1]); set('link[rel="canonical"]', url);
+            set('meta[property="og:url"]', url); set('meta[property="og:title"]', d[0]); set('meta[property="og:description"]', d[1]);
+            set('meta[name="twitter:title"]', d[0]); set('meta[name="twitter:description"]', d[1]);
+            set('meta[name="robots"]', pub ? 'index, follow, max-image-preview:large' : 'noindex, nofollow');
+        } catch (e) {}
+    }
+    (function () { var m = /^\?tab=([a-z]+)$/.exec(location.search); if (m && /^(numeros|gratuit|garde|appreciation)$/.test(m[1])) mmSeoSync(m[1]); })();
+    </script>
 </head>
 <body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen font-sans">
 <noscript><div style="padding:16px;font-family:sans-serif"><h1>Mordus de Médecine – Mon cahier de garde</h1><p>Le magazine d'humour médical : anecdotes de garde, cas cliniques, jeux et numéros à lire. Activez JavaScript pour utiliser le site.</p></div></noscript>
@@ -6262,7 +6285,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function switchTab(tab) {
             if (tab === 'admin' && !(currentUser && currentUser.role === 'admin')) tab = 'accueil';
             if (tab === 'accueil' && window.__vtLate) { window.__vtLate = false; setTimeout(() => { try { if (document.getElementById('tab-accueil') && !document.getElementById('tab-accueil').classList.contains('hidden')) vtMaybe(true); } catch (e) {} }, 1500); }
-            mmUrlSync(tab); try { sessionStorage.setItem('mm_tab', tab); } catch (e) {}
+            mmUrlSync(tab); mmSeoSync(tab); try { sessionStorage.setItem('mm_tab', tab); } catch (e) {}
             if (tab === 'dashboard' && currentUser) loadCurrentUser().then(() => { refreshUI(); renderDashboard(); });
             if (tab === 'appreciation') renderReviewsTab();
             if (tab === 'garde') { renderGarde(); gardeMarkSeen(); }
