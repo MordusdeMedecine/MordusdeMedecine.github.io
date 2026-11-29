@@ -9740,7 +9740,7 @@ show();
         // rechargement de la page : on revient à la section qu'on visitait (Mon dossier et Admin attendent que la connexion soit rétablie)
         window.addEventListener('load', () => {
             let saved = null, fromUrl = false;
-            try { const q = MM_TAB0; if (q === 'dashboard' || q === 'admin') { saved = q; fromUrl = true; } else if (!q) saved = sessionStorage.getItem('mm_tab'); } catch (e) {}
+            try { const q = MM_TAB0; if (q === 'dashboard' || q === 'admin') { saved = q; fromUrl = true; } else if (!q && !MM_CAS) saved = sessionStorage.getItem('mm_tab'); } catch (e) {}
             if (!saved || saved === 'accueil' || (!fromUrl && /^#/.test(location.hash) && location.hash.length > 1)) return;
             const priv = saved === 'dashboard' || saved === 'admin';
             let tries = 0;
