@@ -1847,8 +1847,10 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 <div data-adsec="chat" class="space-y-4 border-t border-slate-800 pt-6">
                     <h3 class="text-sm font-bold text-slate-200">💬 Chat avec la rédaction</h3>
                     <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-3">
-                        <label class="flex items-center gap-3 text-sm text-white font-semibold"><input id="chc-avail" type="checkbox" class="w-5 h-5"> La rédaction est disponible (les membres discutent avec vous)</label>
-                        <p class="text-[11px] text-slate-400">Décochée : les visiteurs reçoivent les messages automatiques ci-dessous et peuvent laisser leur courriel et leur message.</p>
+                        <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Statut de la rédaction</label>
+                        <select id="chc-mode" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"><option value="auto">🟢 Automatique : en ligne quand je suis connectée au site</option><option value="on">✅ Toujours en ligne</option><option value="off">⚪ Toujours hors ligne (absente)</option></select>
+                        <p id="chc-now" class="text-xs font-bold text-teal-300"></p>
+                        <p class="text-[11px] text-slate-400">Hors ligne : les visiteurs reçoivent les messages automatiques ci-dessous et peuvent laisser leur courriel et leur message. En mode automatique, la rédaction passe hors ligne environ 3 minutes après la fermeture du site.</p>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Message d'accueil (rédaction disponible)</label><textarea id="chc-welcome" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Message d'accueil (rédaction indisponible)</label><textarea id="chc-offline" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Réponse automatique si aucun sujet ne correspond</label><textarea id="chc-fallback" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
@@ -3016,6 +3018,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
         let anecChatSeen = null;
         async function anecBadgeRefresh() {
             if (!currentUser || currentUser.role !== 'admin') return;
+            try { sb.rpc('admin_ping'); } catch (e) {}
             try {
                 const { count, error } = await sb.from('anecdotes').select('id', { count: 'exact', head: true }).eq('status', 'pending');
                 if (error) return;
@@ -3580,6 +3583,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
             try {
                 const { data, error } = await sb.from('site_pages').select('key,title,body');
                 if (!error) (data || []).forEach(r => { SITEPAGES[r.key] = r; });
+                await teamStatusApply();
                 try { curSync(); } catch (e) {}
             } catch (e) {}
         }
@@ -4004,7 +4008,16 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (f) f.setAttribute('aria-label', av ? 'Discuter avec la rédaction (en ligne)' : 'Discuter avec la rédaction (hors ligne)');
             const c = document.getElementById('ct-chat-st'); if (c) { c.textContent = av ? '🟢 La rédaction est en ligne' : '⚪ La rédaction est hors ligne pour le moment'; c.classList.toggle('on', av); }
         }
-        async function chtStatusPoll() { try { const r = await sb.from('site_pages').select('key,title,body').eq('key', 'chat_config').maybeSingle(); if (r.data) SITEPAGES['chat_config'] = r.data; } catch (e) {} chtStatusSync(); }
+        async function teamStatusApply() {
+            try {
+                const r = await sb.rpc('team_status');
+                if (typeof r.data !== 'boolean') return;
+                const o = SITEPAGES['chat_config'] || { key: 'chat_config', title: 'Configuration du chat' };
+                let j = {}; try { j = o.body ? JSON.parse(o.body) : {}; } catch (e) {}
+                j.available = r.data; SITEPAGES['chat_config'] = Object.assign({}, o, { body: JSON.stringify(j) });
+            } catch (e) {}
+        }
+        async function chtStatusPoll() { try { const r = await sb.from('site_pages').select('key,title,body').eq('key', 'chat_config').maybeSingle(); if (r.data) SITEPAGES['chat_config'] = r.data; } catch (e) {} await teamStatusApply(); chtStatusSync(); }
         setTimeout(chtStatusPoll, 2500); setInterval(chtStatusPoll, 60000);
         function chtBadge() {
             const n = chtThread ? (chtThread.unread_user || 0) : 0, d = document.getElementById('cht-dot'); if (!d) return;
@@ -4443,14 +4456,16 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function chcDel(w, i) { chcRead(); (w === 'a' ? chcAutos : chcQuick).splice(i, 1); chcDraw(); }
         function chcLoadForm() {
             const c = chtCfg();
-            document.getElementById('chc-avail').checked = c.available !== false;
+            document.getElementById('chc-mode').value = ['auto', 'on', 'off'].includes(c.mode) ? c.mode : 'auto';
+            sb.rpc('team_status').then(r => { const e = document.getElementById('chc-now'); if (e && typeof r.data === 'boolean') e.textContent = r.data ? '🟢 Actuellement affichée EN LIGNE aux visiteurs' : '⚪ Actuellement affichée HORS LIGNE aux visiteurs'; });
             document.getElementById('chc-welcome').value = c.welcome; document.getElementById('chc-offline').value = c.offline; document.getElementById('chc-fallback').value = c.fallback;
             chcAutos = JSON.parse(JSON.stringify(c.autos || [])); chcQuick = JSON.parse(JSON.stringify(c.quick || [])); chcDraw();
         }
         async function chcSave() {
             chcRead();
             const cfg = {
-                available: document.getElementById('chc-avail').checked,
+                mode: document.getElementById('chc-mode').value,
+                available: document.getElementById('chc-mode').value !== 'off',
                 welcome: document.getElementById('chc-welcome').value.trim() || CHT_DEF.welcome,
                 offline: document.getElementById('chc-offline').value.trim() || CHT_DEF.offline,
                 fallback: document.getElementById('chc-fallback').value.trim() || CHT_DEF.fallback,
@@ -4460,7 +4475,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const { error } = await sb.from('site_pages').upsert({ key: 'chat_config', title: 'Configuration du chat', body: JSON.stringify(cfg), updated_at: new Date().toISOString() });
             if (error) { toast('Erreur : ' + error.message + ' (avez-vous lancé schema_v27_site_pages_cles.sql ?)', 'error'); return; }
             SITEPAGES['chat_config'] = { key: 'chat_config', title: 'Configuration du chat', body: JSON.stringify(cfg) };
-            toast(cfg.available ? 'Configuration enregistrée : rédaction DISPONIBLE.' : 'Configuration enregistrée : rédaction INDISPONIBLE.', 'success');
+            toast('Configuration enregistrée : ' + (cfg.mode === 'auto' ? 'statut AUTOMATIQUE.' : cfg.mode === 'on' ? 'rédaction TOUJOURS EN LIGNE.' : 'rédaction HORS LIGNE.'), 'success');
             chcLoadForm();
         }
         let chUn = 0, chRep = 0;
