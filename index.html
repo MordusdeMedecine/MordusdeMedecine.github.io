@@ -212,6 +212,24 @@
         #admin-panel input, #admin-panel select, #admin-panel textarea { color: #0f172a; }
         #admin-panel [data-adsec] { border-top: 0; padding-top: 0; }
         /* ===== Calendrier comparatif (Admin > Audience) ===== */
+        .gx { margin-top: 14px; background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 12px 14px; color: #e2e8f0; }
+        .gx > summary { cursor: pointer; font-size: 14px; font-weight: 700; color: #f1f5f9; }
+        .gx-body { margin-top: 12px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1; }
+        .gx-body b { color: #f8fafc; } .gx-body p { margin: 0 0 8px; }
+        .gx-badge { margin-left: 8px; vertical-align: middle; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #78350f; color: #fde68a; }
+        .gx-badge.ok { background: #064e3b; color: #6ee7b7; } .gx-badge.err { background: #881337; color: #fecdd3; }
+        .gx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .gx-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 8px 10px; }
+        .gx-card .l { font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
+        .gx-card .v { font-size: 20px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
+        .gx-card .s { font-size: 10.5px; color: #94a3b8; min-height: 14px; }
+        .gx-h { margin: 14px 0 4px; font-size: 11.5px; font-weight: 700; color: #e2e8f0; }
+        .gx-row { display: flex; justify-content: space-between; gap: 10px; background: #0f172a; border-radius: 8px; padding: 5px 8px; margin-bottom: 4px; color: #e2e8f0; }
+        .gx-row span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .gx-row span:last-child { flex-shrink: 0; color: #94a3b8; }
+        .gx-note { margin-top: 12px; border-radius: 12px; padding: 8px 10px; background: #422006; border: 1px solid #a16207; color: #fde68a; }
+        .gx-foot { margin-top: 12px; font-size: 10.5px; color: #94a3b8; } .gx-foot button, .gx-body button { color: #7dd3fc; text-decoration: underline; background: none; border: 0; padding: 0; }
+        .gx-bars { display: flex; align-items: flex-end; gap: 2px; height: 56px; } .gx-bars i { flex: 1; border-radius: 3px 3px 0 0; background: #38bdf8; }
+        .gx-up { color: #34d399; } .gx-dn { color: #fb7185; }
         .cmp { margin-top: 18px; background: rgba(30,41,59,.6); border: 1px solid #334155; border-radius: 16px; padding: 14px; color: #e2e8f0; }
         .cmp .cmp-head { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; background: transparent; border: 0; color: inherit; font-size: 14px; font-weight: 800; padding: 0 0 6px; margin: 0; cursor: pointer; text-align: left; }
         .cmp .cmp-chev { font-size: 16px; opacity: .8; }
@@ -1999,13 +2017,13 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                         <span class="flex gap-2"><select id="aud-days" onchange="loadAudience()" class="px-2 py-1.5 rounded-lg bg-slate-700 text-white text-[11px]"><option value="1">24 heures</option><option value="7" selected>7 jours</option><option value="30">30 jours</option><option value="90">90 jours</option></select><button type="button" onclick="loadAudience()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold">Actualiser</button></span></div>
                     <div id="aud-body" class="space-y-3"></div>
                     <div id="cmp-wrap" class="cmp"></div>
-                    <details id="ad-seo-sec" class="rounded-2xl border border-slate-700 bg-slate-800/40 px-4 py-3">
-                        <summary class="cursor-pointer text-sm font-bold text-slate-200">🔎 Référencement Google (Search Console) <span id="ad-seo-state" class="ml-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">À connecter</span></summary>
-                        <div id="ad-seo-body" class="mt-3 space-y-2 text-xs text-slate-400 leading-relaxed"><p>Cette section affichera ici, sur 7 et 28 jours : les <b class="text-slate-200">impressions</b> et les <b class="text-slate-200">clics</b> depuis Google, les <b class="text-slate-200">recherches</b> qui amènent des visiteurs, les <b class="text-slate-200">pages les plus visibles</b> et la <b class="text-slate-200">position moyenne</b>.</p><p>Elle n'est pas encore connectée : il manque l'accès sécurisé à Google Search Console (en cours de mise en place avec Claude). Les données arrivent avec 1 à 2 jours de retard.</p></div>
+                    <details id="ad-seo-sec" class="gx">
+                        <summary>🔎 Référencement Google (Search Console) <span id="ad-seo-state" class="gx-badge">À connecter</span></summary>
+                        <div id="ad-seo-body" class="gx-body"><p>Cette section affichera ici, sur 7 et 28 jours : les <b>impressions</b> et les <b>clics</b> depuis Google, les <b>recherches</b> qui amènent des visiteurs, les <b>pages les plus visibles</b> et la <b>position moyenne</b>.</p><p>Elle n'est pas encore connectée : il manque l'accès sécurisé à Google Search Console (en cours de mise en place avec Claude). Les données arrivent avec 1 à 2 jours de retard.</p></div>
                     </details>
-                    <details id="ad-ga-sec" class="rounded-2xl border border-slate-700 bg-slate-800/40 px-4 py-3">
-                        <summary class="cursor-pointer text-sm font-bold text-slate-200">📊 Google Analytics (comportement des visiteurs) <span id="ad-ga-state" class="ml-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">À connecter</span></summary>
-                        <div id="ad-ga-body" class="mt-3 space-y-2 text-xs text-slate-400 leading-relaxed"><p>Cette section affichera ici : les <b class="text-slate-200">visites</b> et <b class="text-slate-200">visiteurs</b>, les <b class="text-slate-200">pages les plus lues</b>, les <b class="text-slate-200">pays</b> et les <b class="text-slate-200">appareils</b>.</p><p>À connecter après le référencement : il faut d'abord créer la propriété Google Analytics et installer le suivi sur le site.</p></div>
+                    <details id="ad-ga-sec" class="gx">
+                        <summary>📊 Google Analytics (comportement des visiteurs) <span id="ad-ga-state" class="gx-badge">À connecter</span></summary>
+                        <div id="ad-ga-body" class="gx-body"><p>Cette section affichera ici : les <b>visites</b> et <b>visiteurs</b>, les <b>pages les plus lues</b>, les <b>pays</b> et les <b>appareils</b>.</p><p>À connecter après le référencement : il faut d'abord créer la propriété Google Analytics et installer le suivi sur le site.</p></div>
                     </details>
                     <div class="flex justify-center pt-2 pb-1"><button type="button" id="mm-totop" class="mm-totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Revenir en haut de la page">↑ Haut de page</button></div>
                 </div>
@@ -5176,20 +5194,20 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const fmt = n => Math.round(n || 0).toLocaleString('fr-FR');
             const trend = (a, b) => {
                 if (!b && !a) return '';
-                if (!b) return '<span class="text-emerald-400">nouveau</span>';
+                if (!b) return '<span class="gx-up">nouveau</span>';
                 const p = Math.round((a - b) / b * 100);
-                return '<span class="' + (p >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + ' %</span>';
+                return '<span class="' + (p >= 0 ? 'gx-up' : 'gx-dn') + '">' + (p >= 0 ? '▲ +' : '▼ ') + p + ' %</span>';
             };
             const path = u => { try { const x = new URL(u); return (x.pathname + x.search + x.hash) || '/'; } catch (e) { return u; } };
-            function card(lbl, v, sub) { return '<div class="rounded-xl bg-slate-900/60 border border-slate-700 px-3 py-2"><div class="text-[10px] uppercase tracking-wide text-slate-500">' + lbl + '</div><div class="text-lg font-extrabold text-slate-100">' + v + '</div><div class="text-[10px]">' + (sub || '&nbsp;') + '</div></div>'; }
+            function card(lbl, v, sub) { return '<div class="gx-card"><div class="l">' + lbl + '</div><div class="v">' + v + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>'; }
             function list(title, rows, fn) {
                 if (!rows.length) return '';
-                return '<div class="mt-3"><div class="text-[11px] font-bold text-slate-300 mb-1">' + title + '</div><div class="space-y-1">' + rows.map(r => '<div class="flex justify-between gap-3 rounded-lg bg-slate-900/50 px-2 py-1"><span class="truncate text-slate-300">' + esc(fn(r)) + '</span><span class="shrink-0 text-slate-400">' + fmt(r.clicks) + ' clic' + (r.clicks > 1 ? 's' : '') + ' · ' + fmt(r.impressions) + ' aff.</span></div>').join('') + '</div></div>';
+                return '<div class="gx-h">' + title + '</div>' + rows.map(r => '<div class="gx-row"><span>' + esc(fn(r)) + '</span><span>' + fmt(r.clicks) + ' clic' + (r.clicks > 1 ? 's' : '') + ' · ' + fmt(r.impressions) + ' aff.</span></div>').join('');
             }
             function spark(daily) {
                 if (!daily.length) return '';
                 const mx = Math.max(1, ...daily.map(d => d.impressions));
-                return '<div class="mt-3"><div class="text-[11px] font-bold text-slate-300 mb-1">Affichages par jour (28 jours)</div><div class="flex items-end gap-[2px] h-14">' + daily.map(d => '<div class="flex-1 rounded-t bg-sky-500/70" title="' + esc(d.k) + ' : ' + fmt(d.impressions) + '" style="height:' + Math.max(4, Math.round(d.impressions / mx * 100)) + '%"></div>').join('') + '</div></div>';
+                return '<div class="gx-h">Affichages par jour (28 jours)</div><div class="gx-bars">' + daily.map(d => '<i title="' + esc(d.k) + ' : ' + fmt(d.impressions) + '" style="height:' + Math.max(4, Math.round(d.impressions / mx * 100)) + '%"></i>').join('') + '</div>';
             }
             async function load(force) {
                 const body = document.getElementById('ad-seo-body'), st = document.getElementById('ad-seo-state');
@@ -5202,26 +5220,26 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     if (error && error.context && error.context.json) { try { d = await error.context.json(); } catch (e) {} }
                     if (!d || d.error) throw new Error((d && d.error) || (error && error.message) || 'indisponible');
                     loaded = Date.now();
-                    st.textContent = 'Connecté'; st.className = 'ml-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+                    st.textContent = 'Connecté'; st.className = 'gx-badge ok';
                     const a = d.d7, b = d.d7prev, c = d.d28;
                     const none = !c.impressions && !c.clicks;
                     body.innerHTML =
-                        '<div class="grid grid-cols-2 gap-2">' +
+                        '<div class="gx-grid">' +
                         card('Affichages Google · 7 j', fmt(a.impressions), trend(a.impressions, b.impressions) + ' <span class="text-slate-500">vs 7 j avant</span>') +
                         card('Clics · 7 j', fmt(a.clicks), trend(a.clicks, b.clicks)) +
                         card('Affichages · 28 j', fmt(c.impressions), '') +
                         card('Clics · 28 j', fmt(c.clicks), 'position moy. ' + (c.position ? c.position.toFixed(1) : '–')) +
                         '</div>' +
-                        (none ? '<p class="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 px-3 py-2">Connexion réussie, mais Google n’a pas encore de données : le site est récent. Les premières lignes apparaissent quand Google a commencé à l’afficher dans ses résultats (souvent quelques jours à quelques semaines).</p>' : '') +
+                        (none ? '<p class="gx-note">Connexion réussie, mais Google n’a pas encore de données : le site est récent. Les premières lignes apparaissent quand Google a commencé à l’afficher dans ses résultats (souvent quelques jours à quelques semaines).</p>' : '') +
                         spark(d.daily) +
                         list('Recherches qui amènent des visiteurs', d.queries, r => r.k) +
                         list('Pages les plus visibles', d.pages, r => path(r.k)) +
                         list('Pays', d.countries, r => String(r.k).toUpperCase()) +
-                        '<p class="mt-3 text-[10px] text-slate-500">Données jusqu’au ' + esc(d.end) + ' (Google a 1 à 2 jours de retard). <button type="button" id="ad-seo-refresh" class="underline text-sky-400">Actualiser</button></p>';
+                        '<p class="gx-foot">Données jusqu’au ' + esc(d.end) + ' (Google a 1 à 2 jours de retard). <button type="button" id="ad-seo-refresh">Actualiser</button></p>';
                     const rf = document.getElementById('ad-seo-refresh'); if (rf) rf.onclick = () => load(true);
                 } catch (e) {
-                    st.textContent = 'Erreur'; st.className = 'ml-2 align-middle text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
-                    body.innerHTML = '<p>Impossible de lire Search Console pour l’instant (' + esc(String(e.message || e).slice(0, 120)) + '). <button type="button" id="ad-seo-refresh" class="underline text-sky-400">Réessayer</button></p>';
+                    st.textContent = 'Erreur'; st.className = 'gx-badge err';
+                    body.innerHTML = '<p>Impossible de lire Search Console pour l’instant (' + esc(String(e.message || e).slice(0, 120)) + '). <button type="button" id="ad-seo-refresh">Réessayer</button></p>';
                     const rf = document.getElementById('ad-seo-refresh'); if (rf) rf.onclick = () => load(true);
                 } finally { busy = false; }
             }
