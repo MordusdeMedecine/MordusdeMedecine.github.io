@@ -3082,7 +3082,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
         let anecChatSeen = null;
         async function anecBadgeRefresh() {
             if (!currentUser || currentUser.role !== 'admin') return;
-            try { sb.rpc('admin_ping'); } catch (e) {}
+            try { sb.rpc('admin_ping').then(() => {}, () => {}); } catch (e) {}
             try {
                 const { count, error } = await sb.from('anecdotes').select('id', { count: 'exact', head: true }).eq('status', 'pending');
                 if (error) return;
@@ -6579,7 +6579,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     const { error } = await sb.auth.signInWithPassword({ email, password });
                     if (error) return showErr("E-mail ou mot de passe incorrect.");
                     await loadCurrentUser();
-                    sb.rpc('touch_login');
+                    sb.rpc('touch_login').then(() => {}, () => {});
                     closeAuthModal();
                     refreshUI();
                     if (pendingTakeAppUrl) {
