@@ -3074,7 +3074,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
         async function loadAdminAnecdotes() {
             const el = document.getElementById('ad-anecdotes');
             if (!el) return;
-            const { data, error } = await sb.from('anecdotes').select('id,author,body,status,created_at').order('created_at', { ascending: false }).limit(100);
+            const { data, error } = await sb.from('anecdotes').select('id,author,body,status,created_at,highlights,ambiance').order('created_at', { ascending: false }).limit(100);
             anecBadgeRefresh();
             if (error) { el.innerHTML = '<p class="text-xs text-rose-400">Anecdotes indisponibles : lancez schema_v13.sql dans Supabase.</p>'; return; }
             if (!data.length) { el.innerHTML = '<p class="text-xs text-slate-500 italic">Aucune anecdote pour le moment.</p>'; return; }
@@ -3083,8 +3083,31 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 + '<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-white">' + esc(r.author) + ' <span class="text-[10px] font-normal text-slate-400">' + new Date(r.created_at).toLocaleDateString('fr-FR') + '</span></span>'
                 + '<span class="text-[10px] font-bold uppercase ' + (r.status === 'approved' ? 'text-emerald-400' : r.status === 'pending' ? 'text-amber-300' : 'text-rose-400') + '">' + (r.status === 'approved' ? 'Publiée' : r.status === 'pending' ? 'En attente' : 'Refusée') + '</span></div>'
                 + '<p class="text-xs text-slate-300 mt-1 whitespace-pre-line text-justify break-words">' + esc(r.body) + '</p>'
+                + (r.status === 'approved' ? anecHlBlock(r) : '')
                 + '<div class="flex gap-2 mt-2">' + (r.status !== 'approved' ? '<button ' + b + ' onclick="anecdoteSet(' + r.id + ',\'approved\')">Publier</button>' : '<button ' + b + ' onclick="anecdoteSet(' + r.id + ',\'rejected\')">Dépublier</button>')
                 + '<button ' + b + ' onclick="anecdoteDelete(' + r.id + ')">🗑️ Supprimer</button></div></div>').join('');
+        }
+        // --- Email récurrent (cas du jour + extraits) : 3 extraits forts et une ambiance par anecdote
+        const ANEC_AMBS = { suspense: 'Suspense : papier ancien taché de sang', emouvant: 'Émouvant : vitre embuée, motifs au doigt', drole: 'Drôle : BD pop-art' };
+        function anecHlBlock(r) {
+            const h = Array.isArray(r.highlights) ? r.highlights : [];
+            const ok = h.length >= 3 && h.slice(0, 3).every(x => String(x || '').trim());
+            const inp = 'class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-xs text-white placeholder-slate-500"';
+            return '<details class="mt-2 rounded-lg border ' + (ok ? 'border-emerald-700/60' : 'border-amber-600/60') + ' bg-slate-900/40 px-2.5 py-1.5"><summary class="text-[11px] font-bold cursor-pointer ' + (ok ? 'text-emerald-300' : 'text-amber-300') + '">✉️ Email récurrent : ' + (ok ? 'dans la rotation ✔' : 'extraits à ajouter') + '</summary>'
+                + '<div class="mt-2 space-y-1.5"><p class="text-[10px] text-slate-400">Copiez 3 phrases fortes de l\'anecdote (les mots de l\'auteur, sans les changer). Elles seront affichées comme extraits dans l\'email envoyé tous les 3 jours. Laissez les 3 cases vides pour la retirer de la rotation.</p>'
+                + [0, 1, 2].map(i => '<input id="anx-' + r.id + '-' + i + '" type="text" maxlength="160" ' + inp + ' placeholder="Extrait n° ' + (i + 1) + '" value="' + esc(h[i] || '') + '">').join('')
+                + '<select id="anx-' + r.id + '-amb" ' + inp + '>' + Object.keys(ANEC_AMBS).map(k => '<option value="' + k + '"' + ((r.ambiance || 'suspense') === k ? ' selected' : '') + '>' + ANEC_AMBS[k] + '</option>').join('') + '</select>'
+                + '<button type="button" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-[11px] font-bold" onclick="anecHlSave(' + r.id + ')">Enregistrer pour l\'email</button></div></details>';
+        }
+        async function anecHlSave(id) {
+            const v = [0, 1, 2].map(i => (document.getElementById('anx-' + id + '-' + i) || {}).value || '').map(x => x.trim());
+            const amb = (document.getElementById('anx-' + id + '-amb') || {}).value || 'suspense';
+            const n = v.filter(Boolean).length;
+            if (n && n < 3) { toast('Il faut les 3 extraits (ou aucun pour retirer l\'anecdote de la rotation).', 'error'); return; }
+            const { error } = await sb.from('anecdotes').update({ highlights: n ? v : null, ambiance: ANEC_AMBS[amb] ? amb : 'suspense' }).eq('id', id);
+            if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+            toast(n ? 'Enregistré : l\'anecdote est dans la rotation de l\'email.' : 'Retirée de la rotation de l\'email.', 'success');
+            loadAdminAnecdotes();
         }
         async function anecdoteSet(id, status) {
             const { error } = await sb.from('anecdotes').update({ status: status }).eq('id', id);
