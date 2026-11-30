@@ -1650,6 +1650,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
         <div id="tab-numeros" class="space-y-6 hidden">
             <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2"><span data-ico="book" data-ico-class="w-7 h-7 text-fuchsia-600"></span>La pharmacie des numéros</h2>
             <p class="text-sm text-slate-600 -mt-3">À consommer sans modération. Aperçu gratuit, sans ordonnance.</p>
+            <div class="-mt-3"><button type="button" onclick="mmShareRubrique('numeros')" class="mm-share-rub inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-full text-xs font-bold px-3.5 py-1.5 shadow-xs">📤 Partager cette rubrique</button></div>
             <div id="cur-bar" class="hidden -mt-3 flex flex-wrap items-center gap-2"><label for="cur-select" class="text-xs font-bold text-slate-600">💱 Afficher les prix en :</label><select id="cur-select" onchange="curSet(this.value)" class="px-3 py-1.5 rounded-xl border border-teal-300 bg-white text-sm font-semibold text-teal-900"></select><span id="cur-note" class="text-[11px] text-slate-500 w-full"></span></div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="issues-grid"></div>
         </div>
@@ -2299,6 +2300,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
             <div class="text-center">
                 <h2 class="font-cursive text-3xl font-bold text-fuchsia-700"><span class="text-fuchsia-600" data-ico="gift" data-ico-class="w-8 h-8 align-middle -mt-1 mr-1"></span>Contenu gratuit</h2>
                 <p class="text-sm text-slate-600 mt-1">Un petit cadeau de la rédaction : lisez, jouez, partagez. Aucune inscription n'est nécessaire.</p>
+                <div class="mt-2"><button type="button" onclick="mmShareRubrique('gratuit')" class="mm-share-rub inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-full text-xs font-bold px-3.5 py-1.5 shadow-xs">📤 Partager cette rubrique</button></div>
             </div>
             <div id="wheel-box" class="mm-free-card text-center"></div>
             <div id="free-list" class="space-y-5"></div>
@@ -2307,6 +2309,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
             <div class="text-center">
                 <h2 class="text-2xl font-bold text-slate-800"><span data-ico="coffee" data-ico-class="w-7 h-7 text-fuchsia-600 align-middle"></span> Salle de garde : le mur des anecdotes</h2>
                 <p class="text-xs text-slate-500 mt-1">Vos histoires de garde les plus drôles, relues par l'équipe avant publication.</p>
+                <div class="mt-2"><button type="button" onclick="mmShareRubrique('garde')" class="mm-share-rub inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-full text-xs font-bold px-3.5 py-1.5 shadow-xs">📤 Partager cette rubrique</button></div>
             </div>
             <div class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-900"><b>N.B. :</b> Santi w alèz pou w pale kreyòl. Sèlman, respekte tout moun, e respekte dènye prensip gramè Akademi Kreyòl Ayisyen an<button type="button" class="mm-tr" style="margin-left:.35rem;opacity:.5;font-size:.6rem" data-t="Santi%20w%20al%C3%A8z%20pou%20w%20pale%20krey%C3%B2l.%20S%C3%A8lman%2C%20respekte%20tout%20moun%2C%20e%20respekte%20d%C3%A8nye%20prensip%20gram%C3%A8%20Akademi%20Krey%C3%B2l%20Ayisyen%20an" onclick="mmTranslate(this)" aria-label="Traduire en français">🌐 Traduire</button></div>
             <div id="garde-form" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs"></div>
@@ -2317,6 +2320,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
             <div class="text-center">
                 <h2 class="text-2xl font-bold text-slate-800"><span data-ico="thermo" data-ico-class="w-7 h-7 text-fuchsia-600 align-middle"></span> Prise de température : vos avis</h2>
                 <p class="text-xs text-slate-500 mt-1">Prenez la température de chaque numéro !</p>
+                <div class="mt-2"><button type="button" onclick="mmShareRubrique('appreciation')" class="mm-share-rub inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-full text-xs font-bold px-3.5 py-1.5 shadow-xs">📤 Partager cette rubrique</button></div>
             </div>
             <div id="rv-summary" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs text-center"></div>
             <div id="rv-form-wrap" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3"></div>
@@ -3549,7 +3553,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
             } catch (e) {}
         }
         // --- tableau de bord (Admin > Audience)
-        const EVT_LABELS = { visite: 'a ouvert le site', onglet: 'a ouvert l\'onglet', lecture: 'a ouvert le numéro', page_lue: 'a lu la page', carrousel_clic: 'a cliqué sur le carrousel', deverrouillage_tentative: 'a tenté un déverrouillage', auth_ouverture: 'a ouvert la connexion', auth_soumission: 'a validé le formulaire de compte', membre_identifie: 'est connecté', deconnexion: 's\'est déconnecté', anecdote_envoyee: 'a envoyé une anecdote', avis_envoye: 'a envoyé un avis', cas_du_jour: 'a répondu au cas du jour', jeu_score: 'a joué (score)', roue_tour: 'a tourné la roue', roue_cadeau: 'a réclamé ses devinettes', roue_bonus: 'a pris son bonus membre', facebook_clic: 'a ouvert la page Facebook', popup_offre: 'a vu la fenêtre d\'offre', offre_clic: 'a cliqué sur une offre', page_info: 'a lu une page d\'information', devinette_reussie: 'a trouvé une devinette', devinette_ratee: 's\'est trompé à une devinette', blog_visite: 'a ouvert le blog', blog_clic: 'a cliqué sur un lien du blog', blog_temps: 'a passé du temps sur le blog', blog_fin: 'a lu l\'article jusqu\'au bout', blog_partage: 'a partagé un article du blog', blog_mur: 'a cliqué sur le Mur des anecdotes depuis le blog', blog_cas: 'a cliqué sur le cas du jour depuis le blog' };
+        const EVT_LABELS = { visite: 'a ouvert le site', onglet: 'a ouvert l\'onglet', lecture: 'a ouvert le numéro', page_lue: 'a lu la page', carrousel_clic: 'a cliqué sur le carrousel', deverrouillage_tentative: 'a tenté un déverrouillage', auth_ouverture: 'a ouvert la connexion', auth_soumission: 'a validé le formulaire de compte', membre_identifie: 'est connecté', deconnexion: 's\'est déconnecté', anecdote_envoyee: 'a envoyé une anecdote', avis_envoye: 'a envoyé un avis', cas_du_jour: 'a répondu au cas du jour', jeu_score: 'a joué (score)', roue_tour: 'a tourné la roue', roue_cadeau: 'a réclamé ses devinettes', roue_bonus: 'a pris son bonus membre', facebook_clic: 'a ouvert la page Facebook', popup_offre: 'a vu la fenêtre d\'offre', offre_clic: 'a cliqué sur une offre', page_info: 'a lu une page d\'information', devinette_reussie: 'a trouvé une devinette', devinette_ratee: 's\'est trompé à une devinette', blog_visite: 'a ouvert le blog', blog_clic: 'a cliqué sur un lien du blog', blog_temps: 'a passé du temps sur le blog', blog_fin: 'a lu l\'article jusqu\'au bout', blog_partage: 'a partagé un article du blog', partage_rubrique: 'a partagé une rubrique du site', blog_mur: 'a cliqué sur le Mur des anecdotes depuis le blog', blog_cas: 'a cliqué sur le cas du jour depuis le blog' };
         function tzCountry(tz) {
             const m = { 'America/Port-au-Prince': 'Haïti', 'America/Martinique': 'Martinique', 'America/Guadeloupe': 'Guadeloupe', 'America/Cayenne': 'Guyane', 'Indian/Reunion': 'La Réunion', 'America/Santo_Domingo': 'Rép. dominicaine', 'America/Puerto_Rico': 'Porto Rico', 'America/Havana': 'Cuba', 'America/Jamaica': 'Jamaïque', 'Europe/Paris': 'France', 'Europe/Brussels': 'Belgique', 'Europe/Zurich': 'Suisse', 'Europe/Luxembourg': 'Luxembourg', 'Europe/London': 'Royaume-Uni', 'Europe/Madrid': 'Espagne', 'Europe/Rome': 'Italie', 'Europe/Berlin': 'Allemagne', 'Africa/Dakar': 'Sénégal', 'Africa/Abidjan': 'Côte d\'Ivoire', 'Africa/Algiers': 'Algérie', 'Africa/Casablanca': 'Maroc', 'Africa/Tunis': 'Tunisie', 'Africa/Kinshasa': 'RD Congo', 'Africa/Douala': 'Cameroun', 'Africa/Libreville': 'Gabon', 'America/Montreal': 'Canada', 'America/Toronto': 'Canada', 'America/Vancouver': 'Canada', 'America/Halifax': 'Canada', 'America/Edmonton': 'Canada', 'America/Winnipeg': 'Canada', 'America/Sao_Paulo': 'Brésil', 'America/Mexico_City': 'Mexique', 'America/Bogota': 'Colombie', 'America/Panama': 'Panama' };
             if (m[tz]) return m[tz];
@@ -6510,6 +6514,15 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             try { track('share', kind || 'lien'); } catch (e) {}
             if (navigator.share) { mmShare(text, url, img).catch(() => {}); return; }
             try { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); } catch (e) { try { navigator.clipboard.writeText(url); toast('Lien copié !', 'success'); } catch (e2) {} }
+        }
+        // Partage d'une rubrique : on partage la petite page dédiée (/numeros/, /gratuit/…) qui porte sa propre carte d'aperçu
+        function mmShareRubrique(k) {
+            const T = { numeros: ['La pharmacie des numéros', 'À consommer sans modération : les numéros de Mordus de Médecine, avec aperçu gratuit 💊'], gratuit: ['Contenu gratuit', 'Cas cliniques, jeux et anecdotes à lire, à jouer et à partager, sans inscription 🎁'], garde: ['Salle de garde', 'Le mur des anecdotes de garde les plus drôles ☕'], appreciation: ['Prise de température', 'Les avis des lecteurs sur chaque numéro de Mordus de Médecine 🌡️'] }[k];
+            if (!T) return;
+            const url = location.origin + '/' + k + '/', text = '« ' + T[0] + ' » – Mordus de Médecine. ' + T[1];
+            try { track('partage_rubrique', k); } catch (e) {}
+            if (navigator.share) { mmShare(text, url, 'partage-rubrique-' + k + '.jpg').catch(() => {}); return; }
+            try { navigator.clipboard.writeText(url); toast('Lien copié ! Collez-le dans WhatsApp ou Facebook.', 'success'); } catch (e) { try { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); } catch (e2) {} }
         }
         function mmUrlSync(tab) {
             try {
