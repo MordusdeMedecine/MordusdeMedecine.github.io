@@ -5161,6 +5161,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (error || !data || !data.length) { el.innerHTML = ''; return; }
             data.forEach(r => { if (r.share_lock == null) r.share_lock = /seringue/i.test(r.title || '') ? 3 : 0; });
             data.forEach(r => { if (!r.share_image && /seringue/i.test(r.title || '')) r.share_image = 'partage-seringue-violet.jpg'; });
+            data.forEach(r => { if (/pochette de sang/i.test(r.title || '')) r.share_image = 'partage-pochette-violet.jpg'; });
             el.innerHTML = '';
             data.forEach(r => {
                 const card = document.createElement('div');
