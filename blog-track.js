@@ -10,8 +10,11 @@
   var sid = get(sessionStorage, 'mm_sid'); if (!sid) { sid = uid(); set(sessionStorage, 'mm_sid', sid); }
   var parts = location.pathname.split('/').filter(Boolean), slug = parts[0] === 'blog' && parts[1] ? parts[1] : 'liste';
   var active = parseInt(get(sessionStorage, 'mm_act') || '0', 10) || 0, start = active;
+  // Si le visiteur est connecté (ex. l'admin), on joint son jeton : l'audience le reconnaît par son nom.
+  function token() { try { var j = JSON.parse(get(localStorage, 'sb-qjrdhdwazoteemhgpclb-auth-token') || 'null'); return j && j.access_token && (j.expires_at || 0) * 1000 > Date.now() ? j.access_token : ''; } catch (e) { return ''; } }
   function rpc(fn, body) {
-    try { fetch(URL + fn, { method: 'POST', keepalive: true, headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {}); } catch (e) {}
+    try { var h = { apikey: KEY, 'Content-Type': 'application/json' }, t = token(); if (t) h.Authorization = 'Bearer ' + t;
+      fetch(URL + fn, { method: 'POST', keepalive: true, headers: h, body: JSON.stringify(body) }).catch(function () {}); } catch (e) {}
   }
   function ev(type, label) { rpc('track_event', { p_session: sid, p_visitor: vis, p_type: type, p_label: String(label || '').slice(0, 120) }); }
   function ping() { set(sessionStorage, 'mm_act', String(active)); rpc('track_ping', { p_session: sid, p_active: active }); }
