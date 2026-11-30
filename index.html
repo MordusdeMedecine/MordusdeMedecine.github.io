@@ -3975,7 +3975,7 @@ L'humour, oui ; la moquerie, jamais. Nous rions de nos situations, pas des perso
             },
             confidentialite: {
                 title: 'Politique de confidentialité',
-                md: `[[gris:Dernière mise à jour : 11 novembre 2026]]
+                md: `[[gris:Dernière mise à jour : 29 novembre 2026]]
 
 Cette page explique, simplement, quelles données **Mordus de Médecine** recueille, pourquoi, et comment vous gardez la main dessus.
 
@@ -3991,13 +3991,15 @@ Les anecdotes, commentaires, réactions et avis que vous publiez sont visibles p
 
 Pour comprendre comment le site est utilisé et l'améliorer, nous mesurons l'audience de façon anonyme : un identifiant aléatoire stocké sur votre appareil, le type d'appareil, le système, le navigateur, la taille d'écran, la langue, le fuseau horaire (qui indique le pays ou la région), le site d'où vous venez, les actions effectuées (onglets ouverts, pages lues, jeux, devinettes…) et la durée de présence. **Nous ne conservons pas votre adresse IP** et ne vendons aucune donnée. Si vous êtes connecté, ces activités sont rattachées à votre compte, visibles uniquement par l'administrateur du site.
 
+Si vous l'acceptez dans le bandeau affiché à votre première visite, nous utilisons aussi **Google Analytics** (service de Google) pour obtenir des statistiques de fréquentation : pages lues, durée de visite, pays, type d'appareil. Google Analytics peut déposer des cookies sur votre appareil, et Google reçoit techniquement l'adresse IP de votre navigateur lors de la connexion (Google Analytics 4 ne la conserve pas). Si vous refusez, rien n'est envoyé à Google Analytics. Vous pouvez changer d'avis en effaçant les données du site dans les réglages de votre navigateur.
+
 ## 4. Ce qui est stocké sur votre appareil
 
 Le site utilise le stockage local de votre navigateur pour retenir votre numéro de visiteur, vos préférences de lecture, l'heure de votre dernier tour de roue, votre progression dans le tutoriel et les fenêtres déjà affichées. Il ne sert pas à la publicité.
 
 ## 5. Nos prestataires
 
-Les données sont hébergées par Supabase (base de données, authentification et stockage d'images). Les polices et certains éléments d'affichage sont chargés depuis des services tiers (Google Fonts, jsDelivr, Tailwind). Les achats se font sur la boutique TakeApp (take.app/fr/mordus), qui applique sa propre politique de confidentialité : nous n'y avons pas accès à vos informations de paiement. Ces prestataires peuvent enregistrer techniquement votre adresse IP lorsque votre navigateur les contacte.
+Les données sont hébergées par Supabase (base de données, authentification et stockage d'images). Les polices et certains éléments d'affichage sont chargés depuis des services tiers (Google Fonts, jsDelivr, Tailwind) et, si vous l'avez accepté, Google Analytics. Les achats se font sur la boutique TakeApp (take.app/fr/mordus), qui applique sa propre politique de confidentialité : nous n'y avons pas accès à vos informations de paiement. Ces prestataires peuvent enregistrer techniquement votre adresse IP lorsque votre navigateur les contacte.
 
 ## 6. Durée de conservation
 
@@ -9844,5 +9846,6 @@ show();
   </section>
   <p class="foot">Aucun patient n'a été maltraité pendant la rédaction de cette page.</p>
 </main></div>
+<script src="analytics.js" defer></script>
 </body>
 </html>
