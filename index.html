@@ -5308,6 +5308,58 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             }
             document.addEventListener('toggle', ev => { if (ev.target && ev.target.id === 'ad-ga-sec' && ev.target.open) load(false); }, true);
         })();
+        // Thème du soir : garde-fou de lisibilité (texte illisible sur son fond -> noir ou crème, selon le fond)
+        (function () {
+            if (document.documentElement.getAttribute('data-skin') !== 'soir') return;
+            const DARK = [11, 18, 34], LIGHT = [242, 237, 228];
+            const rgba = c => { const m = String(c).match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const a = m[1].split(/[ ,\/]+/).map(Number); return [a[0], a[1], a[2], a[3] === undefined ? 1 : a[3]]; };
+            const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+            const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+            const mix = (f, b) => [0, 1, 2].map(i => f[i] * f[3] + b[i] * (1 - f[3]));
+            function bgOf(el) {
+                // renvoie la liste des fonds possibles (un seul si fond uni ; plusieurs si dégradé), ou null si inconnu
+                const layers = []; let stops = null;
+                for (let a = el; a && a.nodeType === 1; a = a.parentElement) {
+                    const s = getComputedStyle(a), c = rgba(s.backgroundColor), bi = s.backgroundImage;
+                    if (bi && bi !== 'none' && !stops) {
+                        if (/url\(/.test(bi)) return null;
+                        const m = bi.match(/rgba?\([^)]+\)/g); if (!m) return null;
+                        stops = m.map(rgba);
+                    }
+                    if (c[3] > 0) layers.push(c);
+                    if (c[3] >= 1) break;
+                    if (stops && !layers.length && !a.parentElement) break;
+                }
+                const base = (() => { let bg = [255, 255, 255]; for (let i = layers.length - 1; i >= 0; i--) bg = mix(layers[i], bg); return bg; })();
+                if (!stops) return [base];
+                return stops.map(st => mix(st, base));
+            }
+            function fix(el) {
+                if (el.nodeType !== 1 || /^(SCRIPT|STYLE|SVG|PATH|OPTION|IMG|CANVAS|VIDEO)$/i.test(el.tagName)) return;
+                const isField = /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+                if (isField && /^(checkbox|radio|range|color|file|hidden)$/i.test(el.type || '')) return;
+                if (!isField) { let own = false; for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { own = true; break; } if (!own) return; }
+                const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return;
+                const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || +cs.opacity === 0) return;
+                const bgs = bgOf(el); if (!bgs || !bgs.length) return;
+                const fg0 = rgba(cs.color);
+                const worst = col => Math.min.apply(null, bgs.map(bg => ratio(fg0[3] < 1 && col === null ? mix(fg0, bg) : (col || fg0), bg)));
+                if (worst(null) >= 3.6) return;
+                const dk = Math.min.apply(null, bgs.map(bg => ratio(DARK, bg))), lt = Math.min.apply(null, bgs.map(bg => ratio(LIGHT, bg)));
+                const col = dk >= lt ? DARK : LIGHT;
+                if (Math.max(dk, lt) <= worst(null)) return;
+                if (!el.hasAttribute('data-cg')) el.setAttribute('data-cg', '1');
+                el.style.setProperty('color', 'rgb(' + col.join(',') + ')', 'important');
+            }
+            function sweep(root) { try { fix(root); root.querySelectorAll && root.querySelectorAll('*').forEach(fix); } catch (e) {} }
+            let pend = new Set(), t = null;
+            function flush() { t = null; const list = Array.from(pend); pend.clear(); list.forEach(n => { if (document.body.contains(n)) sweep(n); }); }
+            function queue(n) { pend.add(n); if (!t) t = setTimeout(flush, 350); }
+            new MutationObserver(ms => ms.forEach(m => { if (m.type === 'childList') m.addedNodes.forEach(n => { if (n.nodeType === 1) queue(n); }); else if (m.type === 'attributes' && m.target.nodeType === 1) queue(m.target); })).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+            document.addEventListener('pointerover', e => { const el = e.target && e.target.closest && e.target.closest('button,a,summary,label'); if (el) setTimeout(() => sweep(el), 60); }, true);
+            setTimeout(() => sweep(document.body), 1200); setTimeout(() => sweep(document.body), 4000);
+        })();
+
         // Bouton « Haut de page » flottant (Admin > Audience)
         (function () {
             let t = 0;
