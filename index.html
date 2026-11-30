@@ -20,14 +20,14 @@
     <meta property="og:description" content="Anecdotes de garde, cas cliniques, jeux et numéros : le magazine d'humour médical pour médecins, étudiants et passionnés.">
     <meta property="og:url" content="https://mordus2med.com/">
     <link rel="canonical" href="https://mordus2med.com/">
-    <meta property="og:image" content="https://mordus2med.com/apercu-social.jpg">
+    <meta property="og:image" content="https://mordus2med.com/partage-site-rose.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Mordus de Médecine – Magazine d'humour médical">
     <meta name="twitter:description" content="Anecdotes de garde, cas cliniques, jeux et numéros : le magazine d'humour médical.">
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mordus2med.com/#site","url":"https://mordus2med.com/","name":"Mordus de Médecine","alternateName":"Mon cahier de garde","inLanguage":"fr","description":"Magazine d'humour médical : anecdotes de garde, cas cliniques, jeux et numéros."},{"@type":"Periodical","@id":"https://mordus2med.com/#magazine","name":"Mordus de Médecine","url":"https://mordus2med.com/","inLanguage":"fr","image":"https://mordus2med.com/apercu-social.jpg","publisher":{"@id":"https://mordus2med.com/#org"}},{"@type":"ItemList","@id":"https://mordus2med.com/?tab=numeros#liste","name":"La pharmacie des numéros","url":"https://mordus2med.com/?tab=numeros","itemListElement":[{"@type":"ListItem","position":1,"name":"N° 01 – Sauve qui peut de la cabine de consult !"},{"@type":"ListItem","position":2,"name":"N° 02 – Stéthoscope en poche, et tête dans les nuages"},{"@type":"ListItem","position":3,"name":"N° 03 – Cœur d’enfant, blouse blanche d’expert"},{"@type":"ListItem","position":4,"name":"N° 04 – Prochainement disponible"}]},{"@type":"Organization","@id":"https://mordus2med.com/#org","name":"Mordus de Médecine","url":"https://mordus2med.com/","logo":"https://mordus2med.com/icon-512.png","email":"redaction@mordus2med.com"}]}</script>
-    <meta name="twitter:image" content="https://mordus2med.com/apercu-social.jpg">
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mordus2med.com/#site","url":"https://mordus2med.com/","name":"Mordus de Médecine","alternateName":"Mon cahier de garde","inLanguage":"fr","description":"Magazine d'humour médical : anecdotes de garde, cas cliniques, jeux et numéros."},{"@type":"Periodical","@id":"https://mordus2med.com/#magazine","name":"Mordus de Médecine","url":"https://mordus2med.com/","inLanguage":"fr","image":"https://mordus2med.com/partage-site-rose.jpg","publisher":{"@id":"https://mordus2med.com/#org"}},{"@type":"ItemList","@id":"https://mordus2med.com/?tab=numeros#liste","name":"La pharmacie des numéros","url":"https://mordus2med.com/?tab=numeros","itemListElement":[{"@type":"ListItem","position":1,"name":"N° 01 – Sauve qui peut de la cabine de consult !"},{"@type":"ListItem","position":2,"name":"N° 02 – Stéthoscope en poche, et tête dans les nuages"},{"@type":"ListItem","position":3,"name":"N° 03 – Cœur d’enfant, blouse blanche d’expert"},{"@type":"ListItem","position":4,"name":"N° 04 – Prochainement disponible"}]},{"@type":"Organization","@id":"https://mordus2med.com/#org","name":"Mordus de Médecine","url":"https://mordus2med.com/","logo":"https://mordus2med.com/icon-512.png","email":"redaction@mordus2med.com"}]}</script>
+    <meta name="twitter:image" content="https://mordus2med.com/partage-site-rose.jpg">
     <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -5421,7 +5421,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function frShares(r) { try { return Math.min(r.share_lock, parseInt(localStorage.getItem(frKey(r, 'sh')) || '0', 10) || 0); } catch (e) { return 0; } }
         let frPending = false;
         // Partage avec l'image : celle de la page si elle en a une, sinon l'image par défaut du site
-        const SOCIAL_IMG = 'apercu-social.jpg';
+        const SOCIAL_IMG = 'partage-site-rose.jpg';
         async function mmShare(text, url, img) {
             const data = { title: 'Mordus de Médecine', text: text, url: url };
             if (img === false) return navigator.share(data);
