@@ -4485,9 +4485,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function chtLeaveShow(on) { chtLeaveOn = on; chtRender(); }
         // invitation : un lien qui ouvre directement le chat chez l'invité
         async function chtInvite() {
-            const url = mmDeep('?chat=live');
+            // La carte d'aperçu dépend de l'heure d'envoi : version jour de 6 h à 18 h, version nuit le reste du temps
+            const hh = new Date().getHours();
+            const url = location.origin + '/pavillon/' + (hh >= 6 && hh < 18 ? 'jour' : 'nuit') + '/';
             const text = '💬 Viens discuter avec moi dans le Pavillon de garde de Mordus de Médecine : une discussion entre mordus de médecine, en direct !';
-            try { track('share', 'chat'); } catch (e) {}
+            try { track('share', 'chat · ' + (hh >= 6 && hh < 18 ? 'jour' : 'nuit')); } catch (e) {}
             if (navigator.share) { try { await navigator.share({ title: 'Mordus de Médecine', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
             try { await navigator.clipboard.writeText(text + ' ' + url); toast("Lien d'invitation copié. Colle-le dans ta conversation.", 'success'); }
             catch (e) { try { window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener'); } catch (e2) {} }
