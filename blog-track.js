@@ -26,6 +26,14 @@
   var ref = ''; try { if (document.referrer) { var h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h; } } catch (e) {}
   rpc('track_session', { p_session: sid, p_visitor: vis, p_device: device, p_os: os, p_browser: br, p_screen: (screen.width || 0) + 'x' + (screen.height || 0), p_lang: (navigator.language || '').slice(0, 20), p_tz: tz, p_referrer: ref });
   setTimeout(function () { ev('blog_visite', slug); }, 300);
+  // Indicateur « robot probable » (même règle que le site principal)
+  try {
+    if (navigator.webdriver) ev('robot_probable', 'navigateur automatisé');
+    else if (/bot|crawl|spider|slurp|headless|lighthouse|phantom|puppeteer|playwright|python|curl|wget|facebookexternalhit|preview/i.test(ua)) ev('robot_probable', 'agent : ' + ua.slice(0, 60));
+    var geste = false, signale = false;
+    ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'mousemove'].forEach(function (n) { window.addEventListener(n, function () { geste = true; }, { passive: true, capture: true, once: true }); });
+    setInterval(function () { if (!signale && !geste && active - start >= 120) { signale = true; ev('robot_probable', 'aucun geste après 2 min'); } }, 5000);
+  } catch (e) {}
   setInterval(function () { if (document.visibilityState === 'visible') active += 1; }, 1000);
   setInterval(function () { if (document.visibilityState === 'visible') ping(); }, 20000);
   var sent = false;
