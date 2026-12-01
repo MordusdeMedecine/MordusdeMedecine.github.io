@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://mordus2med.com https://prod-api-holo-ai.fly.dev https://www.googletagmanager.com; connect-src https://prod-api-holo-ai.fly.dev https://qjrdhdwazoteemhgpclb.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src https: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog | Mordus de Médecine</title>
 <meta name="description" content="Le blog de Mordus de Médecine : humour médical, histoires de garde et bonne humeur. Les derniers articles.">
@@ -57,6 +58,23 @@ footer a{color:#e9d5ff}
 .post .pe{display:block;margin-top:6px;line-height:1.5;color:var(--ink);font-size:.95rem}
 .post .pm{display:block;margin-top:10px;font-weight:800;color:var(--violet);font-size:.92rem}
 </style>
+<style id="holo-blog-styles">
+.holo-blog-list{display:flex;flex-direction:column}
+.holo-blog-card{display:flex;gap:14px;align-items:flex-start;margin-top:12px;background:#fff;border:2px solid var(--navy);border-radius:18px;padding:16px;box-shadow:5px 5px 0 var(--violet);text-decoration:none;color:var(--navy);cursor:pointer}
+.holo-blog-card-thumb{flex:none;width:96px;height:72px;border-radius:12px;object-fit:cover;background:#ede9fe}
+.holo-blog-card-content{min-width:0;display:flex;flex-direction:column}
+.holo-blog-card-date{display:block;font-size:12px;color:var(--muted);order:-1}
+.holo-blog-card-title{margin:4px 0 0;font-size:1.15rem;line-height:1.25;font-weight:800;color:var(--navy)}
+.holo-blog-card-excerpt{margin:6px 0 0;line-height:1.5;color:var(--ink);font-size:.95rem}
+.holo-blog-empty{display:none}
+.holo-blog-header{margin-top:14px}
+.holo-blog-back{background:#fff;border:2px solid var(--navy);border-radius:999px;padding:8px 16px;font-weight:800;color:var(--navy);cursor:pointer}
+.holo-blog-content{color:var(--ink);line-height:1.65;font-size:1.02rem}
+.holo-blog-content h1,.holo-blog-content h2,.holo-blog-content h3{color:var(--navy);margin-top:18px}
+.holo-blog-content img{max-width:100%;height:auto;border-radius:14px}
+body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-article .cta{display:none}
+@media(max-width:640px){.holo-blog-card{flex-direction:column}.holo-blog-card-thumb{width:100%;height:160px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -82,6 +100,7 @@ footer a{color:#e9d5ff}
 </div>
 <section class="posts" aria-label="Articles">
 <h2 class="ph">Derniers articles</h2>
+<div id="holo-blog"></div>
 <a class="post" href="https://mordus2med.com/blog/situations-de-garde-interne/"><span class="pd">29 novembre 2026 · 3 min</span><b>Situations de garde que tout interne reconnaîtra</b><span class="pe">Le dossier introuvable, l’admission de 3 h du matin, le rapport pas prêt à l’aube… Racontées avec humour.</span><span class="pm">Lire l’article →</span></a>
 <a class="post" href="https://mordus2med.com/blog/les-10-patients-types/"><span class="pd">29 novembre 2026 · 4 min</span><b>Les 10 patients types des gardes et des consultations</b><span class="pe">Le grand inquiet, le stoïque, l’«&nbsp;audienceur&nbsp;»… Dix portraits affectueux, racontés avec humour.</span><span class="pm">Lire l’article →</span></a>
 </section>
@@ -99,6 +118,8 @@ footer a{color:#e9d5ff}
 </section>
 </main>
 <footer><b>Mordus de Médecine</b> · Mon cahier de garde<br><a href="https://mordus2med.com/?tab=accueil">mordus2med.com</a></footer>
+<script src="https://prod-api-holo-ai.fly.dev/public/seo/embed/dc3df106-41ac-4dc8-a921-e9d5f4d0e462.js" defer></script>
+<script src="https://mordus2med.com/blog/holo-view.js" defer></script>
 <script src="https://mordus2med.com/analytics.js" defer></script>
 <script src="https://mordus2med.com/blog-track.js" defer></script>
 </body>
