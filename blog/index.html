@@ -75,6 +75,26 @@ footer a{color:#e9d5ff}
 body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-article .cta{display:none}
 @media(max-width:640px){.holo-blog-card{flex-direction:column}.holo-blog-card-thumb{width:100%;height:160px}}
 </style>
+<style id="nl-styles">
+.nl{position:relative;margin-top:28px;background:#fff;border:2px solid var(--navy);border-radius:20px;padding:20px 18px 18px;box-shadow:6px 6px 0 #ec4899;overflow:hidden}
+.nl h2{font-size:1.45rem;line-height:1.15;font-weight:900;letter-spacing:-.01em;margin-top:12px}
+.nl h2 em{font-style:normal;color:var(--violet)}
+.nl p.s{margin-top:8px;font-size:.98rem;line-height:1.5;color:var(--ink)}
+.nl form{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.nl input[type=email]{width:100%;font:600 1rem system-ui;padding:13px 16px;border:2px solid var(--navy);border-radius:14px;background:#fffdf7;color:var(--navy)}
+.nl input::placeholder{color:#9a9272;font-weight:500}
+.nl button{font:800 1rem system-ui;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:14px 22px;box-shadow:3px 3px 0 var(--violet);cursor:pointer}
+.nl button:disabled{opacity:.6}
+.nl .fine{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+.nl .fine b{color:var(--navy)}
+.nl .env{position:absolute;right:-6px;top:-4px;font-size:54px;transform:rotate(12deg)}
+.nl .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.nl .err{margin-top:8px;font-size:.9rem;font-weight:700;color:#b91c1c;min-height:0}
+.nl .ok{display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:14px}
+.nl .ok[hidden]{display:none}
+.nl .ok .e{font-size:1.6rem}.nl .ok b{display:block;color:#065f46;font-size:1rem}
+.nl .ok span{display:block;margin-top:3px;font-size:.92rem;line-height:1.45;color:#064e3b}
+</style>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -104,6 +124,13 @@ body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-
 <a class="post" href="https://mordus2med.com/blog/situations-de-garde-interne/"><span class="pd">29 novembre 2026 · 3 min</span><b>Situations de garde que tout interne reconnaîtra</b><span class="pe">Le dossier introuvable, l’admission de 3 h du matin, le rapport pas prêt à l’aube… Racontées avec humour.</span><span class="pm">Lire l’article →</span></a>
 <a class="post" href="https://mordus2med.com/blog/les-10-patients-types/"><span class="pd">29 novembre 2026 · 4 min</span><b>Les 10 patients types des gardes et des consultations</b><span class="pe">Le grand inquiet, le stoïque, l’«&nbsp;audienceur&nbsp;»… Dix portraits affectueux, racontés avec humour.</span><span class="pm">Lire l’article →</span></a>
 </section>
+<section class="nl" aria-label="Infolettre"><div class="env" aria-hidden="true">📬</div>
+<span class="tag" style="margin-top:0">INFOLETTRE</span>
+<h2>Un nouvel article ? <em>Tu le reçois en premier.</em></h2>
+<p class="s">Histoires de garde, humour médical et bonne humeur, directement dans ta boîte mail. Pas besoin de compte.</p>
+<form id="nl-form" novalidate><input type="email" name="email" placeholder="ton@adresse.com" autocomplete="email" inputmode="email" aria-label="Ton adresse e-mail" required><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Je m'abonne 💌</button><div class="err" id="nl-msg" role="alert"></div></form>
+<div class="ok" id="nl-ok" hidden><div class="e">📨</div><div><b>Presque fini !</b><span>Va dans ta boîte mail et clique sur « Confirmer mon abonnement ». Pense à regarder dans les courriers indésirables.</span></div></div>
+<p class="fine" id="nl-fine">🛡️ <b>Zéro spam</b>, seulement les nouveaux articles. Tu confirmes ton adresse par e-mail et tu peux te désabonner en un clic.</p></section>
 <div class="cta">
 <a class="btn p" href="https://mordus2med.com/?cas">Relever le cas du jour</a>
 <a class="btn s" href="https://mordus2med.com/?tab=garde">Lire le Mur des anecdotes</a>
@@ -122,5 +149,6 @@ body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-
 <script src="https://mordus2med.com/blog/holo-view.js" defer></script>
 <script src="https://mordus2med.com/analytics.js" defer></script>
 <script src="https://mordus2med.com/blog-track.js" defer></script>
+<script src="https://mordus2med.com/blog/newsletter.js" defer></script>
 </body>
 </html>
