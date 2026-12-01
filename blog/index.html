@@ -95,6 +95,15 @@ body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-
 .nl .ok[hidden]{display:none}
 .nl .ok .e{font-size:1.6rem}.nl .ok b{display:block;color:#065f46;font-size:1rem}
 .nl .ok span{display:block;margin-top:3px;font-size:.92rem;line-height:1.45;color:#064e3b}
+.pu-line{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid #e8dfc9}
+.pu-in{max-width:760px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pu-line button{font:800 1rem system-ui;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:999px;min-width:42px;height:34px;padding:0 11px;cursor:pointer;line-height:1}
+.pu-line button:disabled{opacity:.6}
+.pu-line button[hidden]{display:none}
+.pu-line #pu-off{background:#ecfdf5;border-color:#10b981;color:#065f46}
+.pu-line #pu-hint,.pu-line #pu-msg{font-size:.78rem;font-weight:700;color:#065f46;line-height:1.35}
+.pu-line #pu-msg{color:#b91c1c}
+.pu-line #pu-hint:empty,.pu-line #pu-msg:empty{display:none}
 </style>
 </head>
 <body>
@@ -102,6 +111,7 @@ body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-
 <a class="brand" href="https://mordus2med.com/?tab=accueil"><img src="https://mordus2med.com/icon-192.png" alt="">Mordus de Médecine</a>
 <nav class="nav" aria-label="Navigation"><a href="https://mordus2med.com/?tab=accueil">Accueil</a><a class="on" href="https://mordus2med.com/blog/" aria-current="page">Blog</a></nav>
 </div></header>
+<div class="pu-line" id="pu-box"><div class="pu-in"><button type="button" id="pu-btn" aria-label="Me prévenir des nouveaux articles" title="Me prévenir des nouveaux articles">🔔</button><button type="button" id="pu-off" aria-label="Notifications activées : appuyer pour arrêter" title="Notifications activées : appuyer pour arrêter" hidden>🔔✓</button><span id="pu-hint"></span><span id="pu-msg" role="alert"></span></div></div>
 <main>
 <div class="crumb"><a href="https://mordus2med.com/?tab=accueil" style="text-decoration:none">Accueil</a> › <b>Blog</b></div>
 <span class="tag">LE BLOG</span>
@@ -131,7 +141,7 @@ body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-
 <p class="s">L'infolettre du blog Mordus de Médecine : histoires de garde, humour médical et bonne humeur, directement dans ta boîte mail. Pas besoin de compte.</p>
 <form id="nl-form" novalidate><input type="email" name="email" placeholder="ton@adresse.com" autocomplete="email" inputmode="email" aria-label="Ton adresse e-mail" required><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Je m'abonne 💌</button><div class="err" id="nl-msg" role="alert"></div></form>
 <div class="ok" id="nl-ok" hidden><div class="e">📨</div><div><b>Presque fini !</b><span>Va dans ta boîte mail et clique sur « Confirmer mon abonnement ». Pense à regarder dans les courriers indésirables.</span></div></div>
-<p class="fine" id="nl-fine">🛡️ <b>Zéro spam</b>, seulement les nouveaux articles. Tu confirmes ton adresse par e-mail et tu peux te désabonner en un clic.</p>
+<p class="fine" id="nl-fine">🛡️ <b>Zéro spam</b> : un e-mail à chaque nouvel article, jamais plus. Tu confirmes ton adresse par e-mail et tu peux te désabonner en un clic.</p>
 <p class="shr"><button type="button" id="nl-share">📤 Partager l'infolettre</button><span id="nl-share-msg" aria-live="polite"></span></p>
 </section>
 <div class="cta">
@@ -153,5 +163,6 @@ body.holo-article .post,body.holo-article .ph,body.holo-article .menu,body.holo-
 <script src="https://mordus2med.com/analytics.js" defer></script>
 <script src="https://mordus2med.com/blog-track.js" defer></script>
 <script src="https://mordus2med.com/blog/newsletter.js" defer></script>
+<script src="https://mordus2med.com/blog/push.js" defer></script>
 </body>
 </html>
