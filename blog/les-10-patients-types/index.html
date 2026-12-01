@@ -75,6 +75,27 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{color:var(--violet);font-weight:800
 .back{display:inline-block;margin-top:22px;font-weight:700;font-size:.92rem}
 
 </style>
+<style id="nl-styles">
+.nl{position:relative;margin-top:28px;background:#fff;border:2px solid var(--navy);border-radius:20px;padding:20px 18px 18px;box-shadow:6px 6px 0 #ec4899;overflow:hidden}
+.nl h2{font-size:1.45rem;line-height:1.15;font-weight:900;letter-spacing:-.01em;margin-top:12px}
+.nl h2 em{font-style:normal;color:var(--violet)}
+.nl p.s{margin-top:8px;font-size:.98rem;line-height:1.5;color:var(--ink)}
+.nl form{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.nl input[type=email]{width:100%;font:600 1rem system-ui;padding:13px 16px;border:2px solid var(--navy);border-radius:14px;background:#fffdf7;color:var(--navy)}
+.nl input::placeholder{color:#9a9272;font-weight:500}
+.nl button{font:800 1rem system-ui;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:14px 22px;box-shadow:3px 3px 0 var(--violet);cursor:pointer}
+.nl button:disabled{opacity:.6}
+.nl .fine{margin-top:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+.nl .fine b{color:var(--navy)}
+.nl .env{position:absolute;right:-6px;top:-4px;font-size:54px;transform:rotate(12deg)}
+.nl .shr{margin-top:12px}.nl .shr button{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;padding:9px 16px;font-size:.9rem}.nl .shr span{margin-left:10px;font-size:.85rem;font-weight:700;color:#065f46}
+.nl .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.nl .err{margin-top:8px;font-size:.9rem;font-weight:700;color:#b91c1c;min-height:0}
+.nl .ok{display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:14px}
+.nl .ok[hidden]{display:none}
+.nl .ok .e{font-size:1.6rem}.nl .ok b{display:block;color:#065f46;font-size:1rem}
+.nl .ok span{display:block;margin-top:3px;font-size:.92rem;line-height:1.45;color:#064e3b}
+</style>
 </head>
 <body>
 <header class="top"><div class="top-in">
@@ -115,6 +136,15 @@ sup.fn{font-size:.7em;line-height:0}sup.fn a{color:var(--violet);font-weight:800
 </section>
 <div class="share"><span>Cet article t’a fait sourire ?</span><button type="button" id="sh">Partager</button><span id="shm" aria-live="polite"></span></div>
 </article>
+<section class="nl" id="infolettre" aria-label="Infolettre"><div class="env" aria-hidden="true">📬</div>
+<span class="tag" style="margin-top:0">LE BLOG · INFOLETTRE</span>
+<h2>Le bulletin de garde : <em>tu reçois chaque nouvel article en premier.</em></h2>
+<p class="s">L'infolettre du blog Mordus de Médecine : histoires de garde, humour médical et bonne humeur, directement dans ta boîte mail. Pas besoin de compte.</p>
+<form id="nl-form" novalidate><input type="email" name="email" placeholder="ton@adresse.com" autocomplete="email" inputmode="email" aria-label="Ton adresse e-mail" required><input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button type="submit">Je m'abonne 💌</button><div class="err" id="nl-msg" role="alert"></div></form>
+<div class="ok" id="nl-ok" hidden><div class="e">📨</div><div><b>Presque fini !</b><span>Va dans ta boîte mail et clique sur « Confirmer mon abonnement ». Pense à regarder dans les courriers indésirables.</span></div></div>
+<p class="fine" id="nl-fine">🛡️ <b>Zéro spam</b>, seulement les nouveaux articles. Tu confirmes ton adresse par e-mail et tu peux te désabonner en un clic.</p>
+<p class="shr"><button type="button" id="nl-share">📤 Partager l'infolettre</button><span id="nl-share-msg" aria-live="polite"></span></p>
+</section>
 <a class="back" href="https://mordus2med.com/blog/">← Tous les articles</a>
 </main>
 <footer><b>Mordus de Médecine</b> · Mon cahier de garde<br><a href="https://mordus2med.com/?tab=accueil">mordus2med.com</a></footer>
@@ -125,5 +155,6 @@ if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){m.textC
 </script>
 <script src="https://mordus2med.com/analytics.js" defer></script>
 <script src="https://mordus2med.com/blog-track.js" defer></script>
+<script src="https://mordus2med.com/blog/newsletter.js" defer></script>
 </body>
 </html>

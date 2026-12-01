@@ -25,6 +25,17 @@
         .catch(function () { msg.textContent = "Connexion impossible. Réessaie dans un instant."; busy = false; f.querySelector('button').disabled = false; });
     });
   }
+  var sh = document.getElementById('nl-share');
+  if (sh) {
+    sh.addEventListener('click', function () {
+      var url = 'https://mordus2med.com/infolettre/', text = "Le bulletin de garde, l'infolettre du blog Mordus de Médecine : chaque nouvel article en premier, dans ta boîte mail.", m = document.getElementById('nl-share-msg');
+      var done = function (t) { m.textContent = t; setTimeout(function () { m.textContent = ''; }, 3000); };
+      if (navigator.share) { navigator.share({ title: 'Le bulletin de garde', text: text, url: url }).catch(function () {}); return; }
+      var full = text + ' ' + url;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(function () { done('Lien copié ✔'); }, function () { done(url); });
+      else done(url);
+    });
+  }
   var box = document.getElementById('nl-result');
   if (box) {
     var q = new URLSearchParams(location.search), c = q.get('c'), u = q.get('u');
