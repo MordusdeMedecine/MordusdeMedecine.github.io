@@ -3895,11 +3895,30 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
         const audSec = (html, info) => '<div class="aud-sec">' + html + audInfo(info) + '</div>';
         const audTop = rows => { rows = (rows || []).filter(r => Number(r.n) > 0); if (!rows.length) return null; const tot = rows.reduce((a, r) => a + Number(r.n), 0) || 1; const t = rows.slice().sort((a, b) => Number(b.n) - Number(a.n))[0]; return { k: t.k, n: Number(t.n), pct: Math.round(Number(t.n) * 100 / tot) }; };
         const audPl = (n, one, many) => n + ' ' + (Number(n) > 1 ? many : one);
+        // Encadré « Mes connexions » : le compte admin est séparé des visiteurs
+        function audUa(ua) {
+            ua = String(ua || '');
+            const os = /Windows NT 10/.test(ua) ? 'Windows 10/11' : /Windows NT 6\.1/.test(ua) ? 'Windows 7' : /Windows/.test(ua) ? 'Windows' : /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iOS' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '?';
+            const br = /OPR\//.test(ua) ? 'Opera' : /Edg/.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox/.test(ua) ? 'Firefox' : /Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : '?';
+            return os + ' / ' + br;
+        }
+        const audFmt = t => new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        function audMine(m) {
+            if (!m) return '';
+            const row = 'text-[11px] pb-1" style="color:#3b0764;border-bottom:1px solid #c4b5fd';
+            const dt = t => '<span style="color:#6d28d9">' + audFmt(t) + '</span>';
+            const lg = (m.logins || []).map(r => '<div class="' + row + '">' + dt(r.created_at) + ' · <b>' + esc(audUa(r.user_agent)) + '</b> <span class="inline-block ml-1 px-1.5 rounded-full font-bold" style="background:#fff;color:#5b21b6;border:1px solid #a78bfa" title="Adresse réseau de la connexion à ton compte">IP ' + esc(r.ip || '?') + '</span></div>').join('') || '<p class="text-[11px] italic" style="color:#6d28d9">Aucune connexion enregistrée.</p>';
+            const ev = (m.events || []).map(r => '<div class="' + row + '">' + dt(r.at) + ' · ' + esc(EVT_LABELS[r.type] || r.type) + (r.label ? ' <b style="color:#a21caf">' + esc(r.label) + '</b>' : '') + ' <span style="color:#6d28d9">· ' + esc([r.device, r.os, r.browser].filter(Boolean).join(' / ')) + '</span></div>').join('') || '<p class="text-[11px] italic" style="color:#6d28d9">Aucune activité notée.</p>';
+            return '<div class="rounded-2xl p-3" style="background:#ede9fe;border:2px solid #7c3aed"><p class="text-[11px] font-bold uppercase tracking-wider mb-2" style="color:#4c1d95">🔐 Mes connexions (compte admin)</p>'
+                + '<p class="text-[10px] font-bold mb-1" style="color:#5b21b6">Connexions à ton compte</p><div class="space-y-1 max-h-48 overflow-y-auto mb-3">' + lg + '</div>'
+                + '<p class="text-[10px] font-bold mb-1" style="color:#5b21b6">Ton activité sur le site</p><div class="space-y-1 max-h-60 overflow-y-auto">' + ev + '</div>'
+                + '<p class="text-[10px] mt-2" style="color:#6d28d9">Ces lignes ne sont pas comptées dans les statistiques des visiteurs. Les adresses IP viennent de la connexion à ton compte, pas de la mesure d\'audience.</p></div>';
+        }
         async function loadAudience() {
             const body = document.getElementById('aud-body'); if (!body) return;
             const days = parseInt(document.getElementById('aud-days').value, 10) || 7;
             body.innerHTML = '<p class="text-xs text-slate-400">Chargement…</p>';
-            const rs = await Promise.all([sb.rpc('admin_track_stats', { p_days: days }), sb.rpc('admin_track_devices', { p_days: days }), sb.rpc('admin_track_time', { p_days: days }), sb.rpc('admin_track_recent'), sb.rpc('admin_track_cases', { p_days: days })]);
+            const rs = await Promise.all([sb.rpc('admin_track_stats', { p_days: days }), sb.rpc('admin_track_devices', { p_days: days }), sb.rpc('admin_track_time', { p_days: days }), sb.rpc('admin_track_recent'), sb.rpc('admin_track_cases', { p_days: days }), sb.rpc('admin_track_mine')]);
             const failed = rs.slice(0, 4).map((r, i) => (r.error || !r.data) ? ['schema_v18c1_stats_chiffres', 'schema_v18c2_stats_appareils', 'schema_v18c3_stats_temps', 'schema_v18c4_stats_journal'][i] : null).filter(Boolean);
             if (failed.length) { body.innerHTML = '<p class="text-xs text-rose-400">Audience indisponible. Scripts à lancer dans Supabase (un onglet vide pour chacun) : ' + esc(failed.join(', ')) + '.sql, après schema_v18a et schema_v18b1 à v18b4.</p>'; return; }
             const d = Object.assign({}, rs[0].data, rs[1].data, rs[2].data, { recent: rs[3].data });
@@ -3974,6 +3993,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 + audSec('<div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-2">Journal des dernières activités</p><div class="space-y-1 max-h-96 overflow-y-auto">'
                 + ((d.recent || []).sort((a, b) => b.at.localeCompare(a.at)).map(r => '<div class="text-[11px] text-slate-300 border-b border-slate-700/60 pb-1"><span class="text-slate-500">' + new Date(r.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</span> · <b class="' + (r.who ? 'text-emerald-300' : 'text-slate-200') + '">' + esc(r.who || ('Visiteur ' + String(r.session_id || '').slice(0, 4))) + '</b> ' + esc(EVT_LABELS[r.type] || r.type) + (r.label ? ' <span class="text-fuchsia-300">' + esc(r.label) + '</span>' : '') + ' <span class="text-slate-500">· ' + esc([r.device, r.os, r.browser].filter(Boolean).join(' / ')) + '</span> ' + (r.tz ? '<span class="inline-block ml-1 px-1.5 rounded-full bg-amber-900/60 text-amber-200 font-bold" title="Pays déduit du fuseau horaire de l\'appareil (' + esc(r.tz) + ')">🌍 ' + esc(tzCountry(r.tz)) + '</span>' : '') + '<span class="inline-block ml-1 px-1.5 rounded-full bg-cyan-900/60 text-cyan-200 font-bold" title="Temps passé sur le site pendant cette visite">⏱ ' + (Number(r.active_s) > 0 ? fmtDur(r.active_s) : '< 20 s') + '</span></div>').join('') || '<p class="text-[11px] text-slate-500 italic">Aucune activité notée.</p>')
                 + '</div></div>', INFO7)
+                + audSec(audMine((rs[5] && !rs[5].error) ? rs[5].data : null), 'Ton compte admin est enregistré à part : tes connexions et ta navigation n\'entrent ni dans les chiffres, ni dans le journal des visiteurs.')
                 + '<p class="text-[10px] text-slate-500">Mesure anonyme : aucune adresse IP n\'est conservée. Les données démographiques disponibles sont le pays ou la région (déduit du fuseau horaire de l\'appareil), la langue et l\'appareil. L\'âge et le sexe ne sont pas collectés. La durée est le temps pendant lequel la page est restée visible à l\'écran.</p>';
             body.innerHTML = h;
             Array.from(body.children).forEach(sec => {
