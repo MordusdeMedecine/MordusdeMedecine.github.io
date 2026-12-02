@@ -6984,6 +6984,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         // Vérification anti-robot (Cloudflare Turnstile)
         const TS_KEY = '0x4AAAAAAGa9nSNFBWVHAXud';
         let tsId = null, tsToken = '', tsLoading = null;
+        let loginFails = 0, loginLockUntil = 0; // freine les essais répétés de mot de passe (côté navigateur)
         function tsLoad() {
             if (window.turnstile) return Promise.resolve(true);
             if (tsLoading) return tsLoading;
@@ -7096,8 +7097,21 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     document.getElementById('success-usercode').innerText = currentUser ? currentUser.userCode : '---';
                     document.getElementById('success-modal').classList.remove('hidden');
                 } else {
+                    if (Date.now() < loginLockUntil) return showErr("Trop d'essais. Patientez " + Math.ceil((loginLockUntil - Date.now()) / 1000) + " s avant de réessayer.");
                     const { error } = await sb.auth.signInWithPassword({ email, password, options: tsOpts() });
-                    if (error) return showErr("E-mail ou mot de passe incorrect.");
+                    if (error) {
+                        const em = String((error.message || '') + ' ' + (error.code || ''));
+                        if (error.status === 429 || /rate.?limit|too many|over_request/i.test(em)) return showErr("Trop de tentatives de connexion. Patientez quelques minutes avant de réessayer.");
+                        if (/captcha/i.test(em)) return showErr("La vérification anti-robot a échoué. Réessayez dans un instant.");
+                        loginFails++;
+                        if (loginFails >= 5) {
+                            const wait = Math.min(300, 15 * Math.pow(2, loginFails - 5));
+                            loginLockUntil = Date.now() + wait * 1000;
+                            return showErr("E-mail ou mot de passe incorrect. Trop d'essais : patientez " + wait + " s avant de réessayer.");
+                        }
+                        return showErr("E-mail ou mot de passe incorrect.");
+                    }
+                    loginFails = 0; loginLockUntil = 0;
                     await loadCurrentUser();
                     sb.rpc('touch_login').then(() => {}, () => {});
                     closeAuthModal();
