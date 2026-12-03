@@ -3925,6 +3925,18 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 try { await logoutUser(); } catch (e) {}
             } });
         }
+        // Origine du clic (site d'où vient la visite), affichée dans le journal d'audience
+        function refLabel(h) {
+            h = String(h || '').toLowerCase(); if (!h) return 'Accès direct';
+            if (/(^|\.)(facebook|fb)\.com$/.test(h)) return 'Facebook';
+            if (/instagram\.com$/.test(h)) return 'Instagram';
+            if (/whatsapp\.com$|^wa\.me$/.test(h)) return 'WhatsApp';
+            if (/^com\.google\.android\.gm$/.test(h)) return 'Gmail';
+            if (/(^|\.)google\./.test(h)) return 'Google';
+            if (/bing\.com$/.test(h)) return 'Bing';
+            if (/t\.co$|twitter\.com$|x\.com$/.test(h)) return 'X / Twitter';
+            return h.replace(/^www\./, '');
+        }
         async function loadAudience() {
             const body = document.getElementById('aud-body'); if (!body) return;
             const days = parseInt(document.getElementById('aud-days').value, 10) || 7;
@@ -4002,7 +4014,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 + audSec(audBars('Activités les plus fréquentes', (d.top_events || []).map(r => ({ k: (EVT_LABELS[r.type] || r.type) + (r.label ? ' : ' + r.label : ''), n: r.n })), null, '#f472b6'), INFO6)
                 + caseSec
                 + audSec('<div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-2">Journal des dernières activités</p><div class="space-y-1 max-h-96 overflow-y-auto">'
-                + ((d.recent || []).sort((a, b) => b.at.localeCompare(a.at)).map(r => '<div class="text-[11px] text-slate-300 border-b border-slate-700/60 pb-1"><span class="text-slate-500">' + new Date(r.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</span> · <b class="' + (r.who ? 'text-emerald-300' : 'text-slate-200') + '">' + esc(r.who || ('Visiteur ' + String(r.session_id || '').slice(0, 4))) + '</b> ' + esc(EVT_LABELS[r.type] || r.type) + (r.label ? ' <span class="text-fuchsia-300">' + esc(r.label) + '</span>' : '') + ' <span class="text-slate-500">· ' + esc([r.device, r.os, r.browser].filter(Boolean).join(' / ')) + '</span> ' + (r.tz ? '<span class="inline-block ml-1 px-1.5 rounded-full bg-amber-900/60 text-amber-200 font-bold" title="Pays déduit du fuseau horaire de l\'appareil (' + esc(r.tz) + ')">🌍 ' + esc(tzCountry(r.tz)) + '</span>' : '') + '<span class="inline-block ml-1 px-1.5 rounded-full bg-cyan-900/60 text-cyan-200 font-bold" title="Temps passé sur le site pendant cette visite">⏱ ' + (Number(r.active_s) > 0 ? fmtDur(r.active_s) : '< 20 s') + '</span></div>').join('') || '<p class="text-[11px] text-slate-500 italic">Aucune activité notée.</p>')
+                + ((d.recent || []).sort((a, b) => b.at.localeCompare(a.at)).map(r => '<div class="text-[11px] text-slate-300 border-b border-slate-700/60 pb-1"><span class="text-slate-500">' + new Date(r.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</span> · <b class="' + (r.who ? 'text-emerald-300' : 'text-slate-200') + '">' + esc(r.who || ('Visiteur ' + String(r.session_id || '').slice(0, 4))) + '</b> ' + esc(EVT_LABELS[r.type] || r.type) + (r.label ? ' <span class="text-fuchsia-300">' + esc(r.label) + '</span>' : '') + ' <span class="text-slate-500">· ' + esc([r.device, r.os, r.browser].filter(Boolean).join(' / ')) + '</span> ' + (r.tz ? '<span class="inline-block ml-1 px-1.5 rounded-full bg-amber-900/60 text-amber-200 font-bold" title="Pays déduit du fuseau horaire de l\'appareil (' + esc(r.tz) + ')">🌍 ' + esc(tzCountry(r.tz)) + '</span>' : '') + '<span class="inline-block ml-1 px-1.5 rounded-full bg-indigo-900/60 text-indigo-200 font-bold" title="Origine du clic : ' + esc(r.referrer || 'aucune (accès direct, lien copié ou application)') + '">🔗 ' + esc(refLabel(r.referrer)) + '</span>' + '<span class="inline-block ml-1 px-1.5 rounded-full bg-cyan-900/60 text-cyan-200 font-bold" title="Temps passé sur le site pendant cette visite">⏱ ' + (Number(r.active_s) > 0 ? fmtDur(r.active_s) : '< 20 s') + '</span></div>').join('') || '<p class="text-[11px] text-slate-500 italic">Aucune activité notée.</p>')
                 + '</div></div>', INFO7)
                 + audSec(audMine((rs[5] && !rs[5].error) ? rs[5].data : null), 'Ton compte admin est enregistré à part : tes connexions et ta navigation n\'entrent ni dans les chiffres, ni dans le journal des visiteurs.')
                 + '<p class="text-[10px] text-slate-500">Mesure anonyme : aucune adresse IP n\'est conservée. Les données démographiques disponibles sont le pays ou la région (déduit du fuseau horaire de l\'appareil), la langue et l\'appareil. L\'âge et le sexe ne sont pas collectés. La durée est le temps pendant lequel la page est restée visible à l\'écran.</p>';
