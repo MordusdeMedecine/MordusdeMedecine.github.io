@@ -9107,7 +9107,7 @@ show();
                 const soon = iss.title === "Prochainement disponible";
                 const rel = iss.releaseAt && new Date(iss.releaseAt).getTime() > Date.now() ? new Date(iss.releaseAt) : null;
                 return `
-                <div class="dossier">
+                <div class="dossier" id="issue-${iss.id}">
                     <div class="dossier-tab">${ico('clipboard', 'w-3.5 h-3.5')} Dossier ${iss.number}</div>
                     <div class="flex min-h-[16rem]">
                     <div class="w-5/12 bg-slate-200/60 shrink-0 overflow-hidden relative cursor-pointer dossier-photo" onclick="handleCardClick(${iss.id})">
@@ -9147,6 +9147,28 @@ show();
                     </div>
                 </div>`;
             }).join('');
+            mmFocusIssue();
+        }
+        // Lien direct vers un numéro : ?tab=numeros&n=1 fait défiler jusqu'au dossier et le met en valeur (une seule fois)
+        let mmFocusDone = false;
+        function mmFocusIssue() {
+            if (mmFocusDone) return;
+            try {
+                const n = new URLSearchParams(location.search).get('n');
+                if (!n || !/^\d+$/.test(n)) { mmFocusDone = true; return; }
+                const iss = issues.find(i => String(i.id) === n || /^N°\s*0*(\d+)$/.test(i.number || '') && RegExp.$1 === n);
+                const el = iss && document.getElementById('issue-' + iss.id);
+                if (!el || !el.offsetParent) return;
+                mmFocusDone = true;
+                setTimeout(() => {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.style.transition = 'box-shadow .4s, transform .4s';
+                    el.style.borderRadius = '14px';
+                    el.style.boxShadow = '0 0 0 4px #14b8a6, 0 10px 30px rgba(20,184,166,.45)';
+                    el.style.transform = 'scale(1.02)';
+                    setTimeout(() => { el.style.boxShadow = ''; el.style.transform = ''; }, 3500);
+                }, 400);
+            } catch (e) {}
         }
 
         async function openAppReader(iss, preview) {
