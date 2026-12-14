@@ -340,7 +340,8 @@
         #help-panel.open { display: flex; }
         #help-panel .hp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(192,38,211,.18); font-weight: 800; color: #86198f; }
         #help-panel .hp-head button { width: 28px; height: 28px; border-radius: 50%; background: rgba(15,23,42,.08); color: #334155; font-size: 15px; }
-        #mm-ann { display: flex; align-items: center; height: 26px; background: #a21caf; color: #fff; font: 600 12.5px/26px system-ui, sans-serif; position: relative; z-index: 31; overflow: hidden; }
+        #mm-ann { display: flex; align-items: center; height: 26px; background: #a21caf; color: #fff; font: 600 12.5px/26px system-ui, sans-serif; position: sticky; top: 0; z-index: 32; overflow: hidden; }
+        body > header.sticky { top: var(--ann-h, 0px) !important; }
         #mm-ann[hidden] { display: none; }
         #mm-ann.c-vert { background: #0f766e; } #mm-ann.c-jaune { background: #fcd34d; color: #3b2a00; } #mm-ann.c-nuit { background: #14213D; color: #22E5FF; }
         #mm-ann .ann-track { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
@@ -4421,10 +4422,10 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const c = annCfg(); let show = !!(c && c.on && String(c.text || '').trim());
             if (show && c.end && new Date().toISOString().slice(0, 10) > c.end) show = false;
             if (show) { try { if (sessionStorage.getItem(annKey(c))) show = false; } catch (e) {} }
-            if (!show) { el.hidden = true; return; }
+            if (!show) { el.hidden = true; document.documentElement.style.setProperty('--ann-h', '0px'); try { fitNav(); } catch (e) {} return; }
             el.className = 'c-' + (['vert', 'jaune', 'nuit'].includes(c.color) ? c.color : 'rose');
             const t = document.getElementById('mm-ann-txt'); t.innerHTML = annHtml(c);
-            el.style.setProperty('--ann-d', (+c.speed || 30) + 's'); el.hidden = false;
+            el.style.setProperty('--ann-d', (+c.speed || 30) + 's'); el.hidden = false; document.documentElement.style.setProperty('--ann-h', (el.offsetHeight || 26) + 'px'); try { fitNav(); } catch (e) {}
             const w = Math.max(t.textContent.length * 8, 300) + el.clientWidth; el.style.setProperty('--ann-d', Math.round(w / ({ 45: 40, 30: 70, 18: 120 }[+c.speed] || 70)) + 's');
         }
         function annClose() { const c = annCfg(); if (c) { try { sessionStorage.setItem(annKey(c), '1'); } catch (e) {} } annApply(); }
@@ -6768,7 +6769,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
 
         function fitNav() {
             const nav = document.querySelector('header + nav');
-            if (nav) nav.style.top = document.querySelector('header').offsetHeight + 'px';
+            if (nav) nav.style.top = (document.querySelector('header').offsetHeight + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ann-h')) || 0)) + 'px';
         }
         (function () {
             const h = document.querySelector('header'); if (!h) return;
