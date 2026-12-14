@@ -2,8 +2,8 @@
  "name": "Mon cahier de garde",
  "short_name": "Cahier de garde",
  "description": "Planning de garde AM/PM, consultations et notes",
- "start_url": "./",
- "scope": "./",
+ "start_url": "/appli/",
+ "scope": "/appli/",
  "display": "standalone",
  "background_color": "#fbf4ee",
  "theme_color": "#a21caf",
@@ -20,5 +20,6 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
- ]
+ ],
+ "id": "/appli/"
 }

@@ -1913,7 +1913,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 <button type="button" onclick="switchTab('garde')" class="cta-b rounded-2xl px-3 py-4 shadow-md">🛏️ Lire les anecdotes<span class="block text-[11px] font-semibold opacity-90 mt-0.5">Le mur de la Salle de garde</span></button>
             </div>
 
-            <button type="button" id="new-cal" onclick="mmGoCalendar()" class="w-full text-left rounded-2xl overflow-hidden shadow-md flex items-stretch" style="background:linear-gradient(120deg,#fdf4ff,#ecfeff);border:2px solid #d946ef" aria-label="Nouveauté : le calendrier Mon cahier de garde">
+            <button type="button" id="new-cal" onclick="mmGoCalendar()" class="hidden w-full text-left rounded-2xl overflow-hidden shadow-md flex items-stretch" style="background:linear-gradient(120deg,#fdf4ff,#ecfeff);border:2px solid #d946ef" aria-label="Nouveauté : le calendrier Mon cahier de garde">
                 <img src="calendrier-garde.jpg" alt="" class="w-2/5 object-cover shrink-0" style="max-height:170px;object-position:50% 30%" loading="lazy" width="760" height="560">
                 <span class="p-3.5 min-w-0 flex flex-col justify-center">
                     <span class="inline-block self-start text-[10px] font-extrabold uppercase tracking-wider text-white rounded-full px-2.5 py-0.5 mb-1" style="background:#c026d3">✨ Nouveauté</span>
@@ -2350,6 +2350,16 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                     <div id="pv-list" class="space-y-2"></div>
                 </div>
                 <div data-adsec="offers" class="space-y-4 border-t border-slate-800 pt-6">
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-2">
+                        <h3 class="text-sm font-bold text-slate-200">✨ Carte « Nouveauté » de l'accueil (le calendrier)</h3>
+                        <p class="text-[11px] text-slate-400">Elle disparaît toute seule à la date d'expiration. Laisse la date vide pour qu'elle reste affichée sans limite.</p>
+                        <div class="flex flex-wrap items-end gap-3">
+                            <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="nc-visible" checked> Afficher</label>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Expire le</label><input id="nc-exp" type="datetime-local" class="px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
+                            <button type="button" onclick="newCalSave()" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold">Enregistrer</button>
+                        </div>
+                        <p id="nc-state" class="text-[11px] text-slate-400"></p>
+                    </div>
                     <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-slate-200">🔥 Offres sur les numéros</h3><button type="button" onclick="offerNew()" class="px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold">+ Nouvelle offre</button></div>
                     <p class="text-[11px] text-slate-400">Les offres en ligne s'affichent sur l'accueil et comme pastille sur les numéros concernés. Le bouton mène au lien indiqué (par exemple ta boutique TakeApp) ou à la page des numéros.</p>
                     <div id="of-list" class="space-y-2"></div>
@@ -2659,7 +2669,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 <img src="calendrier-garde.jpg" alt="Illustration : une médecin se détend, bras derrière la tête, dans la salle de garde" class="w-full rounded-xl mb-3" style="max-height:240px;object-fit:cover;object-position:50% 30%" loading="lazy" width="760" height="560">
                 <h3 class="font-cursive text-2xl font-bold text-fuchsia-700 mb-1">📅 Mon cahier de garde : le calendrier</h3>
                 <p class="text-base leading-relaxed text-slate-800 mb-3">Une petite appli gratuite pour planifier ton roulement (AM, PM, garde), tes rotations et stages, tes séances de consultation, et garder tes notes avec des rappels. Elle s'installe sur ton téléphone en un geste.</p>
-                <a href="appli/" class="inline-flex items-center gap-2 px-5 py-3 rounded-full font-extrabold text-white shadow-md" style="background:linear-gradient(90deg,#7e22ce,#c026d3)" onclick="try{track('appli','telecharger')}catch(e){}">📲 Télécharger le calendrier</a>
+                <button type="button" onclick="mmOpenApp()" class="inline-flex items-center gap-2 px-5 py-3 rounded-full font-extrabold text-white shadow-md" style="background:linear-gradient(90deg,#7e22ce,#c026d3)">📲 Télécharger le calendrier</button>
                 <p class="text-xs text-slate-500 mt-2">Tes données restent sur ton appareil. Évite d'y écrire des noms de patients.</p>
             </div>
             <div id="free-list" class="space-y-5"></div>
@@ -6533,6 +6543,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (name === 'receiptgen') rgInit();
             if (name === 'privileges') { try { pvAdminLoad(); } catch (e) {} }
             if (name === 'issues') curAdminDraw();
+            if (name === 'offers') { try { newCalAdminLoad(); } catch (e) {} }
         }
 
         // ====== PLEIN ÉCRAN DE L'ESPACE ADMIN ======
@@ -7154,6 +7165,50 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 const q = ['numeros', 'gratuit', 'garde', 'appreciation', 'dashboard', 'admin'].indexOf(tab) >= 0 ? '?tab=' + tab : '';
                 if (location.search !== q) history.replaceState(null, '', location.pathname + q);
             } catch (e) {}
+        }
+        // Carte « Nouveauté : calendrier » : interrupteur + date d'expiration réglés dans Admin (table site_flags)
+        function newCalApply(row) {
+            const el = document.getElementById('new-cal'); if (!el) return;
+            let ok;
+            if (row) ok = row.visible !== false && (!row.expires_at || Date.now() < new Date(row.expires_at).getTime());
+            else ok = Date.now() < new Date('2027-01-13T23:59:00').getTime();
+            el.classList.toggle('hidden', !ok);
+        }
+        async function loadNewCal() {
+            try { const { data, error } = await sb.from('site_flags').select('*').eq('key', 'new_cal').maybeSingle(); newCalApply(error ? null : data); } catch (e) { newCalApply(null); }
+        }
+        async function newCalAdminLoad() {
+            const { data } = await sb.from('site_flags').select('*').eq('key', 'new_cal').maybeSingle();
+            const v = document.getElementById('nc-visible'), e = document.getElementById('nc-exp'), st = document.getElementById('nc-state'); if (!v || !e) return;
+            v.checked = data ? data.visible !== false : true;
+            e.value = data && data.expires_at ? (() => { const d = new Date(data.expires_at), p = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); })() : '';
+            st.textContent = !data ? 'Pas encore enregistrée : la carte s\'affiche jusqu\'au 13 janvier 2027 par défaut.' : (data.visible === false ? 'Actuellement masquée.' : (data.expires_at && Date.now() >= new Date(data.expires_at).getTime() ? 'Expirée : elle n\'est plus affichée.' : 'Actuellement affichée.'));
+        }
+        async function newCalSave() {
+            const exp = document.getElementById('nc-exp').value;
+            const row = { key: 'new_cal', visible: document.getElementById('nc-visible').checked, expires_at: exp ? new Date(exp).toISOString() : null, updated_at: new Date().toISOString() };
+            const { error } = await sb.from('site_flags').upsert(row);
+            if (error) { toast('Erreur : ' + error.message + (/site_flags/.test(error.message) ? ' (lancez schema_v34_site_flags.sql dans Supabase)' : ''), 'error'); return; }
+            toast('Carte Nouveauté enregistrée.', 'success'); newCalAdminLoad(); loadNewCal();
+        }
+        // Ouvre l'appli calendrier. Dans l'appli Mordus déjà installée, le lien resterait DANS cette appli (même adresse de site) : on propose alors de l'ouvrir dans le navigateur pour pouvoir l'installer.
+        function mmOpenApp() {
+            try { track('appli', 'telecharger'); } catch (e) {}
+            const url = location.origin + '/appli/';
+            let sa = false; try { sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+            if (!sa) { location.href = url; return; }
+            const android = /android/i.test(navigator.userAgent);
+            const d = document.createElement('div');
+            d.style.cssText = 'position:fixed;inset:0;z-index:100003;background:rgba(15,23,42,.8);display:flex;align-items:center;justify-content:center;padding:1rem';
+            d.innerHTML = '<div style="background:#fff;border:3px solid #d946ef;border-radius:1.25rem;max-width:22rem;width:100%;padding:1.3rem;color:#0f172a;text-align:center">'
+                + '<div style="font-size:2.2rem">📲</div><h3 style="font-weight:800;font-size:1.1rem;margin:.4rem 0">Installer le calendrier</h3>'
+                + '<p style="font-size:.85rem;margin-bottom:.9rem">Tu es déjà dans l\'appli Mordus. Pour installer le calendrier comme une appli à part, ouvre-le dans ton navigateur (' + (android ? 'Chrome' : 'Safari') + ').</p>'
+                + (android ? '<a href="intent://' + location.host + '/appli/#Intent;scheme=https;package=com.android.chrome;end" style="display:block;padding:.7rem;border-radius:.75rem;background:#c026d3;color:#fff;font-weight:800;text-decoration:none;margin-bottom:.5rem">Ouvrir dans Chrome</a>' : '')
+                + '<button type="button" id="oa-copy" style="width:100%;padding:.7rem;border-radius:.75rem;background:#f5d0fe;color:#701a75;font-weight:800;border:0;cursor:pointer">Copier le lien</button>'
+                + '<button type="button" id="oa-x" style="display:block;margin:.7rem auto 0;background:transparent;border:0;font-size:.75rem;opacity:.6;text-decoration:underline;cursor:pointer">Fermer</button></div>';
+            document.body.appendChild(d);
+            d.querySelector('#oa-x').onclick = () => d.remove();
+            d.querySelector('#oa-copy').onclick = () => { try { navigator.clipboard.writeText(url); toast('Lien copié. Colle-le dans ton navigateur.', 'success'); } catch (e) { toast(url, 'success'); } };
         }
         function mmGoCalendar() {
             try { track('appli', 'nouveaute_accueil'); } catch (e) {}
@@ -10241,7 +10296,7 @@ show();
             { let sec = 'clients'; try { sec = localStorage.getItem('mm_adsec') || 'clients'; } catch (e) {} adminSection(sec); }
             ['ed-body', 'ed-intro', 'sp-body', 'fr-body', 'of-desc', 'is-highlight'].forEach(i => vzAttach(i, false)); vzAttach('ed-heading', true);
             ['ed-intro', 'sp-body', 'fr-body', 'of-desc', 'ed-heading', 'is-highlight'].forEach(i => vzSet(i, true)); vzSet('ed-body', richActive());
-            loadCase(); loadReviewWall(); ensureVisitor(); trkStart(); buildHlBar(); buildSpBar(); buildFrBar(); buildIntroBar(); loadSitePages().then(renderAdminPages); mkFt('cv', 'ed-body', onEdBodyInput); mkFt('of', 'of-desc'); mkFt('toc', 'toc-t-0', function () { const e = document.getElementById(FT.toc.id); if (e) e.dispatchEvent(new Event('input')); }); buildFtBar('toc', 'toc-bar'); buildFtBar('cv', 'ed-cv-bar'); buildFtBar('of', 'of-bar'); edAddUR(); loadOffers();
+            loadNewCal(); loadCase(); loadReviewWall(); ensureVisitor(); trkStart(); buildHlBar(); buildSpBar(); buildFrBar(); buildIntroBar(); loadSitePages().then(renderAdminPages); mkFt('cv', 'ed-body', onEdBodyInput); mkFt('of', 'of-desc'); mkFt('toc', 'toc-t-0', function () { const e = document.getElementById(FT.toc.id); if (e) e.dispatchEvent(new Event('input')); }); buildFtBar('toc', 'toc-bar'); buildFtBar('cv', 'ed-cv-bar'); buildFtBar('of', 'of-bar'); edAddUR(); loadOffers();
             { const y = document.getElementById('foot-year'); if (y) y.textContent = new Date().getFullYear(); }
             { const rf = window.refreshUI; window.refreshUI = function () { const r = rf.apply(this, arguments); try { loadNotifs(); } catch (e) {} try { if (document.readyState === 'complete') setTimeout(dossierTourMaybe, 1500); } catch (e) {} return r; }; loadNotifs(); setInterval(() => { if (currentUser) loadNotifs(); }, 60000); }
             setTimeout(function anecPopup() {
