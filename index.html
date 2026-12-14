@@ -340,6 +340,16 @@
         #help-panel.open { display: flex; }
         #help-panel .hp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(192,38,211,.18); font-weight: 800; color: #86198f; }
         #help-panel .hp-head button { width: 28px; height: 28px; border-radius: 50%; background: rgba(15,23,42,.08); color: #334155; font-size: 15px; }
+        #mm-ann { display: flex; align-items: center; height: 26px; background: #a21caf; color: #fff; font: 600 12.5px/26px system-ui, sans-serif; position: relative; z-index: 31; overflow: hidden; }
+        #mm-ann[hidden] { display: none; }
+        #mm-ann.c-vert { background: #0f766e; } #mm-ann.c-jaune { background: #fcd34d; color: #3b2a00; } #mm-ann.c-nuit { background: #14213D; color: #22E5FF; }
+        #mm-ann .ann-track { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+        #mm-ann .ann-in { display: inline-block; will-change: transform; animation: annrun var(--ann-d, 30s) linear infinite; }
+        #mm-ann:hover .ann-in { animation-play-state: paused; }
+        #mm-ann a { color: inherit; text-decoration: underline; }
+        #mm-ann button { flex: 0 0 auto; width: 26px; height: 26px; border: 0; background: transparent; color: inherit; font-size: 17px; line-height: 26px; cursor: pointer; opacity: .85; }
+        @keyframes annrun { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+        @media (prefers-reduced-motion: reduce) { #mm-ann .ann-in { animation: none; transform: none; padding-left: 8px; } #mm-ann .ann-track { overflow-x: auto; } }
         #cht-fab { position: fixed; right: 14px; bottom: 14px; z-index: 40; width: 58px; height: 58px; border-radius: 50%; border: 0; background: linear-gradient(135deg,#0d9488,#c026d3); color: #fff; box-shadow: 0 6px 18px rgba(134,25,143,.4); display: none; align-items: center; justify-content: center; cursor: pointer; animation: chtbeat 6s ease-in-out infinite; }
         #cht-fab.show { display: flex; }
         #cht-fab .cht-on { position: absolute; bottom: 3px; right: 3px; width: 15px; height: 15px; border-radius: 50%; border: 2.5px solid #fff; background: #94a3b8; }
@@ -1833,6 +1843,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
 <style>@keyframes mmsp{from{margin-left:0}to{margin-left:60%}}html[data-skin="soir"] #mm-splash{background:#0b1220!important;color:#5eead4!important}html[data-skin="lav"] #mm-splash{background:#ece9f4!important}html[data-pal="paille"] #mm-splash{background:#F6E7A8!important}</style>
 <script>(function(){function r(){var e=document.getElementById('mm-splash');if(!e)return;e.style.opacity='0';setTimeout(function(){e&&e.parentNode&&e.parentNode.removeChild(e)},300)}window.addEventListener('load',function(){setTimeout(r,120)});setTimeout(r,6000)})()</script>
 
+    <div id="mm-ann" role="status" hidden><div class="ann-track"><span class="ann-in" id="mm-ann-txt"></span></div><button type="button" id="mm-ann-x" aria-label="Fermer l'annonce" onclick="annClose()">×</button></div>
     <!-- HEADER SECTION (Réarrangé pour laisser tout l'espace au titre) -->
     <header class="bg-teal-50/90 border-b border-teal-100 shadow-xs sticky top-0 z-30 backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-3">
@@ -2208,10 +2219,12 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                         <p class="text-[11px] text-slate-400">Hors ligne : les visiteurs reçoivent les messages automatiques ci-dessous et peuvent laisser leur courriel et leur message. En mode automatique, la rédaction passe hors ligne environ 3 minutes après la fermeture du site.</p>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Message d'accueil (rédaction disponible)</label><textarea id="chc-welcome" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Message d'accueil (rédaction indisponible)</label><textarea id="chc-offline" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
-                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Réponse automatique si aucun sujet ne correspond</label><textarea id="chc-fallback" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
+                        
                         <div class="flex items-center justify-between"><p class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">🤖 Messages automatiques (rédaction indisponible)</p><button type="button" onclick="chcAddAuto()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold">+ Ajouter</button></div>
                         <p class="text-[10px] text-slate-500">Un sujet = un bouton proposé au visiteur. Si le visiteur écrit un des mots-clés (séparés par des virgules), il reçoit cette réponse.</p>
                         <div id="chc-autos" class="space-y-2"></div>
+                        <div class="rounded-xl border-2 border-fuchsia-400/60 p-3 space-y-1.5"><label class="block text-[11px] font-bold text-fuchsia-200 uppercase tracking-wider">🧩 Réponse passe-partout (n'importe quelle question imprévue)</label><p class="text-[10px] text-slate-400">Envoyée quand la rédaction est indisponible et que le message du visiteur ne correspond à aucun sujet ci-dessus. Le bouton « Laisser un message » est proposé juste après. Elle apparaît aussi comme bouton « 🧩 Passe-partout » dans vos messages prêts à l'emploi pour répondre vous-même.</p><textarea id="chc-fallback" rows="3" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></textarea></div>
+                        
                         <div class="flex items-center justify-between"><p class="text-[11px] font-bold text-slate-300 uppercase tracking-wider">⚡ Messages prêts à l'emploi (pour vos réponses)</p><button type="button" onclick="chcAddQuick()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold">+ Ajouter</button></div>
                         <div id="chc-quick" class="space-y-2"></div>
                         <button type="button" onclick="chcSave()" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold">Enregistrer la configuration</button>
@@ -2277,6 +2290,22 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                     <h3 class="text-sm font-bold text-slate-200">📄 Pages du site (pied de page)</h3>
                     <p class="text-[11px] text-slate-400">Modifiez le texte de « À propos / Histoire » et de « Politique de confidentialité » avec tous les outils de mise en forme.</p>
                     <div id="sp-list" class="space-y-2"></div>
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-3">
+                        <h4 class="text-sm font-bold text-slate-200">📣 Annonce défilante (bandeau en haut du site)</h4>
+                        <p class="text-[11px] text-slate-400">Une fine bande de 26 px qui défile en haut de la page (elle ne reste pas collée à l'écran, se met en pause au survol et chaque visiteur peut la fermer avec ×).</p>
+                        <label class="flex items-center gap-2 text-sm text-white"><input id="an-on" type="checkbox"> Afficher l'annonce</label>
+                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Texte (une ou deux phrases)</label><textarea id="an-txt" rows="2" maxlength="300" oninput="annDraw()" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm" placeholder="Ex. : Nouveau numéro N° 03 en préparation, restez branchés !"></textarea></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="sm:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Lien (facultatif, https:// ou ?tab=…)</label><input id="an-url" type="text" maxlength="300" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm" placeholder="https://mordus2med.com/?tab=numeros"></div>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Couleur</label><select id="an-col" onchange="annDraw()" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"><option value="rose">Rose</option><option value="vert">Vert</option><option value="jaune">Jaune</option><option value="nuit">Bleu nuit</option></select></div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Vitesse</label><select id="an-spd" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"><option value="45">Lente</option><option value="30">Normale</option><option value="18">Rapide</option></select></div>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Jusqu'au (facultatif)</label><input id="an-end" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
+                        </div>
+                        <div id="an-prev" class="rounded-lg overflow-hidden"></div>
+                        <div class="flex gap-2"><button type="button" onclick="annSave()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold">Enregistrer l'annonce</button><button type="button" onclick="annOff()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold">Retirer l'annonce</button></div>
+                    </div>
                     <div id="sp-form" class="hidden space-y-3 bg-slate-800/60 border border-slate-700 rounded-2xl p-4">
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Titre de la page</label><input id="sp-title" type="text" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Texte</label><div id="sp-bar" class="flex flex-wrap gap-1 mb-2"></div><textarea id="sp-body" rows="16" oninput="spPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm font-mono focus:outline-none focus:border-purple-500"></textarea></div>
@@ -4034,6 +4063,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 const { data, error } = await sb.from('site_pages').select('key,title,body');
                 if (!error) (data || []).forEach(r => { SITEPAGES[r.key] = r; });
                 await teamStatusApply();
+                try { annApply(); } catch (e) {}
                 try { curSync(); } catch (e) {}
             } catch (e) {}
         }
@@ -4044,6 +4074,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
         }
         let spEditing = null;
         function renderAdminPages() {
+            try { annLoadForm(); } catch (e) {}
             const el = document.getElementById('sp-list'); if (!el) return;
             const b = 'class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold"';
             el.innerHTML = Object.keys(LEGAL_PAGES).map(k => { const l = legalOf(k);
@@ -4380,6 +4411,42 @@ Le site s'adresse à un public adulte. Les mineurs doivent obtenir l'accord d'un
 Cette politique peut évoluer ; la date de mise à jour figure en haut de cette page.`
             }
         };
+        // ====== ANNONCE DÉFILANTE (bandeau) ======
+        function annCfg() { try { const o = SITEPAGES['annonce_bandeau']; return o && o.body ? JSON.parse(o.body) : null; } catch (e) { return null; } }
+        function annSafeUrl(u) { u = String(u || '').trim(); if (!u) return ''; if (/^https:\/\//i.test(u)) return u; if (/^\?[\w=&%-]+$/.test(u)) return u; return ''; }
+        function annHtml(c) { const t = esc(c.text || ''), u = annSafeUrl(c.url); return u ? '<a href="' + esc(u) + '"' + (u[0] === '?' ? '' : ' target="_blank" rel="noopener"') + '>' + t + '</a>' : t; }
+        function annKey(c) { let h = 0; const s = (c.text || '') + '|' + (c.url || ''); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return 'mm_ann_' + h; }
+        function annApply() {
+            const el = document.getElementById('mm-ann'); if (!el) return;
+            const c = annCfg(); let show = !!(c && c.on && String(c.text || '').trim());
+            if (show && c.end && new Date().toISOString().slice(0, 10) > c.end) show = false;
+            if (show) { try { if (sessionStorage.getItem(annKey(c))) show = false; } catch (e) {} }
+            if (!show) { el.hidden = true; return; }
+            el.className = 'c-' + (['vert', 'jaune', 'nuit'].includes(c.color) ? c.color : 'rose');
+            const t = document.getElementById('mm-ann-txt'); t.innerHTML = annHtml(c);
+            el.style.setProperty('--ann-d', (+c.speed || 30) + 's'); el.hidden = false;
+            const w = Math.max(t.textContent.length * 8, 300) + el.clientWidth; el.style.setProperty('--ann-d', Math.round(w / ({ 45: 40, 30: 70, 18: 120 }[+c.speed] || 70)) + 's');
+        }
+        function annClose() { const c = annCfg(); if (c) { try { sessionStorage.setItem(annKey(c), '1'); } catch (e) {} } annApply(); }
+        function annDraw() { const p = document.getElementById('an-prev'); if (!p) return; const col = document.getElementById('an-col').value, t = document.getElementById('an-txt').value.trim(); const bg = { rose: '#a21caf;color:#fff', vert: '#0f766e;color:#fff', jaune: '#fcd34d;color:#3b2a00', nuit: '#14213D;color:#22E5FF' }[col] || '#a21caf;color:#fff'; p.innerHTML = t ? '<div style="height:26px;overflow:hidden;white-space:nowrap;padding:0 10px;font:600 12.5px/26px system-ui;background:' + bg + '">' + esc(t) + '</div>' : '<p class="text-[11px] text-slate-500 italic">Aperçu du bandeau…</p>'; }
+        function annLoadForm() {
+            const c = annCfg() || {};
+            document.getElementById('an-on').checked = !!c.on; document.getElementById('an-txt').value = c.text || ''; document.getElementById('an-url').value = c.url || '';
+            document.getElementById('an-col').value = c.color || 'rose'; document.getElementById('an-spd').value = String(c.speed || 30); document.getElementById('an-end').value = c.end || ''; annDraw();
+        }
+        async function annSave(forceOff) {
+            const txt = document.getElementById('an-txt').value.trim(), url = document.getElementById('an-url').value.trim();
+            if (url && !annSafeUrl(url)) { toast('Lien non valide : utilisez https://… ou ?tab=…', 'error'); return; }
+            const cfg = { on: forceOff ? false : document.getElementById('an-on').checked, text: txt, url: url, color: document.getElementById('an-col').value, speed: +document.getElementById('an-spd').value, end: document.getElementById('an-end').value || '' };
+            if (cfg.on && !txt) { toast('Écrivez le texte de l\'annonce.', 'error'); return; }
+            const body = JSON.stringify(cfg);
+            const { error } = await sb.from('site_pages').upsert({ key: 'annonce_bandeau', title: 'Annonce défilante', body: body, updated_at: new Date().toISOString() });
+            if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+            SITEPAGES['annonce_bandeau'] = { key: 'annonce_bandeau', title: 'Annonce défilante', body: body };
+            try { sessionStorage.removeItem(annKey(cfg)); } catch (e) {}
+            annApply(); annLoadForm(); toast(cfg.on ? 'Annonce publiée.' : 'Annonce retirée.', 'success');
+        }
+        function annOff() { document.getElementById('an-on').checked = false; annSave(true); }
         // ====== CHAT AVEC LA RÉDACTION ======
         const CHT_DEF = {
             available: true,
@@ -4979,10 +5046,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('ch-head').innerHTML = (t.kind === 'offline' ? '📩 Message laissé' : t.kind === 'guest' ? '👤 Visiteur' + (t.name ? ' · ' + esc(t.name) : '') : '💬 ' + esc(t.name || 'Membre')) + (t.email ? '<div class="text-[11px] font-normal text-slate-300">' + esc(t.email) + (t.kind !== 'member' ? ' · ✉️ ta réponse partira aussi par email' : '') + '</div>' : '');
             const ml = document.getElementById('ch-mail');
             if (t.email) { ml.classList.remove('hidden'); ml.href = 'mailto:' + t.email + '?subject=' + encodeURIComponent('Mordus de Médecine : réponse de la rédaction') + '&body=' + encodeURIComponent('Bonjour,\n\nLa rédaction de Mordus de Médecine est de retour. Merci pour votre message.\n\n'); } else ml.classList.add('hidden');
-            document.getElementById('ch-quick').innerHTML = (chtCfg().quick || []).map((q, k) => '<button type="button" onclick="chQuick(' + k + ')" class="px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold">⚡ ' + esc(q.t) + '</button>').join('');
+            document.getElementById('ch-quick').innerHTML = '<button type="button" onclick="chPasse()" class="px-2.5 py-1 rounded-full bg-fuchsia-700 hover:bg-fuchsia-600 text-white text-[11px] font-semibold">🧩 Passe-partout</button>' + (chtCfg().quick || []).map((q, k) => '<button type="button" onclick="chQuick(' + k + ')" class="px-2.5 py-1 rounded-full bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold">⚡ ' + esc(q.t) + '</button>').join('');
             document.getElementById('ch-conv').classList.remove('hidden');
             if (t.unread_admin) { t.unread_admin = 0; sb.from('chat_threads').update({ unread_admin: 0 }).eq('id', t.id).then(() => {}); }
         }
+        function chPasse() { const r = document.getElementById('ch-reply'); r.value = (r.value ? r.value + '\n' : '') + chtCfg().fallback; r.focus(); }
         function chQuick(k) { const q = (chtCfg().quick || [])[k]; if (!q) return; const r = document.getElementById('ch-reply'); r.value = (r.value ? r.value + '\n' : '') + q.b; r.focus(); }
         async function chReply() {
             const r = document.getElementById('ch-reply'), v = r.value.trim(); if (!v || !chCur) return;
