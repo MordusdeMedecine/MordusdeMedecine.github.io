@@ -31,6 +31,14 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;
 .alm.empty{background:transparent;border:2px dashed var(--accent);box-shadow:none;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:300}
 .inst{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;margin:8px 0}.inst .it{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.inst .it b{font-size:15px}
 .back{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.unlrow{display:flex;gap:10px;align-items:flex-start}.unllist{flex:1;min-width:0}
+.unl{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px}
+.unl img,.unl .uph{width:40px;height:50px;border-radius:8px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;background:var(--line);font-size:22px}
+.unl .ut{flex:1;min-width:0}.unl .ut small{display:block;font-size:11px;font-weight:800;color:var(--accent)}.unl .ut b{font-size:14px;line-height:1.25}
+.unl .go{background:linear-gradient(135deg,var(--b1),var(--b2));color:var(--bt);font-weight:800;font-size:12px;border-radius:99px;padding:6px 12px;flex:none}
+.plusside{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--ink);text-align:center;padding-top:4px}
+.plusside .bigplus{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:300;line-height:1;color:var(--accent);border:2px dashed var(--accent)}
+.plusside small{font-size:10.5px;color:var(--soft);line-height:1.2}
 .plusbox{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--ink);padding:26px 14px;border:2px dashed var(--accent);border-radius:20px;background:var(--card)}
 .plusbox .bigplus{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:300;line-height:1;color:var(--bt);background:linear-gradient(135deg,var(--b1),var(--b2))}
 .plusbox b{font-size:15px}.plusbox small{color:var(--soft);font-size:12px}
@@ -244,11 +252,24 @@ function fPin(k){var p=PINS.filter(function(x){return x[0]===k})[0],v=S.pins[k]|
   '<button class="btn" data-a="savep" data-id="'+k+'">Épingler</button>'+(S.pins[k]?'<button class="btn dng" data-a="delp" data-id="'+k+'">Retirer l\u2019épingle</button>':'')+'<button class="btn alt" data-a="close">Annuler</button>')}
 function pad2(n){return String(n).padStart(2,'0')}
 function remAt(date,time){var d=new Date(date+'T'+(time||'10:00')+':00');if(time)d=new Date(d.getTime()-2*3600000);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+(time?pad2(d.getHours())+':'+pad2(d.getMinutes()):'08:00')}
+var UNL=(function(){try{var r=JSON.parse(localStorage.getItem('mm_garde_unl'));if(r&&r.length)return r}catch(e){}return[]})();
+function unlHtml(){
+  if(!UNL.length)return '<a class="plusbox" href="'+NUM_URL+'" aria-label="Choisir un numéro Mordus à lire"><span class="bigplus">+</span><b>Choisis un numéro à lire</b><small>Touche le + pour ouvrir la page des numéros de Mordus2med.com</small></a>';
+  return '<div class="unlrow"><div class="unllist">'+UNL.map(function(n){return '<a class="unl" href="/?lire='+n.id+'">'+(n.image?'<img src="'+esc(n.image)+'" alt="" loading="lazy" onerror="this.remove()">':'<span class="uph">📖</span>')+'<span class="ut"><small>'+esc(n.number||'')+'</small><b>'+esc(n.title||'')+'</b></span><span class="go">Lire</span></a>'}).join('')+'</div><a class="plusside" href="'+NUM_URL+'" aria-label="Voir les autres numéros"><span class="bigplus">+</span><small>Autres numéros</small></a></div>'}
+function unlRefresh(){
+  try{var k=null;for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(/^sb-.+-auth-token$/.test(kk)){k=kk;break}}
+  if(!k)return;var ss=JSON.parse(localStorage.getItem(k)),tok=ss&&(ss.access_token||(ss.currentSession&&ss.currentSession.access_token)),uid=ss&&ss.user&&ss.user.id;if(!tok||!uid)return;
+  var exp=0;try{exp=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp*1000}catch(e){}if(exp&&exp<Date.now())return;
+  var B='https://qjrdhdwazoteemhgpclb.supabase.co/rest/v1/',H={apikey:'sb_publishable_6ShoQb2xn_yOlvwsU-gmVw__YzvbYOV',Authorization:'Bearer '+tok};
+  fetch(B+'unlocked_issues?select=issue_id&user_id=eq.'+uid,{headers:H}).then(function(r){return r.json()}).then(function(u){if(!Array.isArray(u))return;var ids=u.map(function(x){return x.issue_id});
+    if(!ids.length){UNL=[];try{localStorage.setItem('mm_garde_unl','[]')}catch(e){}var b0=$('#unlbox');if(b0)b0.innerHTML=unlHtml();return}
+    return fetch(B+'issues?select=id,number,title,image,sort&visible=eq.true&id=in.('+ids.join(',')+')&order=sort,id',{headers:H}).then(function(r){return r.json()}).then(function(l){if(!Array.isArray(l))return;
+      UNL=l.map(function(n){var im=n.image||'';if(im&&!/^(https?:|data:)/.test(im))im='https://mordus2med.com/'+im.replace(/^\//,'');return{id:n.id,number:n.number,title:n.title,image:im}});
+      try{localStorage.setItem('mm_garde_unl',JSON.stringify(UNL))}catch(e){}var b=$('#unlbox');if(b)b.innerHTML=unlHtml()})}).catch(function(){})}catch(e){}}
 var NUM_URL='https://mordus2med.com/?tab=numeros';
 function vLois(){
   return hero('Loisirs','Mes petits plaisirs','55%')+'<div class="pad">'+
-  '<h2>📖 Lire un numéro Mordus</h2>'+
-  '<a class="plusbox" href="'+NUM_URL+'" target="_blank" rel="noopener" aria-label="Choisir un numéro Mordus à lire"><span class="bigplus">+</span><b>Choisis un numéro à lire</b><small>Touche le + pour ouvrir la page des numéros de Mordus2med.com</small></a>'+
+  '<h2>📖 Lire un numéro Mordus</h2><div id="unlbox">'+unlHtml()+'</div>'+
   '<hr class="dash">'+
   '<h2>🗓️ Planifie d\u2019autres loisirs</h2><div class="card"><div class="sub">D\u2019autres idées pour ta pause arrivent bientôt ici.</div></div>'+
   '<hr class="dash"><h2>📰 Lis des articles de blog de Mordus</h2><div id="blogbox">'+blogHtml()+'</div>'+
@@ -349,11 +370,11 @@ function sendNotif(t,b){
   if(!notifOK())return;
   try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(r){if(r&&r.showNotification)r.showNotification(t,{body:b,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'cahier-garde',data:{url:'./'}});else new Notification(t,{body:b,icon:'icons/icon-192.png'})}).catch(function(){try{new Notification(t,{body:b})}catch(e){}});return}new Notification(t,{body:b,icon:'icons/icon-192.png'})}catch(e){}}
 function checkReminders(){var now=Date.now(),ch=false;S.notes.forEach(function(n){if(n.remind&&!n.reminded&&new Date(n.remind).getTime()<=now){n.reminded=true;ch=true;sendNotif('Rappel : '+(n.title||'Note'),(n.body||'').trim().slice(0,120)||nice(n.date))}});Object.keys(S.pins).forEach(function(k){var v=S.pins[k];if(v&&v.remind&&!v.reminded&&new Date(v.remind).getTime()<=now){v.reminded=true;ch=true;var p=PINS.filter(function(x){return x[0]===k})[0];sendNotif('Rappel : '+(p?p[2]:'Événement')+(v.note?' ('+v.note+')':''),nice(v.date)+(v.time?' à '+v.time:''))}});if(ch){save();render()}}
-setInterval(checkReminders,20000);document.addEventListener('visibilitychange',function(){if(!document.hidden){checkReminders();if(V.tab==='lois')blogRefresh()}});
+setInterval(checkReminders,20000);document.addEventListener('visibilitychange',function(){if(!document.hidden){checkReminders();if(V.tab==='lois'){blogRefresh();unlRefresh()}}});
 var curTag='rev';
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,id=b.dataset.id,x;
-  if(a==='tab'){V.tab=b.dataset.t;if(V.tab==='lois')setTimeout(blogRefresh,50);V.roul=false;if(V.tab==='cons')V.cview='cal';render();window.scrollTo(0,0)}
+  if(a==='tab'){V.tab=b.dataset.t;if(V.tab==='lois')setTimeout(function(){blogRefresh();unlRefresh()},50);V.roul=false;if(V.tab==='cons')V.cview='cal';render();window.scrollTo(0,0)}
   else if(a==='pick'){var pd=b.dataset.d;if(V.range){if(!V.range.a){V.range.a=pd;V.sel=pd;render()}else{var r1=V.range.a<=pd?V.range.a:pd,r2=V.range.a<=pd?pd:V.range.a;V.range=null;V.sel=r1;render();fSeance({id:'',date:r1,start:'08:00',end:'12:00',lieu:''},'per',r2)}}else{V.sel=pd;V.cdate=pd;render()}}
   else if(a==='range'){V.range={a:null};render();window.scrollTo(0,200)}
   else if(a==='rangeno'){V.range=null;render()}

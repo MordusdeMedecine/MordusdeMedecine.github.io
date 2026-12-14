@@ -10278,6 +10278,8 @@ show();
             await loadCurrentUser();
             refreshUI();
             if (MM_RECOVERY) showRecovery();
+            // Lien depuis l'appli calendrier : ?lire=ID ouvre directement un numéro déjà débloqué
+            try { const lr = new URLSearchParams(location.search).get('lire'); if (lr && /^\d+$/.test(lr) && currentUser && currentUser.unlockedIssues && currentUser.unlockedIssues.includes(Number(lr))) { switchTab('numeros'); openAppReaderById(Number(lr)); } else if (lr) { switchTab('numeros'); } } catch (e) {}
             sb.auth.onAuthStateChange(ev => {
                 if (ev === 'SIGNED_OUT') { currentUser = null; refreshUI(); }
                 if (ev === 'PASSWORD_RECOVERY') document.getElementById('recovery-modal').classList.remove('hidden');
