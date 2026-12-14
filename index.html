@@ -2333,7 +2333,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                             <div class="sm:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nom du privilège (pour toi)</label><input id="pv-label" type="text" maxlength="80" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm" placeholder="Ex. : Récompense futurs internes – promo 2027"></div>
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Numéro offert</label><select id="pv-issue" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></select></div>
                         </div>
-                        <div class="w-40"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nombre de jetons</label><input id="pv-count" type="number" min="1" max="100" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
+                        <div class="w-full"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Message personnalisé sur la carte (facultatif)</label><input id="pv-msg" type="text" maxlength="120" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm" placeholder="Ex. : Bravo pour ton travail à la faculté, tu l'as bien mérité !"></div><div class="w-40"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nombre de jetons</label><input id="pv-count" type="number" min="1" max="100" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
                         <button type="button" onclick="pvCreate()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold">Créer le lien et les jetons</button>
                         <label class="flex items-center gap-2 text-xs text-slate-300 pt-1"><input id="pv-img" type="checkbox" checked onchange="pvThumbs()"> Cartes-cadeau avec l'illustration (décocher pour une carte sans image)</label>
                     </div>
@@ -4444,7 +4444,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     const live = !x.used_at && x.failed < 5;
                     return '<div class="flex items-center justify-between gap-2 border-t border-slate-700 pt-1 flex-wrap"><div class="min-w-0"><span class="font-mono text-[11px] ' + (live ? 'text-amber-300 select-all' : 'line-through text-slate-500') + '">' + esc(x.token) + '</span> <span class="text-[10px] text-slate-400">' + st + '</span></div>' + (live ? '<div class="flex gap-1 shrink-0"><button ' + b + ' onclick="pvCopyOne(\'' + x.id + '\',\'l\')">Lien</button><button ' + b + ' onclick="pvCopyOne(\'' + x.id + '\',\'t\')">Jeton</button><button ' + b + ' onclick="pvMsg(\'' + x.id + '\')">✉️ Message</button></div>' : '') + '</div>';
                 }).join('');
-                return '<div class="bg-slate-800/50 border border-slate-700 rounded-xl p-3 flex flex-wrap gap-3"><div style="width:230px;max-width:100%;flex:none"><div data-pvthumb="1" class="rounded-lg overflow-hidden bg-slate-900 min-h-[120px]"></div><button ' + b + ' class="mt-1 w-full" onclick="pvCardDl(' + i + ')">🎁 Télécharger la carte</button></div><div class="flex-1 space-y-1.5" style="min-width:230px"><div class="text-xs font-semibold text-white">' + esc(t.label || 'Sans nom') + ' <span class="text-slate-400 font-normal">· N° 0' + esc(t.issue_id) + ' · ' + free + ' libre(s) sur ' + mine.length + (t.active ? '' : ' · ⛔ désactivé') + '</span></div><div class="space-y-1">' + rows + '</div><div class="flex gap-2 flex-wrap pt-1"><button ' + b + ' onclick="pvCopyAll(' + i + ')">Copier tout (liens + jetons libres)</button><button ' + b + ' onclick="pvAdd(' + i + ')">+ Ajouter des jetons</button><button ' + b + ' onclick="pvToggle(' + i + ')">' + (t.active ? 'Désactiver' : 'Réactiver') + '</button><button ' + b + ' onclick="pvDel(' + i + ')">🗑️ Supprimer</button></div></div></div>';
+                return '<div class="bg-slate-800/50 border border-slate-700 rounded-xl p-3 flex flex-wrap gap-3"><div style="width:230px;max-width:100%;flex:none"><div data-pvthumb="1" class="rounded-lg overflow-hidden bg-slate-900 min-h-[120px]"></div><button ' + b + ' class="mt-1 w-full" onclick="pvCardDl(' + i + ')">🎁 Télécharger la carte</button></div><div class="flex-1 space-y-1.5" style="min-width:230px"><div class="text-xs font-semibold text-white">' + esc(t.label || 'Sans nom') + ' <span class="text-slate-400 font-normal">· N° 0' + esc(t.issue_id) + ' · ' + free + ' libre(s) sur ' + mine.length + (t.active ? '' : ' · ⛔ désactivé') + '</span></div><div class="space-y-1">' + rows + '</div><div class="flex gap-2 flex-wrap pt-1"><button ' + b + ' onclick="pvCopyAll(' + i + ')">Copier tout (liens + jetons libres)</button><button ' + b + ' onclick="pvEditMsg(' + i + ')">✏️ Message de la carte</button><button ' + b + ' onclick="pvAdd(' + i + ')">+ Ajouter des jetons</button><button ' + b + ' onclick="pvToggle(' + i + ')">' + (t.active ? 'Désactiver' : 'Réactiver') + '</button><button ' + b + ' onclick="pvDel(' + i + ')">🗑️ Supprimer</button></div></div></div>';
             }).join('') : '<p class="text-xs text-slate-500 italic">Aucun privilège pour le moment.</p>';
             pvThumbs();
         }
@@ -4453,14 +4453,16 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
             try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
             const img = withImg ? await pvLoadImg() : null;
-            hosts.forEach((h, n) => { const t = window.__pv[n]; const c = pvCardDraw('', (t && t.issue_id) || 1, withImg, img, true); c.style.cssText = 'width:100%;height:auto;display:block'; h.innerHTML = ''; h.appendChild(c); });
+            hosts.forEach((h, n) => { const t = window.__pv[n]; const c = pvCardDraw('', (t && t.issue_id) || 1, withImg, img, true, t && t.message); c.style.cssText = 'width:100%;height:auto;display:block'; h.innerHTML = ''; h.appendChild(c); });
         }
         async function pvCreate() {
             const label = document.getElementById('pv-label').value.trim(), issue = +document.getElementById('pv-issue').value, n = Math.max(1, Math.min(100, +document.getElementById('pv-count').value || 1));
             if (!issue) { toast('Choisissez un numéro.', 'error'); return; }
-            const { error } = await sb.rpc('privilege_create', { p_label: label, p_issue: issue, p_count: n });
+            const { data: tid, error } = await sb.rpc('privilege_create', { p_label: label, p_issue: issue, p_count: n });
+            const msg = (document.getElementById('pv-msg').value || '').trim().slice(0, 120);
+            if (!error && msg && tid) { const u = await sb.from('privilege_tickets').update({ message: msg }).eq('id', tid); if (u.error) toast('Créé, mais message non enregistré.', 'error'); }
             if (error) { toast('Erreur : ' + error.message + ' (avez-vous lancé schema_v30_privileges.sql ?)', 'error'); return; }
-            document.getElementById('pv-label').value = '';
+            document.getElementById('pv-label').value = ''; document.getElementById('pv-msg').value = '';
             toast('Créé : ' + n + ' jeton(s), chacun avec son propre lien. La carte est affichée ci-dessous.', 'success'); pvAdminLoad();
         }
         async function pvClip(txt, ok) { try { await navigator.clipboard.writeText(txt); toast(ok, 'success'); } catch (e) { toast(txt); } }
@@ -4471,11 +4473,12 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const m = 'Bonjour,\n\nMordus de Médecine – Mon cahier de garde t’a préparé une surprise 🎁\nTu as bien travaillé : ouvre ton lien personnel, crée ton compte gratuit, puis gratte la carte (jointe à ce message) pour révéler ton jeton et débloquer gratuitement le N° 0' + (t.issue_id || 1) + '.\n\nTon lien : ' + pvLink(x.slug) + '\n\nCe lien ne fonctionne qu’une seule fois.\n\nLa pause qu’il te faut !';
             pvClip(m, 'Message copié : colle-le dans ton courriel et joins la carte.');
         }
+        async function pvEditMsg(i) { const t = window.__pv[i]; if (!t) return; const m = prompt('Message personnalisé sur la carte (120 caractères max, vide pour l\'enlever) :', t.message || ''); if (m === null) return; const r = await sb.from('privilege_tickets').update({ message: m.trim().slice(0, 120) }).eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } toast('Message enregistré.', 'success'); pvAdminLoad(); }
         async function pvAdd(i) { const t = window.__pv[i]; if (!t) return; const n = parseInt(prompt('Combien de jetons ajouter ? (1 à 100)', '5'), 10); if (!n || n < 1 || n > 100) return; const r = await sb.rpc('privilege_add_tokens', { p_ticket: t.id, p_count: n }); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } toast(n + ' jeton(s) ajouté(s).', 'success'); pvAdminLoad(); }
         async function pvToggle(i) { const t = window.__pv[i]; if (!t) return; const r = await sb.from('privilege_tickets').update({ active: !t.active }).eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
         async function pvDel(i) { const t = window.__pv[i]; if (!t || !confirm('Supprimer ce privilège et tous ses jetons ? Les liens deviendront une page 404.')) return; const r = await sb.from('privilege_tickets').delete().eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
         // ----- Carte-cadeau (dessinée dans le navigateur). sealed = jeton caché sous une zone argentée à gratter
-        function pvCardDraw(token, issueId, withImg, img, sealed) {
+        function pvCardDraw(token, issueId, withImg, img, sealed, msg) {
             const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
             const IN = 'Inter, system-ui, sans-serif';
             const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
@@ -4508,6 +4511,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             g.textAlign = 'left'; g.font = '600 24px ' + IN; g.fillStyle = '#7c3a8f'; g.fillText('De la part de', 80, 1200);
             g.font = '600 42px Fraunces, Georgia, serif'; g.fillStyle = '#a21caf'; g.fillText('Mordus de Médecine', 80, 1246);
             g.font = '800 20px ' + IN; ls(4); g.fillStyle = '#b8860b'; g.fillText('MON CAHIER DE GARDE', 80, 1282); ls(0);
+            msg = (msg || '').trim();
+            if (msg) { g.textAlign = 'center'; g.fillStyle = '#5b2a6e'; let fs = 40, lines = []; for (; fs >= 26; fs -= 2) { g.font = 'italic 600 ' + fs + 'px Fraunces, Georgia, serif'; lines = []; let l = ''; msg.split(/\s+/).forEach(w => { const t = l ? l + ' ' + w : w; if (g.measureText(t).width > 840 && l) { lines.push(l); l = w; } else l = t; }); lines.push(l); if (lines.length <= 2) break; } const lh = fs * 1.25, y0 = 1075 + (110 - lines.length * lh) / 2 + fs * 0.9; lines.slice(0, 2).forEach((t, i) => g.fillText(t, W / 2, y0 + i * lh)); }
             g.textAlign = 'right'; g.font = '700 22px ' + IN; g.fillStyle = '#5b2a6e'; g.fillText('🎁 Ce jeton ne marche', 1000, 1226); g.fillText('qu’une seule fois', 1000, 1254);
             return c;
         }
@@ -4517,7 +4522,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const t = window.__pv[i]; if (!t) return;
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
             try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
-            const c = pvCardDraw('', t.issue_id || 1, withImg, withImg ? await pvLoadImg() : null, true);
+            const c = pvCardDraw('', t.issue_id || 1, withImg, withImg ? await pvLoadImg() : null, true, t.message);
             c.toBlob(async blob => {
                 if (!blob) { toast('Carte impossible à créer.', 'error'); return; }
                 const file = new File([blob], 'Carte-cadeau-N' + (t.issue_id || 1) + '.png', { type: 'image/png' });
@@ -4547,9 +4552,9 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const host = document.getElementById('pv-card'); if (!host || !pvInfo.token) return;
             try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
             const img = await pvLoadImg();
-            const under = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, false); under.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(under);
+            const under = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, false, pvInfo.message); under.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(under);
             if (pvRevealed) return;
-            const over = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, true); over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none'; host.appendChild(over);
+            const over = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, true, pvInfo.message); over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none'; host.appendChild(over);
             const g = over.getContext('2d'), R = { x: 140, y: 896, w: 800, h: 124 }; let down = false, last = null, moves = 0;
             const pos = e => { const r = over.getBoundingClientRect(); return { x: (e.clientX - r.left) * over.width / r.width, y: (e.clientY - r.top) * over.height / r.height }; };
             const scratch = p => { g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo((last || p).x, (last || p).y); g.lineTo(p.x, p.y); g.stroke(); g.restore(); last = p; };
