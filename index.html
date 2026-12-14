@@ -2335,7 +2335,7 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                         </div>
                         <div class="w-40"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nombre de jetons</label><input id="pv-count" type="number" min="1" max="100" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
                         <button type="button" onclick="pvCreate()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold">Créer le lien et les jetons</button>
-                        <label class="flex items-center gap-2 text-xs text-slate-300 pt-1"><input id="pv-img" type="checkbox" checked> Cartes-cadeau avec l'illustration (décocher pour une carte sans image)</label>
+                        <label class="flex items-center gap-2 text-xs text-slate-300 pt-1"><input id="pv-img" type="checkbox" checked onchange="pvThumbs()"> Cartes-cadeau avec l'illustration (décocher pour une carte sans image)</label>
                     </div>
                     <div id="pv-list" class="space-y-2"></div>
                 </div>
@@ -4428,7 +4428,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         };
         // ====== PRIVILÈGES À JETON ======
         const MM_PRIV = (() => { try { const v = new URLSearchParams(location.search).get('privilege'); return v && /^[a-z0-9]{10,40}$/i.test(v) ? v : null; } catch (e) { return null; } })();
-        const pvLink = slug => location.origin + '/?privilege=' + slug;
+        const pvLink = slug => location.origin + '/cadeau/?c=' + slug;
         async function pvAdminLoad() {
             const el = document.getElementById('pv-list'); if (!el) return;
             const sel = document.getElementById('pv-issue');
@@ -4442,10 +4442,18 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 const rows = mine.map(x => {
                     const st = x.used_at ? '✅ utilisé le ' + new Date(x.used_at).toLocaleDateString('fr-FR') : (x.failed >= 5 ? '🔒 bloqué' : '🟢 libre' + (x.failed ? ' (' + x.failed + ' raté(s))' : ''));
                     const live = !x.used_at && x.failed < 5;
-                    return '<div class="flex items-center justify-between gap-2 border-t border-slate-700 pt-1"><div class="min-w-0"><span class="font-mono text-[11px] ' + (live ? 'text-amber-300 select-all' : 'line-through text-slate-500') + '">' + esc(x.token) + '</span> <span class="text-[10px] text-slate-400">' + st + '</span></div>' + (live ? '<div class="flex gap-1 shrink-0"><button ' + b + ' onclick="pvCopyOne(\'' + x.id + '\',\'l\')">Lien</button><button ' + b + ' onclick="pvCopyOne(\'' + x.id + '\',\'t\')">Jeton</button><button ' + b + ' onclick="pvCard(\'' + x.id + '\')">🎁 Carte</button></div>' : '') + '</div>';
+                    return '<div class="flex items-center justify-between gap-2 border-t border-slate-700 pt-1 flex-wrap"><div class="min-w-0"><span class="font-mono text-[11px] ' + (live ? 'text-amber-300 select-all' : 'line-through text-slate-500') + '">' + esc(x.token) + '</span> <span class="text-[10px] text-slate-400">' + st + '</span></div>' + (live ? '<div class="flex gap-1 shrink-0"><button ' + b + ' onclick="pvCopyOne(\'' + x.id + '\',\'l\')">Lien</button><button ' + b + ' onclick="pvCopyOne(\'' + x.id + '\',\'t\')">Jeton</button><button ' + b + ' onclick="pvMsg(\'' + x.id + '\')">✉️ Message</button></div>' : '') + '</div>';
                 }).join('');
-                return '<div class="bg-slate-800/50 border border-slate-700 rounded-xl px-3 py-2 space-y-1.5"><div class="text-xs font-semibold text-white">' + esc(t.label || 'Sans nom') + ' <span class="text-slate-400 font-normal">· N° 0' + esc(t.issue_id) + ' · ' + free + ' libre(s) sur ' + mine.length + (t.active ? '' : ' · ⛔ désactivé') + '</span></div><div class="space-y-1">' + rows + '</div><div class="flex gap-2 flex-wrap pt-1"><button ' + b + ' onclick="pvCopyAll(' + i + ')">Copier tout (liens + jetons libres)</button><button ' + b + ' onclick="pvAdd(' + i + ')">+ Ajouter des jetons</button><button ' + b + ' onclick="pvToggle(' + i + ')">' + (t.active ? 'Désactiver' : 'Réactiver') + '</button><button ' + b + ' onclick="pvDel(' + i + ')">🗑️ Supprimer</button></div></div>';
+                return '<div class="bg-slate-800/50 border border-slate-700 rounded-xl p-3 flex flex-wrap gap-3"><div style="width:230px;max-width:100%;flex:none"><div data-pvthumb="1" class="rounded-lg overflow-hidden bg-slate-900 min-h-[120px]"></div><button ' + b + ' class="mt-1 w-full" onclick="pvCardDl(' + i + ')">🎁 Télécharger la carte</button></div><div class="flex-1 space-y-1.5" style="min-width:230px"><div class="text-xs font-semibold text-white">' + esc(t.label || 'Sans nom') + ' <span class="text-slate-400 font-normal">· N° 0' + esc(t.issue_id) + ' · ' + free + ' libre(s) sur ' + mine.length + (t.active ? '' : ' · ⛔ désactivé') + '</span></div><div class="space-y-1">' + rows + '</div><div class="flex gap-2 flex-wrap pt-1"><button ' + b + ' onclick="pvCopyAll(' + i + ')">Copier tout (liens + jetons libres)</button><button ' + b + ' onclick="pvAdd(' + i + ')">+ Ajouter des jetons</button><button ' + b + ' onclick="pvToggle(' + i + ')">' + (t.active ? 'Désactiver' : 'Réactiver') + '</button><button ' + b + ' onclick="pvDel(' + i + ')">🗑️ Supprimer</button></div></div></div>';
             }).join('') : '<p class="text-xs text-slate-500 italic">Aucun privilège pour le moment.</p>';
+            pvThumbs();
+        }
+        async function pvThumbs() {
+            const hosts = document.querySelectorAll('#pv-list [data-pvthumb]'); if (!hosts.length) return;
+            const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
+            const img = withImg ? await pvLoadImg() : null;
+            hosts.forEach((h, n) => { const t = window.__pv[n]; const c = pvCardDraw('', (t && t.issue_id) || 1, withImg, img, true); c.style.cssText = 'width:100%;height:auto;display:block'; h.innerHTML = ''; h.appendChild(c); });
         }
         async function pvCreate() {
             const label = document.getElementById('pv-label').value.trim(), issue = +document.getElementById('pv-issue').value, n = Math.max(1, Math.min(100, +document.getElementById('pv-count').value || 1));
@@ -4453,46 +4461,50 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const { error } = await sb.rpc('privilege_create', { p_label: label, p_issue: issue, p_count: n });
             if (error) { toast('Erreur : ' + error.message + ' (avez-vous lancé schema_v30_privileges.sql ?)', 'error'); return; }
             document.getElementById('pv-label').value = '';
-            toast('Créé : ' + n + ' jeton(s), chacun avec son propre lien.', 'success'); pvAdminLoad();
+            toast('Créé : ' + n + ' jeton(s), chacun avec son propre lien. La carte est affichée ci-dessous.', 'success'); pvAdminLoad();
         }
         async function pvClip(txt, ok) { try { await navigator.clipboard.writeText(txt); toast(ok, 'success'); } catch (e) { toast(txt); } }
         function pvCopyOne(id, w) { const x = (window.__pvTok || []).find(y => y.id === id); if (!x) return; pvClip(w === 'l' ? pvLink(x.slug) : x.token, w === 'l' ? 'Lien copié.' : 'Jeton copié.'); }
         function pvCopyAll(i) { const t = window.__pv[i]; if (!t) return; const l = (window.__pvTok || []).filter(x => x.ticket_id === t.id && !x.used_at && x.failed < 5).map((x, n) => (n + 1) + '. Lien : ' + pvLink(x.slug) + '\n   Jeton : ' + x.token).join('\n'); if (!l) { toast('Aucun jeton libre.'); return; } pvClip(l, 'Liens et jetons copiés.'); }
+        function pvMsg(id) {
+            const x = (window.__pvTok || []).find(y => y.id === id); if (!x) return; const t = (window.__pv || []).find(y => y.id === x.ticket_id) || {};
+            const m = 'Bonjour,\n\nMordus de Médecine – Mon cahier de garde t’a préparé une surprise 🎁\nTu as bien travaillé : ouvre ton lien personnel, crée ton compte gratuit, puis gratte la carte (jointe à ce message) pour révéler ton jeton et débloquer gratuitement le N° 0' + (t.issue_id || 1) + '.\n\nTon lien : ' + pvLink(x.slug) + '\n\nCe lien ne fonctionne qu’une seule fois.\n\nLa pause qu’il te faut !';
+            pvClip(m, 'Message copié : colle-le dans ton courriel et joins la carte.');
+        }
         async function pvAdd(i) { const t = window.__pv[i]; if (!t) return; const n = parseInt(prompt('Combien de jetons ajouter ? (1 à 100)', '5'), 10); if (!n || n < 1 || n > 100) return; const r = await sb.rpc('privilege_add_tokens', { p_ticket: t.id, p_count: n }); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } toast(n + ' jeton(s) ajouté(s).', 'success'); pvAdminLoad(); }
         async function pvToggle(i) { const t = window.__pv[i]; if (!t) return; const r = await sb.from('privilege_tickets').update({ active: !t.active }).eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
-        async function pvDel(i) { const t = window.__pv[i]; if (!t || !confirm('Supprimer ce privilège et tous ses jetons ? Le lien deviendra une page 404.')) return; const r = await sb.from('privilege_tickets').delete().eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
-        // ----- Carte-cadeau (image PNG avec le jeton), dessinée dans le navigateur
-        function pvCardDraw(token, issueId, withImg, img) {
+        async function pvDel(i) { const t = window.__pv[i]; if (!t || !confirm('Supprimer ce privilège et tous ses jetons ? Les liens deviendront une page 404.')) return; const r = await sb.from('privilege_tickets').delete().eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
+        // ----- Carte-cadeau (dessinée dans le navigateur). sealed = jeton caché sous une zone argentée à gratter
+        function pvCardDraw(token, issueId, withImg, img, sealed) {
             const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-            const FR = "600 40px Fraunces, Georgia, serif", IN = 'Inter, system-ui, sans-serif';
+            const IN = 'Inter, system-ui, sans-serif';
             const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
             const ls = (v) => { try { g.letterSpacing = v + 'px'; } catch (e) {} };
             const lg = g.createLinearGradient(0, 0, 0, H); lg.addColorStop(0, '#fff7d6'); lg.addColorStop(1, '#fbe0f0'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
-            // confettis (positions fixes selon le jeton)
-            let sd = 0; for (const ch of token) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+            let sd = 7; const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
             const cols = ['#d946ef', '#ffd96b', '#0d9488', '#fb7185', '#a21caf'];
             for (let i = 0; i < 70; i++) { const x = rnd() * W, y = rnd() * H, w = 10 + rnd() * 12, h = 18 + rnd() * 18, a = rnd() * Math.PI, col = cols[Math.floor(rnd() * 5)]; if (y < 700 || (y > 700 && y < 1130 && x > 60 && x < 1020) || y > 1130 && x < 1020) continue; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.fillRect(-w / 2, -h / 2, w, h); g.restore(); }
-            // zone du haut
             g.save(); g.shadowColor = 'rgba(162,28,175,.25)'; g.shadowOffsetY = 10; rr(0, -60, W, 750, 60); g.fillStyle = '#a21caf'; g.fill(); g.restore();
             g.save(); rr(0, -60, W, 750, 60); g.clip();
             if (withImg && img) { const r = Math.max(W / img.width, 690 / img.height), w = img.width * r, h = img.height * r; g.drawImage(img, (W - w) / 2, -(h - 690) * 0.38, w, h); }
             else { const bg = g.createLinearGradient(0, 0, W, 690); bg.addColorStop(0, '#d946ef'); bg.addColorStop(1, '#a21caf'); g.fillStyle = bg; g.fillRect(0, 0, W, 690); g.fillStyle = '#ffd96b'; g.beginPath(); g.arc(900, 120, 330, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '600 108px Fraunces, Georgia, serif'; ls(0); g.textAlign = 'left'; g.fillText('La pause', 80, 360); g.fillText("qu’il te faut !", 80, 480); }
             g.restore();
-            // bandeau "Une surprise t'attend"
             g.font = '800 24px ' + IN; ls(5); g.textAlign = 'center'; const t1 = 'UNE SURPRISE T’ATTEND', w1 = g.measureText(t1).width + 52; rr((W - w1) / 2, 34, w1, 52, 26); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#a21caf'; g.fillText(t1, W / 2 + 2, 69);
-            // pastille "La pause qu'il te faut"
             if (withImg) { g.font = '600 40px Fraunces, Georgia, serif'; ls(0); const t2 = 'La pause qu’il te faut !', w2 = g.measureText(t2).width + 76; g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowOffsetY = 8; rr((W - w2) / 2, 620, w2, 76, 38); g.fillStyle = '#fff'; g.fill(); g.restore(); g.fillStyle = '#a21caf'; g.fillText(t2, W / 2, 673); }
-            // phrase
-            ls(0); const n = '01'.length && String(issueId).padStart(2, '0'), a1 = 'Tu as bien travaillé : Mordus de Médecine t’offre ', a2 = 'le N° ' + n + ' gratuit';
+            ls(0); const n = String(issueId).padStart(2, '0'), a1 = 'Tu as bien travaillé : Mordus de Médecine t’offre ', a2 = 'le N° ' + n + ' gratuit';
             g.font = '600 31px ' + IN; const wa = g.measureText(a1).width; g.font = '800 31px ' + IN; const wb = g.measureText(a2).width, x0 = (W - wa - wb - 20) / 2;
             rr(x0 + wa - 2, 730, wb + 24, 50, 12); g.fillStyle = '#ffd96b'; g.fill(); g.textAlign = 'left'; g.fillStyle = '#5b2a6e'; g.font = '600 31px ' + IN; g.fillText(a1, x0, 765); g.fillStyle = '#3b1a4a'; g.font = '800 31px ' + IN; g.fillText(a2, x0 + wa + 10, 765);
-            // billet
             g.save(); g.shadowColor = 'rgba(162,28,175,.2)'; g.shadowOffsetY = 14; rr(80, 820, 920, 236, 30); g.fillStyle = '#fff'; g.fill(); g.restore(); rr(80, 820, 920, 236, 30); g.lineWidth = 6; g.strokeStyle = '#a21caf'; g.stroke();
             [80, 1000].forEach(x => { g.beginPath(); g.arc(x, 938, 30, 0, 7); g.fillStyle = '#fbeaf2'; g.fill(); g.lineWidth = 6; g.stroke(); });
             g.textAlign = 'center'; g.font = '800 22px ' + IN; ls(4); g.fillStyle = '#a21caf'; g.fillText('TON JETON PERSONNEL · USAGE UNIQUE', W / 2, 872); ls(0);
             rr(140, 896, 800, 124, 20); g.fillStyle = '#fff7d6'; g.fill(); g.setLineDash([14, 10]); g.lineWidth = 5; g.strokeStyle = '#d946ef'; g.stroke(); g.setLineDash([]);
-            g.font = '700 74px ui-monospace, Menlo, Consolas, monospace'; ls(5); g.fillStyle = '#14213D'; g.fillText(token, W / 2 + 3, 980); ls(0);
-            // pied
+            if (sealed) {
+                g.save(); rr(146, 902, 788, 112, 16); g.clip();
+                const sg = g.createLinearGradient(140, 896, 940, 1020); sg.addColorStop(0, '#dfe3e8'); sg.addColorStop(0.5, '#b4bbc4'); sg.addColorStop(1, '#dfe3e8'); g.fillStyle = sg; g.fillRect(140, 896, 800, 124);
+                g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 12; for (let x = 60; x < 1000; x += 44) { g.beginPath(); g.moveTo(x, 1030); g.lineTo(x + 110, 890); g.stroke(); }
+                g.restore();
+                g.textAlign = 'center'; g.font = '800 42px ' + IN; ls(10); g.fillStyle = '#6b7280'; g.fillText('GRATTE ICI', W / 2 + 5, 975); ls(0);
+            } else { g.textAlign = 'center'; g.font = '700 74px ui-monospace, Menlo, Consolas, monospace'; ls(5); g.fillStyle = '#14213D'; g.fillText(token, W / 2 + 3, 980); ls(0); }
             g.textAlign = 'left'; g.font = '600 24px ' + IN; g.fillStyle = '#7c3a8f'; g.fillText('De la part de', 80, 1200);
             g.font = '600 42px Fraunces, Georgia, serif'; g.fillStyle = '#a21caf'; g.fillText('Mordus de Médecine', 80, 1246);
             g.font = '800 20px ' + IN; ls(4); g.fillStyle = '#b8860b'; g.fillText('MON CAHIER DE GARDE', 80, 1282); ls(0);
@@ -4501,38 +4513,55 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
         let pvImgCache = null;
         function pvLoadImg() { return pvImgCache || (pvImgCache = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/carte-pause.jpg'; })); }
-        async function pvCard(id) {
-            const x = (window.__pvTok || []).find(y => y.id === id); if (!x) return;
-            const t = (window.__pv || []).find(y => y.id === x.ticket_id) || {};
+        async function pvCardDl(i) {
+            const t = window.__pv[i]; if (!t) return;
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
             try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
-            const img = withImg ? await pvLoadImg() : null;
-            const c = pvCardDraw(x.token, t.issue_id || 1, withImg, img);
+            const c = pvCardDraw('', t.issue_id || 1, withImg, withImg ? await pvLoadImg() : null, true);
             c.toBlob(async blob => {
                 if (!blob) { toast('Carte impossible à créer.', 'error'); return; }
-                const file = new File([blob], 'Carte-cadeau-' + x.token + '.png', { type: 'image/png' });
+                const file = new File([blob], 'Carte-cadeau-N' + (t.issue_id || 1) + '.png', { type: 'image/png' });
                 try { if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
                 const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-                toast('Carte téléchargée. Envoie-la avec le lien (message séparé).', 'success');
+                toast('Carte téléchargée (jeton caché). Joins-la au courriel avec le message.', 'success');
             }, 'image/png');
         }
-        // ----- Page publique du lien
+        // ----- Page publique du lien (carte à gratter)
         function pvShell(inner) {
             let o = document.getElementById('pv-page');
-            if (!o) { o = document.createElement('div'); o.id = 'pv-page'; o.style.cssText = 'position:fixed;inset:0;z-index:45;overflow:auto;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 0,#f3e8ff 0,transparent 45%),radial-gradient(circle at 90% 100%,#ccfbf1 0,transparent 45%),#fbf8f1;font-family:system-ui,sans-serif;color:#0f172a'; document.body.appendChild(o); }
-            o.innerHTML = '<div style="width:100%;max-width:440px;text-align:center"><div style="font:700 1.5rem Georgia,serif;color:#7e22ce;margin-bottom:14px">Mordus de Médecine</div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12);padding:28px 22px">' + inner + '</div></div>';
+            if (!o) { o = document.createElement('div'); o.id = 'pv-page'; o.style.cssText = 'position:fixed;inset:0;z-index:45;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 0,#f3e8ff 0,transparent 45%),radial-gradient(circle at 90% 100%,#ccfbf1 0,transparent 45%),#fbf8f1;font-family:system-ui,sans-serif;color:#0f172a'; document.body.appendChild(o); }
+            o.innerHTML = '<div style="width:100%;max-width:440px;text-align:center;margin:auto"><div style="font:700 1.5rem Georgia,serif;color:#7e22ce;margin-bottom:14px">Mordus de Médecine</div><div style="background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 10px 30px rgba(15,23,42,.12);padding:20px 18px">' + inner + '</div></div>';
         }
         function pvGone() { try { location.replace('/lien-introuvable'); } catch (e) { location.href = '/lien-introuvable'; } }
-        let pvInfo = null, pvBusy = false;
+        let pvInfo = null, pvBusy = false, pvRevealed = false;
         function pvForm(msg) {
-            const lab = esc(pvInfo.label || 'Privilège');
+            const lab = esc(pvInfo.label || 'Privilège'), tok = pvInfo.token || '';
             const inp = 'width:100%;padding:12px 14px;border:2px solid #c4b5fd;border-radius:12px;font:700 16px ui-monospace,monospace;text-align:center;letter-spacing:.08em;text-transform:uppercase;margin:10px 0';
             const btn = 'display:block;width:100%;padding:13px;border:0;border-radius:999px;background:linear-gradient(90deg,#7e22ce,#c026d3);color:#fff;font-weight:800;font-size:.95rem;cursor:pointer';
-            if (!currentUser) { pvShell('<div style="font-size:2.4rem">🎟️</div><h1 style="font-size:1.25rem;margin:6px 0">' + lab + '</h1><p style="color:#475569;font-size:.9rem;margin-bottom:14px">Pour utiliser ton jeton, crée ton compte gratuit (c\'est rapide) ou connecte-toi si tu en as déjà un.</p><button style="' + btn + '" onclick="openAuthModal(\'register\')">Créer mon compte</button><button style="' + btn.replace('background:linear-gradient(90deg,#7e22ce,#c026d3);color:#fff', 'background:#f1f5f9;color:#7e22ce;margin-top:8px') + '" onclick="openAuthModal(\'login\')">J\'ai déjà un compte</button>'); return; }
-            pvShell('<div style="font-size:2.4rem">🎟️</div><h1 style="font-size:1.25rem;margin:6px 0">' + lab + '</h1><p style="color:#475569;font-size:.9rem">Entre ton jeton de privilège. Il ne fonctionne qu\'une seule fois.</p><input id="pv-tok" style="' + inp + '" maxlength="20" autocomplete="off" placeholder="MM-XXXX-XXXX" onkeydown="if(event.key===\'Enter\')pvGo()"><div id="pv-msg" style="color:#dc2626;font-size:.85rem;min-height:1.2em;margin-bottom:8px">' + (msg || '') + '</div><button style="' + btn + '" onclick="pvGo()">Débloquer mon numéro</button>');
+            const card = tok ? '<div id="pv-card" style="position:relative;width:100%;aspect-ratio:1080/1350;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(15,23,42,.2);margin-bottom:10px;touch-action:none;background:#fbe0f0"></div><p id="pv-hint" style="font-size:.9rem;color:#a21caf;font-weight:800;margin-bottom:12px">' + (pvRevealed ? '🎉 Voici ton jeton !' : '✨ Gratte la zone argentée pour révéler ton jeton') + '</p>' : '<div style="font-size:2.4rem">🎟️</div><h1 style="font-size:1.25rem;margin:6px 0">' + lab + '</h1>';
+            if (!currentUser) { pvShell(card + '<p style="color:#475569;font-size:.9rem;margin-bottom:14px">Pour utiliser ton jeton, crée ton compte gratuit (c\'est rapide) ou connecte-toi si tu en as déjà un.</p><button style="' + btn + '" onclick="openAuthModal(\'register\')">Créer mon compte</button><button style="' + btn.replace('background:linear-gradient(90deg,#7e22ce,#c026d3);color:#fff', 'background:#f1f5f9;color:#7e22ce;margin-top:8px') + '" onclick="openAuthModal(\'login\')">J\'ai déjà un compte</button>'); }
+            else { pvShell(card + '<p style="color:#475569;font-size:.9rem">' + (tok ? (pvRevealed ? 'Ton jeton est prêt : clique pour débloquer ton numéro.' : 'Gratte la carte, puis débloque ton numéro. Le jeton ne fonctionne qu\'une seule fois.') : 'Entre ton jeton de privilège. Il ne fonctionne qu\'une seule fois.') + '</p><input id="pv-tok" style="' + inp + '" maxlength="20" autocomplete="off" placeholder="MM-XXXX-XXXX" value="' + (pvRevealed ? esc(tok) : '') + '" onkeydown="if(event.key===\'Enter\')pvGo()"><div id="pv-msg" style="color:#dc2626;font-size:.85rem;min-height:1.2em;margin-bottom:8px">' + (msg || '') + '</div><button style="' + btn + '" onclick="pvGo()">Débloquer mon numéro</button>'); }
+            if (tok) pvMountCard();
+        }
+        async function pvMountCard() {
+            const host = document.getElementById('pv-card'); if (!host || !pvInfo.token) return;
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
+            const img = await pvLoadImg();
+            const under = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, false); under.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(under);
+            if (pvRevealed) return;
+            const over = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, true); over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none'; host.appendChild(over);
+            const g = over.getContext('2d'), R = { x: 140, y: 896, w: 800, h: 124 }; let down = false, last = null, moves = 0;
+            const pos = e => { const r = over.getBoundingClientRect(); return { x: (e.clientX - r.left) * over.width / r.width, y: (e.clientY - r.top) * over.height / r.height }; };
+            const scratch = p => { g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo((last || p).x, (last || p).y); g.lineTo(p.x, p.y); g.stroke(); g.restore(); last = p; };
+            const reveal = () => { pvRevealed = true; g.clearRect(R.x - 6, R.y - 6, R.w + 12, R.h + 12); over.style.pointerEvents = 'none'; const h = document.getElementById('pv-hint'); if (h) h.textContent = '🎉 Voici ton jeton !'; const i = document.getElementById('pv-tok'); if (i) i.value = pvInfo.token; };
+            const check = () => { if (pvRevealed) return; const d = g.getImageData(R.x, R.y, R.w, R.h).data; let c = 0, n = 0; for (let i = 3; i < d.length; i += 160) { n++; if (d[i] < 40) c++; } if (c / n > 0.5) reveal(); };
+            over.addEventListener('pointerdown', e => { down = true; last = null; try { over.setPointerCapture(e.pointerId); } catch (x) {} scratch(pos(e)); e.preventDefault(); });
+            over.addEventListener('pointermove', e => { if (!down) return; scratch(pos(e)); if (++moves % 4 === 0) check(); e.preventDefault(); });
+            const up = () => { down = false; last = null; check(); };
+            over.addEventListener('pointerup', up); over.addEventListener('pointercancel', up);
         }
         async function pvGo() {
-            if (pvBusy) return; const tok = (document.getElementById('pv-tok') || {}).value || ''; if (!tok.trim()) return;
+            if (pvBusy) return; const tok = (document.getElementById('pv-tok') || {}).value || ''; if (!tok.trim()) { const m = document.getElementById('pv-msg'); if (m) m.textContent = 'Gratte la carte ou entre ton jeton.'; return; }
             pvBusy = true; const r = await sb.rpc('privilege_redeem', { p_slug: MM_PRIV, p_token: tok.trim() }); pvBusy = false;
             const d = r.data || {};
             if (r.error) { pvForm('Erreur, réessaie dans un instant.'); return; }
@@ -4549,7 +4578,9 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             pvShell('<p style="color:#64748b">Un instant…</p>');
             const r = await sb.rpc('privilege_check', { p_slug: MM_PRIV });
             if (r.error || !r.data || !r.data.ok) { pvGone(); return; }
-            pvInfo = r.data; let was = !!currentUser; pvForm();
+            pvInfo = r.data;
+            try { const k = await sb.rpc('privilege_peek', { p_slug: MM_PRIV }); if (k.data && k.data.ok) pvInfo.token = k.data.token; } catch (e) {}
+            let was = !!currentUser; pvForm();
             setInterval(() => { if (document.getElementById('pv-page') && pvInfo && !!currentUser !== was) { was = !!currentUser; pvForm(); const m = document.getElementById('auth-modal'); if (m) m.classList.add('hidden'); } }, 800);
         }
         window.addEventListener('load', () => setTimeout(pvInit, 400));
