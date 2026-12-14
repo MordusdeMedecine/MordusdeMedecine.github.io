@@ -30,6 +30,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--fb);font-size:15px;
 .alm .pn{position:absolute;top:-11px;left:-7px;transform:rotate(-20deg);font-size:21px;z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .alm.empty{background:transparent;border:2px dashed var(--accent);box-shadow:none;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:300}
 .inst{background:var(--card);border:2px solid var(--accent);border-radius:16px;padding:12px 14px;margin:8px 0}.inst .it{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}.inst .it b{font-size:15px}
+.back{position:fixed;top:max(10px,env(safe-area-inset-top,0px));left:12px;z-index:30;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .plusbox{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;text-decoration:none;color:var(--ink);padding:26px 14px;border:2px dashed var(--accent);border-radius:20px;background:var(--card)}
 .plusbox .bigplus{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:300;line-height:1;color:var(--bt);background:linear-gradient(135deg,var(--b1),var(--b2))}
 .plusbox b{font-size:15px}.plusbox small{color:var(--soft);font-size:12px}
@@ -264,9 +265,11 @@ function vSet(){
   '<p class="pause">Mordus de Médecine · Mon cahier de garde</p></div>'
 }
 var TABS=[['plan','📅','Planning'],['cons','🩺','Consultations'],['notes','📝','Notes'],['lois','🎈','Loisirs'],['set','⚙️','Réglages']];
+var FROM=(function(){try{if(/[?&]from=mordus/.test(location.search))sessionStorage.setItem('mm_from','1');return sessionStorage.getItem('mm_from')==='1'}catch(e){return /[?&]from=mordus/.test(location.search)}})();
+function backBar(){return FROM?'<a class="back" href="/">\u2039 Retour à Mordus</a>':''}
 function render(){
   var v=V.tab==='plan'?(V.roul?vRoul():vPlan()):V.tab==='cons'?vConsult():V.tab==='notes'?vNotes():V.tab==='lois'?vLois():vSet();
-  $('#app').innerHTML=v+'<nav class="tabs" aria-label="Navigation"><div>'+TABS.map(function(t){return '<button class="'+(V.tab===t[0]?'on':'')+'" data-a="tab" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div></nav>'+(V.tab==='cons'&&V.cview==='day'?'<button class="fab" data-a="newc" aria-label="Ajouter un(e) patient(e)">+</button>':'');
+  $('#app').innerHTML=backBar()+v+'<nav class="tabs" aria-label="Navigation"><div>'+TABS.map(function(t){return '<button class="'+(V.tab===t[0]?'on':'')+'" data-a="tab" data-t="'+t[0]+'"><span>'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'</div></nav>'+(V.tab==='cons'&&V.cview==='day'?'<button class="fab" data-a="newc" aria-label="Ajouter un(e) patient(e)">+</button>':'');
 }
 function sheet(html){closeSheet();var s=document.createElement('div');s.className='sheet';s.id='sheet';s.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';s.addEventListener('click',function(e){if(e.target===s){if(s.querySelector('.dots'))lss('mm_garde_tuto','1');closeSheet()}});document.body.appendChild(s)}
 function closeSheet(){var s=$('#sheet');if(s)s.remove()}

@@ -7196,19 +7196,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             try { track('appli', 'telecharger'); } catch (e) {}
             const url = location.origin + '/appli/';
             let sa = false; try { sa = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
-            if (!sa) { location.href = url; return; }
-            const android = /android/i.test(navigator.userAgent);
-            const d = document.createElement('div');
-            d.style.cssText = 'position:fixed;inset:0;z-index:100003;background:rgba(15,23,42,.8);display:flex;align-items:center;justify-content:center;padding:1rem';
-            d.innerHTML = '<div style="background:#fff;border:3px solid #d946ef;border-radius:1.25rem;max-width:22rem;width:100%;padding:1.3rem;color:#0f172a;text-align:center">'
-                + '<div style="font-size:2.2rem">📲</div><h3 style="font-weight:800;font-size:1.1rem;margin:.4rem 0">Installer le calendrier</h3>'
-                + '<p style="font-size:.85rem;margin-bottom:.9rem">Tu es déjà dans l\'appli Mordus. Pour installer le calendrier comme une appli à part, ouvre-le dans ton navigateur (' + (android ? 'Chrome' : 'Safari') + ').</p>'
-                + (android ? '<a href="intent://' + location.host + '/appli/#Intent;scheme=https;package=com.android.chrome;end" style="display:block;padding:.7rem;border-radius:.75rem;background:#c026d3;color:#fff;font-weight:800;text-decoration:none;margin-bottom:.5rem">Ouvrir dans Chrome</a>' : '')
-                + '<button type="button" id="oa-copy" style="width:100%;padding:.7rem;border-radius:.75rem;background:#f5d0fe;color:#701a75;font-weight:800;border:0;cursor:pointer">Copier le lien</button>'
-                + '<button type="button" id="oa-x" style="display:block;margin:.7rem auto 0;background:transparent;border:0;font-size:.75rem;opacity:.6;text-decoration:underline;cursor:pointer">Fermer</button></div>';
-            document.body.appendChild(d);
-            d.querySelector('#oa-x').onclick = () => d.remove();
-            d.querySelector('#oa-copy').onclick = () => { try { navigator.clipboard.writeText(url); toast('Lien copié. Colle-le dans ton navigateur.', 'success'); } catch (e) { toast(url, 'success'); } };
+            // Dans l'appli Mordus installée : on ouvre le calendrier sur place (il propose un bouton « Retour à Mordus »)
+            location.href = sa ? url + '?from=mordus' : url;
         }
         function mmGoCalendar() {
             try { track('appli', 'nouveaute_accueil'); } catch (e) {}
