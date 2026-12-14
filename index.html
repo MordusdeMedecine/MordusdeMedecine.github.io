@@ -1913,6 +1913,16 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 <button type="button" onclick="switchTab('garde')" class="cta-b rounded-2xl px-3 py-4 shadow-md">🛏️ Lire les anecdotes<span class="block text-[11px] font-semibold opacity-90 mt-0.5">Le mur de la Salle de garde</span></button>
             </div>
 
+            <button type="button" id="new-cal" onclick="mmGoCalendar()" class="w-full text-left rounded-2xl overflow-hidden shadow-md flex items-stretch" style="background:linear-gradient(120deg,#fdf4ff,#ecfeff);border:2px solid #d946ef" aria-label="Nouveauté : le calendrier Mon cahier de garde">
+                <img src="calendrier-garde.jpg" alt="" class="w-2/5 object-cover shrink-0" style="max-height:170px;object-position:50% 30%" loading="lazy" width="760" height="560">
+                <span class="p-3.5 min-w-0 flex flex-col justify-center">
+                    <span class="inline-block self-start text-[10px] font-extrabold uppercase tracking-wider text-white rounded-full px-2.5 py-0.5 mb-1" style="background:#c026d3">✨ Nouveauté</span>
+                    <span class="font-cursive text-xl font-bold text-fuchsia-800 leading-tight">Le calendrier de garde</span>
+                    <span class="text-xs text-slate-700 mt-1">Planifie tes AM, PM, gardes et consultations. Appli gratuite à télécharger.</span>
+                    <span class="text-xs font-extrabold text-fuchsia-700 mt-1.5">Découvrir →</span>
+                </span>
+            </button>
+
             <div id="next-issue" class="hidden greet-card flex items-center gap-3" style="border-style:solid;border-color:#5eead4;background:linear-gradient(120deg,#ecfeff,#fdf4ff)"></div>
 
             <!-- HERO BANNER / CAROUSEL -->
@@ -2645,6 +2655,13 @@ html[data-skin="soir"] #aud-body:not(#zz):not(#yy) .overflow-hidden.h-2.rounded-
                 <div class="mt-2"><button type="button" onclick="mmShareRubrique('gratuit')" class="mm-share-rub inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-full text-xs font-bold px-3.5 py-1.5 shadow-xs">📤 Partager cette rubrique</button></div>
             </div>
             <div id="wheel-box" class="mm-free-card text-center"></div>
+            <div id="cal-card" class="mm-free-card">
+                <img src="calendrier-garde.jpg" alt="Illustration : une médecin se détend, bras derrière la tête, dans la salle de garde" class="w-full rounded-xl mb-3" style="max-height:240px;object-fit:cover;object-position:50% 30%" loading="lazy" width="760" height="560">
+                <h3 class="font-cursive text-2xl font-bold text-fuchsia-700 mb-1">📅 Mon cahier de garde : le calendrier</h3>
+                <p class="text-base leading-relaxed text-slate-800 mb-3">Une petite appli gratuite pour planifier ton roulement (AM, PM, garde), tes rotations et stages, tes séances de consultation, et garder tes notes avec des rappels. Elle s'installe sur ton téléphone en un geste.</p>
+                <a href="appli/" class="inline-flex items-center gap-2 px-5 py-3 rounded-full font-extrabold text-white shadow-md" style="background:linear-gradient(90deg,#7e22ce,#c026d3)" onclick="try{track('appli','telecharger')}catch(e){}">📲 Télécharger le calendrier</a>
+                <p class="text-xs text-slate-500 mt-2">Tes données restent sur ton appareil. Évite d'y écrire des noms de patients.</p>
+            </div>
             <div id="free-list" class="space-y-5"></div>
         </div>
         <div id="tab-garde" class="max-w-3xl mx-auto space-y-6 hidden">
@@ -7137,6 +7154,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 const q = ['numeros', 'gratuit', 'garde', 'appreciation', 'dashboard', 'admin'].indexOf(tab) >= 0 ? '?tab=' + tab : '';
                 if (location.search !== q) history.replaceState(null, '', location.pathname + q);
             } catch (e) {}
+        }
+        function mmGoCalendar() {
+            try { track('appli', 'nouveaute_accueil'); } catch (e) {}
+            switchTab('gratuit');
+            setTimeout(() => { const c = document.getElementById('cal-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
         }
         function switchTab(tab) {
             if (tab === 'admin' && !(currentUser && currentUser.role === 'admin')) tab = 'accueil';
