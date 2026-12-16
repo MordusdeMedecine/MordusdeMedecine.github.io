@@ -58,10 +58,16 @@
   var miens = null;
   function trier() {
     try {
-      var liste = document.querySelector('#holo-blog .holo-blog-list'); if (!liste) return;
+      var hb = document.getElementById('holo-blog'); if (!hb) return;
+      var premiere = hb.querySelector('[class*="holo-blog-card"]:not([class*="holo-blog-card-"])') || hb.querySelector('[class*="holo-blog-card"]');
+      if (!premiere) return;
+      /* conteneur = parent de la première carte ; on remonte si les cartes sont dans des enveloppes */
+      var liste = premiere.parentNode;
+      while (liste && liste !== hb && liste.children.length < 2 && liste.parentNode) liste = liste.parentNode;
+      if (!liste) return;
       if (!miens) miens = [].slice.call(document.querySelectorAll('.posts > a.post'));
-      var cartes = [].slice.call(liste.querySelectorAll(':scope > .holo-blog-card, :scope > a.holo-blog-card'));
-      var tous = cartes.concat(miens);
+      var enfants = [].slice.call(liste.children).filter(function (n) { return miens.indexOf(n) < 0 && n.nodeType === 1 && lireDate(n) !== undefined; });
+      var tous = enfants.concat(miens);
       var items = tous.map(function (n, i) { return { n: n, i: i, d: lireDate(n) }; });
       var inconnus = items.filter(function (x) { return x.d == null; }), connus = items.filter(function (x) { return x.d != null; });
       connus.sort(function (a, b) { return (a.d - b.d) * ORDRE || a.i - b.i; });
@@ -69,7 +75,6 @@
       var actuel = [].slice.call(liste.children);
       var pareil = actuel.length === final.length && final.every(function (n, i) { return actuel[i] === n; });
       if (!pareil) final.forEach(function (n) { liste.appendChild(n); });
-      document.body.classList.add('blog-trie');
     } catch (e) {}
   }
   document.addEventListener('DOMContentLoaded', trier); setInterval(trier, 500);
