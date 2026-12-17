@@ -2622,6 +2622,19 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
 
                 <div id="activation-msg" class="text-xs hidden p-3 rounded-xl"></div>
             </div>
+        <div class="-mx-4 sm:mx-0 sm:rounded-3xl overflow-hidden">
+    <!-- VITRINE : dernier article du blog (site + Holo), lu depuis la page /blog/ chargée en arrière-plan -->
+    <section id="vt-vitrine" hidden aria-label="Dernier article du blog"><div class="vt-in"><div class="vt-tape"></div>
+        <a id="vt-link" class="vt-c" href="blog/">
+            <div class="vt-top"><div class="vt-rx">℞<small>L'ORDONNANCE DU JOUR</small></div><div class="vt-st">À LIRE !</div></div>
+            <div id="vt-img" class="vt-im"></div>
+            <div class="vt-b"><div class="vt-d"><span id="vt-nv" class="vt-nv" hidden>NOUVEAU</span><span id="vt-date"></span></div>
+                <h3 id="vt-title"></h3><p id="vt-exc" class="vt-p"></p>
+                <span class="vt-go">Lire l'article →</span>
+                <div class="vt-sig">— Dr Mordus, prescription sans effets secondaires 💊</div></div>
+        </a>
+        <div class="vt-m">Toutes les ordonnances : <a href="blog/">voir le blog</a> 🩺</div></div></section>
+        </div>
         </div>
 
         <!-- TAB 2: NUMÉROS DISPONIBLES -->
@@ -3554,17 +3567,6 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
 #vt-vitrine .vt-sig{margin-top:10px;font-family:"Segoe Script","Bradley Hand",cursive;font-style:italic;color:#9b1fb5;font-size:14px;font-weight:700}
 #vt-vitrine .vt-m{font-size:12px;color:#5b3f99;margin:18px 4px 0;text-align:center}#vt-vitrine .vt-m a{color:#9b1fb5;font-weight:800;text-decoration:underline}
 </style>
-    <!-- VITRINE : dernier article du blog (site + Holo), lu depuis la page /blog/ chargée en arrière-plan -->
-    <section id="vt-vitrine" hidden aria-label="Dernier article du blog"><div class="vt-in"><div class="vt-tape"></div>
-        <a id="vt-link" class="vt-c" href="blog/">
-            <div class="vt-top"><div class="vt-rx">℞<small>L'ORDONNANCE DU JOUR</small></div><div class="vt-st">À LIRE !</div></div>
-            <div id="vt-img" class="vt-im"></div>
-            <div class="vt-b"><div class="vt-d"><span id="vt-nv" class="vt-nv" hidden>NOUVEAU</span><span id="vt-date"></span></div>
-                <h3 id="vt-title"></h3><p id="vt-exc" class="vt-p"></p>
-                <span class="vt-go">Lire l'article →</span>
-                <div class="vt-sig">— Dr Mordus, prescription sans effets secondaires 💊</div></div>
-        </a>
-        <div class="vt-m">Toutes les ordonnances : <a href="blog/">voir le blog</a> 🩺</div></div></section>
 <script>
 /* Vitrine « dernier article » : on charge /blog/?vit=1 dans une iframe cachée (sans mesure d'audience),
    on attend que la liste fusionnée site + Holo soit prête, on lit la première carte, puis on garde le résultat 1 h. */
