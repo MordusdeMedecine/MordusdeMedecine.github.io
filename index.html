@@ -5136,9 +5136,9 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         async function pvThumbs() {
             const hosts = document.querySelectorAll('#pv-list [data-pvthumb]'); if (!hosts.length) return;
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
-            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); await document.fonts.load('700 40px "Dancing Script"'); } catch (e) {}
             const img = withImg ? await pvLoadImg() : null;
-            hosts.forEach((h, n) => { const t = window.__pv[n]; const c = pvCardDraw('', (t && t.issue_id) || 1, withImg, img, true, t && t.message); c.style.cssText = 'width:100%;height:auto;display:block'; h.innerHTML = ''; h.appendChild(c); });
+            hosts.forEach((h, n) => { const t = window.__pv[n]; const c = pvCardDraw('', (t && t.issue_id) || 1, withImg, img, true, t && t.message, t && t.label); c.style.cssText = 'width:100%;height:auto;display:block'; h.innerHTML = ''; h.appendChild(c); });
         }
         async function pvCreate() {
             const label = document.getElementById('pv-label').value.trim(), issue = +document.getElementById('pv-issue').value, n = Math.max(1, Math.min(100, +document.getElementById('pv-count').value || 1));
@@ -5163,7 +5163,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         async function pvToggle(i) { const t = window.__pv[i]; if (!t) return; const r = await sb.from('privilege_tickets').update({ active: !t.active }).eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
         async function pvDel(i) { const t = window.__pv[i]; if (!t || !confirm('Supprimer ce privilège et tous ses jetons ? Les liens deviendront une page 404.')) return; const r = await sb.from('privilege_tickets').delete().eq('id', t.id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } pvAdminLoad(); }
         // ----- Carte-cadeau (dessinée dans le navigateur). sealed = jeton caché sous une zone argentée à gratter
-        function pvCardDraw(token, issueId, withImg, img, sealed, msg) {
+        function pvCardDraw(token, issueId, withImg, img, sealed, msg, label) {
             const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
             const IN = 'Inter, system-ui, sans-serif';
             const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
@@ -5178,6 +5178,14 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             else { const bg = g.createLinearGradient(0, 0, W, 690); bg.addColorStop(0, '#d946ef'); bg.addColorStop(1, '#a21caf'); g.fillStyle = bg; g.fillRect(0, 0, W, 690); g.fillStyle = '#ffd96b'; g.beginPath(); g.arc(900, 120, 330, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '600 108px Fraunces, Georgia, serif'; ls(0); g.textAlign = 'left'; g.fillText('La pause', 80, 360); g.fillText("qu’il te faut !", 80, 480); }
             g.restore();
             g.font = '800 24px ' + IN; ls(5); g.textAlign = 'center'; const t1 = 'UNE SURPRISE T’ATTEND', w1 = g.measureText(t1).width + 52; rr((W - w1) / 2, 34, w1, 52, 26); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#a21caf'; g.fillText(t1, W / 2 + 2, 69);
+            label = (label || '').trim();
+            if (label) { /* titre du privilège : discret, manuscrit, sous la pastille */
+                g.textAlign = 'center'; ls(0); let fs = 50; const FM = '"Dancing Script", "Segoe Script", "Bradley Hand", cursive';
+                for (; fs > 30; fs -= 2) { g.font = '700 ' + fs + 'px ' + FM; if (g.measureText(label).width <= 900) break; }
+                let txt = label; g.font = '700 ' + fs + 'px ' + FM; while (g.measureText(txt).width > 900 && txt.length > 4) txt = txt.slice(0, -2);
+                if (txt !== label) txt = txt.trim() + '…';
+                g.save(); g.lineJoin = 'round'; g.shadowColor = 'rgba(40,10,60,.6)'; g.shadowBlur = 8; g.lineWidth = 7; g.strokeStyle = 'rgba(91,42,110,.85)'; g.strokeText(txt, W / 2, 138); g.shadowBlur = 0; g.fillStyle = '#fff'; g.fillText(txt, W / 2, 138); g.restore();
+            }
             if (withImg) { g.font = '600 40px Fraunces, Georgia, serif'; ls(0); const t2 = 'La pause qu’il te faut !', w2 = g.measureText(t2).width + 76; g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowOffsetY = 8; rr((W - w2) / 2, 620, w2, 76, 38); g.fillStyle = '#fff'; g.fill(); g.restore(); g.fillStyle = '#a21caf'; g.fillText(t2, W / 2, 673); }
             ls(0); const n = String(issueId).padStart(2, '0'), a1 = 'Tu as bien travaillé : Mordus de Médecine t’offre ', a2 = 'le N° ' + n + ' gratuit';
             g.font = '600 31px ' + IN; const wa = g.measureText(a1).width; g.font = '800 31px ' + IN; const wb = g.measureText(a2).width, x0 = (W - wa - wb - 20) / 2;
@@ -5206,8 +5214,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         async function pvCardDl(i) {
             const t = window.__pv[i]; if (!t) return;
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
-            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
-            const c = pvCardDraw('', t.issue_id || 1, withImg, withImg ? await pvLoadImg() : null, true, t.message);
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); await document.fonts.load('700 40px "Dancing Script"'); } catch (e) {}
+            const c = pvCardDraw('', t.issue_id || 1, withImg, withImg ? await pvLoadImg() : null, true, t.message, t.label);
             c.toBlob(async blob => {
                 if (!blob) { toast('Carte impossible à créer.', 'error'); return; }
                 const file = new File([blob], 'Carte-cadeau-N' + (t.issue_id || 1) + '.png', { type: 'image/png' });
@@ -5235,11 +5243,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
         async function pvMountCard() {
             const host = document.getElementById('pv-card'); if (!host || !pvInfo.token) return;
-            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); await document.fonts.load('700 40px "Dancing Script"'); } catch (e) {}
             const img = await pvLoadImg();
-            const under = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, false, pvInfo.message); under.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(under);
+            const under = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, false, pvInfo.message, pvInfo.label); under.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(under);
             if (pvRevealed) return;
-            const over = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, true, pvInfo.message); over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none'; host.appendChild(over);
+            const over = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, true, pvInfo.message, pvInfo.label); over.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none'; host.appendChild(over);
             const g = over.getContext('2d'), R = { x: 140, y: 896, w: 800, h: 124 }; let down = false, last = null, moves = 0;
             const pos = e => { const r = over.getBoundingClientRect(); return { x: (e.clientX - r.left) * over.width / r.width, y: (e.clientY - r.top) * over.height / r.height }; };
             const scratch = p => { g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip(); g.globalCompositeOperation = 'destination-out'; g.lineWidth = 76; g.lineCap = 'round'; g.beginPath(); g.moveTo((last || p).x, (last || p).y); g.lineTo(p.x, p.y); g.stroke(); g.restore(); last = p; };
