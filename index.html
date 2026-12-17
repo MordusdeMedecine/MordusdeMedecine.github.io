@@ -4000,7 +4000,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             } else {
                 form.innerHTML = '<label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Votre anecdote (anonymisez toujours les patients)</label>'
                     + '<textarea id="garde-body" rows="6" maxlength="2000" placeholder="Il était 3 h du matin, et…" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"></textarea>'
-                    + '<div class="flex items-center justify-between gap-3 mt-2"><span class="text-[11px] text-slate-500">Publiée après relecture par l\'équipe. 10 à 2000 caractères.</span><button onclick="gardeSubmit()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-4 py-2 rounded-xl text-xs shrink-0">Envoyer</button></div>';
+                    + '<div class="flex items-center justify-between gap-3 mt-2"><span class="text-[11px] text-slate-500">Publiée tout de suite. Anonymisez toujours les patients. 10 à 2000 caractères.</span><button onclick="gardeSubmit()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-4 py-2 rounded-xl text-xs shrink-0">Envoyer</button></div>';
             }
             list.innerHTML = '<p class="text-xs text-slate-500 text-center">Chargement…</p>';
             const { data, error } = await sb.from('anecdotes').select('id,author,body,status,created_at,user_id').order('created_at', { ascending: false }).limit(60);
@@ -4070,7 +4070,8 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                         const n = rcs.filter(x => x.emoji === e[0]).length, mine = uid && rcs.some(x => x.emoji === e[0] && x.user_id === uid);
                         return '<button type="button" title="' + e[2] + '" aria-label="' + e[2] + '" onclick="gardeReact(' + r.id + ',\'' + e[0] + '\')" class="px-2 py-0.5 rounded-full text-sm border ' + (mine ? 'bg-fuchsia-100 border-fuchsia-400' : 'bg-white/70 border-slate-300 hover:bg-fuchsia-50') + '">' + e[1] + (n ? ' <span class="text-[11px] font-bold text-slate-700">' + n + '</span>' : '') + '</button>';
                     }).join('') + '</div>';
-                    h += '<button type="button" onclick="gardeToggle(' + r.id + ')" class="mt-2 text-xs font-semibold text-teal-700 hover:underline">💬 ' + (cms.length ? cms.length + ' commentaire' + (cms.length > 1 ? 's' : '') : 'Commenter') + (gardeOpen[r.id] ? ' ▲' : ' ▼') + '</button>';
+                    h += '<button type="button" onclick="gardeToggle(' + r.id + ')" class="mt-2 text-xs font-semibold text-teal-700 hover:underline">💬 ' + (cms.length ? cms.length + ' commentaire' + (cms.length > 1 ? 's' : '') : 'Commenter') + (gardeOpen[r.id] ? ' ▲' : ' ▼') + '</button>'
+                        + (uid && r.user_id === uid ? '' : '<button type="button" onclick="gardeReport(' + r.id + ')" class="mt-2 ml-3 text-[11px] text-slate-500 hover:text-rose-600 hover:underline" aria-label="Signaler cette anecdote à la rédaction">🚩 Signaler</button>');
                     if (gardeOpen[r.id]) {
                         h += '<div class="mt-2 space-y-2">' + cms.map(c => '<div class="rounded-lg px-2.5 py-1.5 bg-white' + (isAdminAuthor(c.user_id) ? ' gadm-c' : '') + '" style="' + neonOutline(c.id) + '"><div class="flex items-center flex-wrap gap-1 mb-1 text-[11px]">' + authorLine(c.user_id, c.author) + '</div><p class="text-xs text-slate-800 whitespace-pre-line break-words text-justify">' + esc(c.body) + mmTrBtn(c.body) + '</p><p class="text-[10px] text-slate-500 mt-0.5">' + new Date(c.created_at).toLocaleDateString('fr-FR') + ((uid && c.user_id === uid) || (currentUser && currentUser.role === 'admin') ? ' · <button type="button" class="text-rose-600 hover:underline" onclick="gardeDelComment(' + c.id + ',' + r.id + ')">Supprimer</button>' : '') + '</p></div>').join('');
                         if (!currentUser) h += '<p class="text-xs text-slate-600">Connectez-vous pour commenter. <button type="button" class="text-teal-700 underline" onclick="openAuthModal(\'login\')">Se connecter</button></p>';
@@ -4231,13 +4232,37 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             loadNotifs();
         }
 
+        const REPORT_REASONS = [['patient', '🧑‍⚕️ Un patient pourrait être reconnu'], ['offensant', '😠 Propos blessants ou inappropriés'], ['faux', '❓ Information fausse ou trompeuse'], ['autre', '✍️ Autre raison']];
+        function gardeReport(id) {
+            if (!currentUser) { toast('Connecte-toi pour signaler une anecdote.', 'info'); try { openAuthModal('login'); } catch (e) {} return; }
+            const old = document.getElementById('mm-report'); if (old) old.remove();
+            const d = document.createElement('div'); d.id = 'mm-report'; d.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+            d.innerHTML = '<div role="dialog" aria-label="Signaler une anecdote" style="background:#fff;color:#0F1F5C;border:2.5px solid #0F1F5C;border-radius:18px;box-shadow:5px 6px 0 #d946ef;max-width:380px;width:100%;padding:16px;font-family:Inter,system-ui,sans-serif"><div style="font-weight:800;font-size:16px;margin-bottom:4px">🚩 Signaler cette anecdote</div><div style="font-size:12px;color:#475569;margin-bottom:10px">La rédaction est prévenue et la relit. Dis-nous pourquoi :</div>'
+                + REPORT_REASONS.map((x, i) => '<label style="display:flex;gap:8px;align-items:center;font-size:13px;padding:5px 0;cursor:pointer"><input type="radio" name="rp-r" value="' + x[0] + '"' + (i === 0 ? ' checked' : '') + '>' + x[1] + '</label>').join('')
+                + '<textarea id="rp-note" maxlength="300" rows="2" placeholder="Un détail à ajouter ? (facultatif)" style="width:100%;box-sizing:border-box;margin-top:8px;border:2px solid #cbd5e1;border-radius:10px;padding:8px;font-size:13px"></textarea>'
+                + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" id="rp-go" style="flex:1;background:#0F1F5C;color:#FFD96B;font-weight:800;border-radius:999px;padding:10px;border:0;cursor:pointer">Envoyer à la rédaction</button><button type="button" id="rp-x" style="background:#f1f5f9;color:#475569;font-weight:700;border-radius:999px;padding:10px 14px;border:0;cursor:pointer">Annuler</button></div></div>';
+            document.body.appendChild(d);
+            const close = () => d.remove();
+            d.querySelector('#rp-x').onclick = close; d.addEventListener('click', e => { if (e.target === d) close(); });
+            d.querySelector('#rp-go').onclick = async () => {
+                const btn = d.querySelector('#rp-go'); btn.disabled = true; btn.textContent = '…';
+                const reason = (d.querySelector('input[name=rp-r]:checked') || {}).value || 'autre';
+                const MSG = { already: 'Tu as déjà signalé cette anecdote. La rédaction est au courant.', own: 'C\'est ta propre anecdote.', gone: 'Cette anecdote n\'est plus affichée.', limit: 'Tu as atteint la limite de signalements pour aujourd\'hui.', suspended: 'Ton compte est suspendu.', login: 'Connecte-toi pour signaler.' };
+                try {
+                    const r = await sb.rpc('anecdote_report', { p_id: id, p_reason: reason, p_note: (d.querySelector('#rp-note').value || '').trim() });
+                    if (r.error) throw r.error;
+                    if (r.data && r.data.ok) toast('Merci, la rédaction a été prévenue. 🙏', 'success'); else toast(MSG[r.data && r.data.reason] || 'Signalement impossible pour le moment.', 'info');
+                    close();
+                } catch (e) { btn.disabled = false; btn.textContent = 'Réessayer'; toast('Envoi impossible : ' + ((e && e.message) || e), 'error'); }
+            };
+        }
         async function gardeSubmit() {
             if (!currentUser) return;
             const body = document.getElementById('garde-body').value.trim();
             if (body.length < 10) { toast('Votre anecdote est trop courte (10 caractères minimum).', 'error'); return; }
             const { error } = await sb.from('anecdotes').insert({ user_id: currentUser.id, body: body });
             if (error) { toast('Erreur : ' + error.message, 'error'); return; }
-            toast('Merci ! Votre anecdote sera publiée après relecture.', 'success');
+            toast('Merci ! Votre anecdote est publiée sur le mur.', 'success');
             renderGarde();
         }
         let anecChatSeen = null;
@@ -4245,8 +4270,10 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             if (!currentUser || currentUser.role !== 'admin') return;
             try { sb.rpc('admin_ping').then(() => {}, () => {}); } catch (e) {}
             try {
-                const { count, error } = await sb.from('anecdotes').select('id', { count: 'exact', head: true }).eq('status', 'pending');
+                const { count: c0, error } = await sb.from('anecdotes').select('id', { count: 'exact', head: true }).eq('status', 'pending');
                 if (error) return;
+                let cRep = 0; try { const rq = await sb.from('anecdote_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'); cRep = rq.error ? 0 : (rq.count || 0); } catch (e) {}
+                const count = (c0 || 0) + cRep;
                 const cr = await sb.from('chat_threads').select('unread_admin');
                 const cu = cr.error ? 0 : (cr.data || []).reduce((x, r) => x + (r.unread_admin || 0), 0);
                 if (!cr.error) { if (anecChatSeen !== null && cu > anecChatSeen) { toast('💬 Nouveau message au chat : ouvrez Admin, Chat.', 'success'); try { if (document.getElementById('ch-list') && document.getElementById('ch-list').offsetParent) loadAdminChat(); } catch (e) {} } anecChatSeen = cu; chUn = cu; chNav(); }
@@ -4263,10 +4290,14 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             if (!el) return;
             const { data, error } = await sb.from('anecdotes').select('id,author,body,status,created_at,highlights,ambiance').order('created_at', { ascending: false }).limit(100);
             anecBadgeRefresh();
+            let reps = {}; try { const rp = await sb.from('anecdote_reports').select('id,anecdote_id,reason,note,created_at').eq('status', 'open').order('created_at'); (rp.data || []).forEach(x => { (reps[x.anecdote_id] = reps[x.anecdote_id] || []).push(x); }); } catch (e) {}
             if (error) { el.innerHTML = '<p class="text-xs text-rose-400">Anecdotes indisponibles : lancez schema_v13.sql dans Supabase.</p>'; return; }
             if (!data.length) { el.innerHTML = '<p class="text-xs text-slate-500 italic">Aucune anecdote pour le moment.</p>'; return; }
             const b = 'class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-[11px] font-semibold"';
-            el.innerHTML = data.map(r => '<div class="bg-slate-800/50 border border-slate-700 rounded-xl px-3 py-2">'
+            const RL = { patient: 'Patient reconnaissable', offensant: 'Propos blessants', faux: 'Info fausse', autre: 'Autre' };
+            data.sort((x, y) => ((reps[y.id] || []).length > 0) - ((reps[x.id] || []).length > 0));
+            el.innerHTML = data.map(r => '<div class="bg-slate-800/50 border rounded-xl px-3 py-2 ' + ((reps[r.id] || []).length ? 'border-rose-500' : 'border-slate-700') + '">'
+                + ((reps[r.id] || []).length ? '<div class="mb-1 rounded-lg bg-rose-950/60 border border-rose-700 px-2 py-1.5 text-[11px] text-rose-200"><b>🚩 ' + reps[r.id].length + ' signalement' + (reps[r.id].length > 1 ? 's' : '') + '</b>' + reps[r.id].map(x => '<div>• ' + esc(RL[x.reason] || x.reason) + (x.note ? ' : « ' + esc(x.note) + ' »' : '') + '</div>').join('') + '<button type="button" class="mt-1 px-2 py-1 rounded-lg bg-rose-700 text-white text-[11px] font-bold" onclick="anecReportDone(' + r.id + ')">✔ Classer (rien à faire)</button></div>' : '')
                 + '<div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold text-white">' + esc(r.author) + ' <span class="text-[10px] font-normal text-slate-400">' + new Date(r.created_at).toLocaleDateString('fr-FR') + '</span></span>'
                 + '<span class="text-[10px] font-bold uppercase ' + (r.status === 'approved' ? 'text-emerald-400' : r.status === 'pending' ? 'text-amber-300' : 'text-rose-400') + '">' + (r.status === 'approved' ? 'Publiée' : r.status === 'pending' ? 'En attente' : 'Refusée') + '</span></div>'
                 + '<p class="text-xs text-slate-300 mt-1 whitespace-pre-line text-justify break-words">' + esc(r.body) + '</p>'
@@ -4296,6 +4327,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             toast(n ? 'Enregistré : l\'anecdote est dans la rotation de l\'email.' : 'Retirée de la rotation de l\'email.', 'success');
             loadAdminAnecdotes();
         }
+        async function anecReportDone(aid) { const { error } = await sb.from('anecdote_reports').update({ status: 'done' }).eq('anecdote_id', aid).eq('status', 'open'); if (error) { toast('Erreur : ' + error.message, 'error'); return; } toast('Signalement classé.', 'success'); loadAdminAnecdotes(); }
         async function anecdoteSet(id, status) {
             const { error } = await sb.from('anecdotes').update({ status: status }).eq('id', id);
             if (error) { toast('Erreur : ' + error.message, 'error'); return; }
@@ -11461,7 +11493,7 @@ show();
             { tab: 'gratuit', el: 'btn-gratuit', t: '🎁 Le contenu gratuit', p: "Devinettes, jeux et surprises offerts. Tourne la roue : avec un peu de chance, tu repars avec un cadeau !" },
             { tab: 'garde', el: 'btn-garde', t: '🗣️ Le mur des anecdotes', p: "La salle de garde : les histoires les plus drôles (et les plus gênantes) de la communauté. Lis, réagis, et ose raconter la tienne !" },
             { tab: 'appreciation', el: 'btn-appreciation', t: '🌡️ La prise de température', p: "Tu as débloqué et lu un numéro ? Donne ton avis ici : note-le et laisse un petit mot. Seuls les numéros débloqués et lus peuvent être évalués, pour que chaque avis soit un vrai diagnostic !" },
-            { tab: 'accueil', el: 'skin-btn', t: '🎨 La palette', get p() { const k = skinGet(); return k === 'paille' ? "Paille, brique et anthracite : voilà une garde pleine de chic et d'élégance ! Touche cette palette pour changer d'ambiance quand tu veux. Ton choix est gardé sur cet appareil." : k === 'lav' ? "Tu es en gris lavande, bon choix ! Touche cette palette pour ajouter plus de couleur à ta garde : quatre boules, quatre ambiances (gris lavande, rose Raamyah, thème du soir, ou Chic, pour une garde toute en élégance). Ton choix est gardé sur cet appareil." : k === 'soir' ? "Tu es en thème du soir : marine, châtain et argent, parfait pour les gardes de nuit ! Touche cette palette pour changer d'ambiance, ou coche « Automatique » pour que le soir arrive tout seul dès 19 h." : "Le rose ne te va pas au teint ? Touche cette palette : quatre boules, quatre ambiances (rose Raamyah, gris lavande, thème du soir, ou Chic, pour une garde toute en élégance). Ton choix est gardé sur cet appareil."; } },
+            { tab: 'accueil', el: 'skin-btn', t: '🎨 La palette', get p() { const k = skinGet(); return k === 'paille' ? "Paille, brique et anthracite : voilà une garde pleine de chic et d'élégance ! Touche cette palette pour changer d'ambiance quand tu veux. Ton choix est gardé sur cet appareil." : k === 'lav' ? "Tu es en gris lavande, bon choix ! Touche cette palette pour ajouter plus de couleur à ta garde : six boules, six ambiances (gris lavande, rose Raamyah, Chic pour une garde toute en élégance, thème du soir, Gazon de nuit ou Néon ivoire). Ton choix est gardé sur cet appareil." : k === 'soir' ? "Tu es en thème du soir : marine, châtain et argent, parfait pour les gardes de nuit ! Touche cette palette pour changer d'ambiance, ou coche « Automatique » pour que le soir arrive tout seul dès 19 h." : "Le rose ne te va pas au teint ? Touche cette palette : six boules, six ambiances (rose Raamyah, gris lavande, Chic pour une garde toute en élégance, thème du soir, Gazon de nuit ou Néon ivoire). Ton choix est gardé sur cet appareil."; } },
             { tab: 'accueil', el: 'cht-fab', t: '💬 Rejoins le Chat !', p: "Cette bulle, c'est la machine à café du site : viens papoter avec les autres ou me glisser un petit mot. À tout de suite !" }
         ];
         const VT_DOSSIER = [
