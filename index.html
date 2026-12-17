@@ -2560,19 +2560,21 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             <div id="greeting" class="greet-card flex items-center gap-4"></div>
 
             <!-- HAPPY HOUR : visible seulement pendant la plage définie en admin -->
-            <section id="hh-banner" hidden aria-label="Happy hour" style="border:2.5px solid #0F1F5C;border-radius:22px;background:linear-gradient(135deg,#FFE9A8,#FBCFE8);box-shadow:6px 6px 0 #7c3aed;padding:14px 16px 16px;color:#0F1F5C;font-family:Inter,system-ui,sans-serif">
-                <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:12px;letter-spacing:.1em"><span>⏰ HAPPY HOUR</span><span id="hhb-cd" style="background:#0F1F5C;color:#FFD96B;border-radius:999px;padding:5px 12px;font-size:13px">⏳ --:--:--</span></div>
-                <h3 id="hhb-title" style="font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.2;margin:10px 0 4px;font-weight:700"></h3>
-                <p id="hhb-msg" style="margin:0 0 10px;font-size:14px"></p>
+            <section id="hh-banner" hidden aria-label="Happy hour" style="position:relative;padding:26px 12px 22px;background:#FBF4E4;background-image:radial-gradient(#e9d9b0 1.2px,transparent 1.3px);background-size:18px 18px;border-radius:22px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#0F1F5C"><div style="position:absolute;left:50%;top:-6px;width:120px;height:28px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(45deg,#f9a8d4 0 10px,#fde68a 10px 20px);opacity:.92;z-index:3;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.15)"></div><div style="position:relative;margin-top:10px;background:#fff;border:2px solid #0F1F5C;border-radius:6px 6px 22px 22px;box-shadow:6px 7px 0 #2dd4bf;transform:rotate(-.6deg);padding:0 0 16px;overflow:hidden">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 16px 8px;border-bottom:2px dashed #c9b6e8"><div style="font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:700;color:#9b1fb5;line-height:1">Happy hour<small style="display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.16em;color:#0F1F5C;font-weight:800;margin-top:3px">⏰ OFFRE LIMITÉE</small></div><span id="hhb-cd" style="border:3px solid #d946ef;color:#d946ef;font-weight:900;font-size:14px;letter-spacing:.06em;padding:4px 10px;border-radius:8px;transform:rotate(5deg);background:#fff;white-space:nowrap">⏳ --:--:--</span></div><div style="padding:12px 16px 0;background-image:repeating-linear-gradient(transparent 0 29px,#e4dbf5 29px 30px);background-position:0 12px">
+                <h3 id="hhb-title" style="font-family:Fraunces,Georgia,serif;font-size:21px;line-height:30px;margin:0;font-weight:700;color:#0F1F5C"></h3>
+                <p id="hhb-msg" style="margin:0 0 10px;font-size:14px;line-height:22px;color:#3b3560"></p>
+                <div id="hhb-acts" hidden style="margin:0 0 10px"></div>
                 <form id="hhb-form" onsubmit="return hhbSubmit(event)" novalidate>
                     <input id="hhb-email" type="email" inputmode="email" autocomplete="email" placeholder="✉️ Ton email" style="display:block;width:100%;box-sizing:border-box;background:#fff;border:2px solid #0F1F5C;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:8px;color:#0F1F5C">
                     <input id="hhb-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="💬 Ton numéro WhatsApp (avec l'indicatif)" style="display:block;width:100%;box-sizing:border-box;background:#fff;border:2px solid #0F1F5C;border-radius:12px;padding:10px 12px;font-size:15px;margin-bottom:8px;color:#0F1F5C">
+                    <label id="hhb-amb-row" hidden style="display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.35;margin:2px 0 10px;cursor:pointer"><input id="hhb-amb" type="checkbox" checked onchange="document.getElementById('hhb-amb-note').style.display=this.checked?'block':'none'" style="margin-top:2px;width:18px;height:18px;accent-color:#7c3aed;flex:none"><span><b>⭐ Je veux devenir ambassadeur·rice Mordus</b> (facultatif) : j'accepte de recevoir les publications Mordus et de les repartager<b>*</b>.<span id="hhb-amb-note" style="display:block;font-size:12px;font-weight:700;color:#166534;margin-top:4px">✅ * Promis : Mordus ne t'enverra pas de messages jusqu'à inonder ta boîte.</span></span></label>
                     <button id="hhb-go" type="submit" style="display:block;width:100%;background:#0F1F5C;color:#FFD96B;font-weight:800;border-radius:999px;padding:12px;font-size:15px;box-shadow:3px 3px 0 #d946ef;border:0;cursor:pointer">Je veux mon cadeau 🎁</button>
                     <div id="hhb-err" style="color:#b91c1c;font-size:12px;font-weight:700;margin-top:6px;text-align:center" hidden></div>
-                    <div style="font-size:11px;margin-top:8px;color:#5b3f99;text-align:center">Ton contact sert uniquement à t'envoyer ton cadeau.</div>
+                    <div style="font-size:11px;margin-top:8px;color:#5b3f99;text-align:center;background:#fff">Ton contact sert uniquement à t'envoyer ton cadeau.</div>
                 </form>
                 <div id="hhb-done" hidden style="text-align:center"></div>
-            </section>
+            </div></div></section>
 
             <div id="fb-welcome" class="hidden rounded-2xl p-4 shadow-md" role="region" aria-label="Bienvenue">
                 <div class="flex items-start gap-3"><div class="fbw-ico text-3xl leading-none">🩸</div>
@@ -3037,17 +3039,19 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Début (démarre seul)</label><input id="hh-start" type="datetime-local" onchange="hhDur()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div>
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fin (s'arrête seul)</label><input id="hh-end" type="datetime-local" onchange="hhEndEdit()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div></div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Modalité 1 : coordonnées demandées</label><select id="hh-collect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"><option value="both">Email ET WhatsApp</option><option value="either">Email OU WhatsApp (au choix)</option><option value="email">Email seulement</option><option value="whatsapp">WhatsApp seulement</option></select></div>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Modalité 1 : coordonnées demandées</label><select id="hh-collect" onchange="hhActToggle()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"><option value="both">Email ET WhatsApp</option><option value="either">Email OU WhatsApp (au choix)</option><option value="email">Email seulement</option><option value="whatsapp">WhatsApp seulement</option></select></div>
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Offre remise à la personne</label><select id="hh-offer" onchange="hhToggle()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"><option value="token">🎁 Un jeton de privilège</option><option value="price">💰 Un prix spécial</option><option value="text">✏️ Autre (texte libre)</option></select></div></div>
                         <div id="hh-tok-box" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <div class="sm:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Privilège à distribuer</label><select id="hh-ticket" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></select></div>
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Participants max</label><input id="hh-max" type="number" min="1" max="1000" value="30" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div></div>
                         <div id="hh-txt-box" class="hidden"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Texte de l'offre (montré après l'envoi)</label><input id="hh-offertext" maxlength="160" placeholder="Ex. N° 01 à 400 HTG jusqu'à 21 h — écris-nous sur WhatsApp" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Message sous le formulaire</label><input id="hh-msg" maxlength="140" placeholder="Laisse ton contact : ton cadeau t'attend." class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div>
+                        <label class="flex items-start gap-2 text-xs text-slate-200 cursor-pointer"><input id="hh-amb" type="checkbox" class="w-4 h-4 mt-0.5 accent-fuchsia-500"><span>⭐ Proposer la case facultative « Devenir ambassadeur·rice Mordus » <span class="text-slate-500">(accepte de recevoir les publications Mordus et de les repartager)</span></span></label>
+                        <div id="hh-conds" class="rounded-xl border border-slate-700 bg-slate-900/50 p-3"><div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Conditions : actions à faire avant de recevoir l'offre (toutes obligatoires)</div><div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-1"><label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer min-w-[190px]"><input id="hh-a-fb" type="checkbox" class="w-4 h-4 accent-fuchsia-500" onchange="hhActToggle()">👍 Suivre la page Facebook</label><label class="flex items-center gap-1 text-[11px] text-slate-400"><input id="hh-p-fb" type="checkbox" checked class="accent-fuchsia-500">capture d'écran demandée</label></div><div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-1"><label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer min-w-[190px]"><input id="hh-a-share" type="checkbox" class="w-4 h-4 accent-fuchsia-500" onchange="hhActToggle()">📣 Partager le site</label><label class="flex items-center gap-1 text-[11px] text-slate-400"><input id="hh-p-share" type="checkbox" checked class="accent-fuchsia-500">capture d'écran demandée</label></div><div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-1"><label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer min-w-[190px]"><input id="hh-a-push" type="checkbox" class="w-4 h-4 accent-fuchsia-500" onchange="hhActToggle()">🔔 Activer les notifications</label><span class="text-[11px] text-slate-500">vérifié sur l'appareil</span></div><div class="flex flex-wrap items-center gap-x-3 gap-y-1 py-1"><label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer min-w-[190px]"><input id="hh-a-nl" type="checkbox" class="w-4 h-4 accent-fuchsia-500" onchange="hhActToggle()">✉️ S'abonner à la newsletter</label><span id="hh-nl-note" class="text-[11px] text-slate-500">vérifié : l'email doit être dans la liste (demande l'email)</span></div><div id="hh-a-custom" class="space-y-2 mt-1"></div><button type="button" onclick="hhCustomAdd()" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">+ Ajouter ma propre condition</button><p class="text-[11px] text-slate-500 mt-2">Les captures sont envoyées par la personne et gardées en privé : toi seul les vois (bouton « Voir les captures » dans les contacts).</p></div>
                         <div id="hh-live" class="text-xs font-bold rounded-lg px-3 py-2 bg-slate-900 text-slate-300"></div>
                         <button type="button" onclick="hhSave()" class="w-full py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold">Enregistrer le happy hour</button>
                         <div class="border-t border-slate-700 pt-2 text-xs text-slate-400"><span id="hh-count">Contacts recueillis : 0</span>
-                            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhCopy('email')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les emails</button><button type="button" onclick="hhCopy('wa')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les WhatsApp</button><button type="button" onclick="hhCsv()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Exporter CSV</button><button type="button" onclick="hhClear()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 text-xs font-bold border border-slate-600">📦 Archiver et vider</button></div></div>
+                            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhCopy('email')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les emails</button><button type="button" onclick="hhCopy('wa')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les WhatsApp</button><button type="button" onclick="hhCsv()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Exporter CSV</button><button type="button" onclick="hhCopy('amb')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">⭐ Copier les ambassadeurs</button><button type="button" onclick="hhProofs('now')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">🖼 Voir les captures</button><button type="button" onclick="hhClear()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 text-xs font-bold border border-slate-600">📦 Archiver et vider</button></div></div>
                         <div class="border-t border-slate-700 pt-2"><div class="text-xs font-bold text-slate-200 mb-1">🕘 Historique des happy hours <span id="hh-hcount" class="text-slate-400 font-normal"></span></div><div id="hh-hist" class="space-y-2"></div></div>
                     </div>
                     <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-2">
@@ -5262,6 +5266,43 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function hhDur() { const v = document.getElementById('hh-dur').value, a = document.getElementById('hh-start').value; if (v === 'custom' || !a) return; document.getElementById('hh-end').value = hhLoc(new Date(new Date(a).getTime() + parseInt(v, 10) * 60000)); }
         function hhEndEdit() { const a = document.getElementById('hh-start').value, b = document.getElementById('hh-end').value, sel = document.getElementById('hh-dur'); if (!a || !b) { sel.value = 'custom'; return; } const m = Math.round((new Date(b) - new Date(a)) / 60000); sel.value = [...sel.options].some(o => o.value === String(m)) ? String(m) : 'custom'; }
         function hhNow() { const d = new Date(); document.getElementById('hh-start').value = hhLoc(d); if (document.getElementById('hh-dur').value === 'custom') document.getElementById('hh-dur').value = '60'; hhDur(); document.getElementById('hh-enabled').checked = true; }
+        const HH_FB = 'https://www.facebook.com/share/19bPxSuKwG/';
+        let hhCust = [];
+        function hhCustomDraw() {
+            const box = document.getElementById('hh-a-custom'); if (!box) return;
+            box.innerHTML = hhCust.map((c, i) => '<div class="rounded-lg border border-slate-700 p-2 space-y-1"><div class="flex gap-2"><input value="' + esc(c.label || '') + '" oninput="hhCust[' + i + '].label=this.value" maxlength="80" placeholder="Ma condition (ex. Écrire « Je veux » en commentaire)" class="flex-1 ' + 'px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs' + '"><button type="button" onclick="hhCust.splice(' + i + ',1);hhCustomDraw()" class="px-2 rounded-lg bg-slate-800 text-rose-300 text-xs border border-slate-600">✕</button></div><input value="' + esc(c.url || '') + '" oninput="hhCust[' + i + '].url=this.value" placeholder="Lien à ouvrir (facultatif) https://…" class="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-xs"><label class="flex items-center gap-1 text-[11px] text-slate-400"><input type="checkbox" ' + (c.proof ? 'checked' : '') + ' onchange="hhCust[' + i + '].proof=this.checked" class="accent-fuchsia-500">capture d\'écran demandée</label></div>').join('');
+        }
+        function hhCustomAdd() { if (hhCust.length >= 3) { toast('3 conditions personnalisées au maximum.', 'info'); return; } hhCust.push({ label: '', url: '', proof: true }); hhCustomDraw(); }
+        function hhActToggle() { const nl = document.getElementById('hh-a-nl'), col = document.getElementById('hh-collect').value; if (nl && col === 'whatsapp') { nl.checked = false; nl.disabled = true; } else if (nl) nl.disabled = false; }
+        function hhActGet() {
+            const a = [], on = k => document.getElementById('hh-a-' + k).checked, pf = k => document.getElementById('hh-p-' + k).checked;
+            if (on('fb')) a.push({ k: 'fb', label: 'Suivre notre page Facebook', url: HH_FB, proof: pf('fb') });
+            if (on('share')) a.push({ k: 'share', label: 'Partager le site à un ami', url: '', proof: pf('share') });
+            if (on('push')) a.push({ k: 'push', label: 'Activer les notifications', url: '', proof: false });
+            if (on('nl')) a.push({ k: 'nl', label: 'S\'abonner à la newsletter', url: '', proof: false });
+            hhCust.forEach((c, i) => { const l = (c.label || '').trim(); if (l) a.push({ k: 'c' + (i + 1), label: l.slice(0, 80), url: /^https?:\/\//i.test((c.url || '').trim()) ? c.url.trim() : '', proof: !!c.proof }); });
+            return a;
+        }
+        function hhActSet(list) {
+            const m = {}; (list || []).forEach(x => m[x.k] = x);
+            ['fb', 'share', 'push', 'nl'].forEach(k => { document.getElementById('hh-a-' + k).checked = !!m[k]; const p = document.getElementById('hh-p-' + k); if (p) p.checked = m[k] ? !!m[k].proof : true; });
+            hhCust = (list || []).filter(x => /^c\d$/.test(x.k)).map(x => ({ label: x.label, url: x.url || '', proof: !!x.proof })); hhCustomDraw(); hhActToggle();
+        }
+        async function hhProofs(src) {
+            const leads = src === 'now' ? hhLeads.map(l => ({ email: l.email, whatsapp: l.whatsapp, proofs: l.proofs || {} })) : ((hhHist.find(x => x.id === src) || {}).leads || []);
+            const withP = leads.filter(l => l.proofs && Object.keys(l.proofs).some(k => l.proofs[k] && l.proofs[k] !== 'ok'));
+            if (!withP.length) { toast('Aucune capture pour ce happy hour.', 'info'); return; }
+            const old = document.getElementById('hh-pf'); if (old) old.remove();
+            const d = document.createElement('div'); d.id = 'hh-pf'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,.92);overflow:auto;padding:16px';
+            d.innerHTML = '<div style="max-width:560px;margin:0 auto;color:#e2e8f0"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>Captures reçues (' + withP.length + ')</b><button type="button" id="hh-pf-x" style="background:#334155;color:#fff;border-radius:10px;padding:6px 12px;font-weight:700">Fermer</button></div><div id="hh-pf-l"></div></div>';
+            document.body.appendChild(d); d.querySelector('#hh-pf-x').onclick = () => d.remove();
+            const L = d.querySelector('#hh-pf-l');
+            for (const l of withP) {
+                const row = document.createElement('div'); row.style.cssText = 'border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:10px'; row.innerHTML = '<div style="font-weight:700;font-size:13px;margin-bottom:6px">' + esc([l.email, l.whatsapp].filter(Boolean).join(' · ') || 'Sans coordonnées') + '</div><div class="pfi" style="display:flex;gap:8px;flex-wrap:wrap"></div>'; L.appendChild(row);
+                const box = row.querySelector('.pfi');
+                for (const k of Object.keys(l.proofs)) { const path = l.proofs[k]; if (!path || path === 'ok') continue; const r = await sb.storage.from('happy-proofs').createSignedUrl(path, 900); if (r.error || !r.data) continue; const a = document.createElement('a'); a.href = r.data.signedUrl; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '<img src="' + r.data.signedUrl + '" style="height:150px;border-radius:8px;border:1px solid #475569" alt="capture ' + esc(k) + '">'; box.appendChild(a); }
+            }
+        }
         function hhToggle() { const o = document.getElementById('hh-offer').value; document.getElementById('hh-tok-box').classList.toggle('hidden', o !== 'token'); document.getElementById('hh-txt-box').classList.toggle('hidden', o === 'token'); }
         function hhLiveText(h) {
             if (!h || !h.enabled) return 'Désactivé : rien n\'est affiché sur l\'accueil.';
@@ -5284,11 +5325,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('hh-collect').value = h.collect || 'both'; document.getElementById('hh-offer').value = h.offer_type || 'token';
             if (h.ticket_id) tsel.value = h.ticket_id; document.getElementById('hh-max').value = h.max_claims || 30;
             document.getElementById('hh-offertext').value = h.offer_text || ''; document.getElementById('hh-msg').value = h.message || '';
-            hhToggle(); hhEndEdit();
+            hhToggle(); hhEndEdit(); hhActSet(h.actions); document.getElementById('hh-amb').checked = !!h.ambassador_opt;
             const st = document.getElementById('hh-state'); st.textContent = h.enabled ? 'Activé' : 'Désactivé'; st.style.color = h.enabled ? '#e879f9' : '#94a3b8';
             document.getElementById('hh-live').textContent = hhLiveText(hhRow);
             const l = await sb.from('happy_leads').select('*').order('created_at', { ascending: false }).limit(2000); hhLeads = l.data || [];
-            document.getElementById('hh-count').textContent = 'Contacts recueillis : ' + hhLeads.length;
+            { const na = hhLeads.filter(x => x.ambassador).length; document.getElementById('hh-count').textContent = 'Contacts recueillis : ' + hhLeads.length + (na ? ' (dont ' + na + ' ambassadeur' + (na > 1 ? 's' : '') + ' ⭐)' : ''); }
             hhHistLoad();
         }
         async function hhSave() {
@@ -5298,18 +5339,18 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const tid = document.getElementById('hh-ticket').value || null;
             if (on && offer === 'token' && !tid) { toast('Choisis le privilège à distribuer.', 'error'); return; }
             const row = { id: 1, enabled: on, title: document.getElementById('hh-title').value.trim(), message: document.getElementById('hh-msg').value.trim(), starts_at: a ? new Date(a).toISOString() : null, ends_at: b ? new Date(b).toISOString() : null,
-                collect: document.getElementById('hh-collect').value, offer_type: offer, offer_text: document.getElementById('hh-offertext').value.trim(), ticket_id: offer === 'token' ? tid : null, max_claims: Math.max(1, Math.min(1000, parseInt(document.getElementById('hh-max').value, 10) || 30)), updated_at: new Date().toISOString() };
+                collect: document.getElementById('hh-collect').value, offer_type: offer, offer_text: document.getElementById('hh-offertext').value.trim(), ticket_id: offer === 'token' ? tid : null, max_claims: Math.max(1, Math.min(1000, parseInt(document.getElementById('hh-max').value, 10) || 30)), actions: hhActGet(), ambassador_opt: document.getElementById('hh-amb').checked, updated_at: new Date().toISOString() };
             const prevEnded = hhRow && hhRow.starts_at && hhRow.ends_at && new Date(hhRow.ends_at) <= new Date();
             const newSession = hhRow && hhRow.starts_at && a && new Date(a).getTime() !== new Date(hhRow.starts_at).getTime();
             if (newSession && (hhLeads.length || prevEnded)) { if (confirm('Tu changes les dates : l\'ancien happy hour (' + hhLeads.length + ' contact' + (hhLeads.length > 1 ? 's' : '') + ') va être archivé dans l\'historique. Continuer ?')) { if (!(await hhArchive(true))) { toast('Archivage impossible : rien n\'a été modifié.', 'error'); return; } } else return; }
             const r = await sb.from('happy_hour').upsert(row); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; }
             toast('Happy hour enregistré.', 'success'); hhAdminLoad(); try { hhbLoad(); } catch (e) {}
         }
-        function hhCopy(w) { const v = [...new Set(hhLeads.map(x => w === 'email' ? x.email : x.whatsapp).filter(Boolean))]; if (!v.length) { toast('Rien à copier.', 'info'); return; } pvClip(v.join(w === 'email' ? ', ' : '\n'), v.length + (w === 'email' ? ' emails copiés.' : ' numéros copiés.')); }
+        function hhCopy(w) { const v = w === 'amb' ? [...new Set(hhLeads.filter(x => x.ambassador).flatMap(x => [x.email, x.whatsapp]).filter(Boolean))] : [...new Set(hhLeads.map(x => w === 'email' ? x.email : x.whatsapp).filter(Boolean))]; if (!v.length) { toast('Rien à copier.', 'info'); return; } pvClip(v.join(w === 'email' ? ', ' : '\n'), v.length + (w === 'amb' ? ' contacts d\'ambassadeurs copiés.' : w === 'email' ? ' emails copiés.' : ' numéros copiés.')); }
         function hhCsv() {
             if (!hhLeads.length) { toast('Aucun contact.', 'info'); return; }
             const q = v => '"' + String(v || '').replace(/"/g, '""') + '"';
-            const csv = '\ufeffdate,email,whatsapp\n' + hhLeads.map(x => [new Date(x.created_at).toLocaleString('fr-FR'), x.email, x.whatsapp].map(q).join(',')).join('\n');
+            const csv = '\ufeffdate,email,whatsapp,ambassadeur\n' + hhLeads.map(x => [new Date(x.created_at).toLocaleString('fr-FR'), x.email, x.whatsapp, x.ambassador ? 'oui' : ''].map(q).join(',')).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'happy-hour-contacts.csv'; document.body.appendChild(a); a.click(); a.remove();
         }
         async function hhArchive(silent) {
@@ -5325,13 +5366,13 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (r.error) { box.innerHTML = '<div class="text-[11px] text-slate-400">Lance schema_v37_happy_hour_history.sql dans Supabase pour activer l\'historique.</div>'; return; }
             hhHist = r.data || []; document.getElementById('hh-hcount').textContent = hhHist.length ? '(' + hhHist.length + ')' : '';
             const offer = h => h.offer_type === 'token' ? 'Jeton : ' + (h.ticket_label || '—') : (h.offer_type === 'price' ? 'Prix : ' : 'Texte : ') + (h.offer_text || '—');
-            box.innerHTML = hhHist.length ? hhHist.map(h => '<div class="rounded-xl bg-slate-900/70 border border-slate-700 p-3 text-xs text-slate-300"><div class="font-bold text-slate-100">' + esc(h.title || 'Happy hour sans titre') + '</div><div class="text-[11px] text-slate-400">' + hhD(h.starts_at) + ' → ' + hhD(h.ends_at) + ' · ' + esc(offer(h)) + '</div><div class="mt-1"><b>' + h.leads_count + '</b> contact' + (h.leads_count > 1 ? 's' : '') + (h.max_claims ? ' sur ' + h.max_claims + ' places' : '') + '</div><div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhHistCopy(\'' + h.id + '\',\'email\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">Emails</button><button type="button" onclick="hhHistCopy(\'' + h.id + '\',\'wa\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">WhatsApp</button><button type="button" onclick="hhHistCsv(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">CSV</button><button type="button" onclick="hhHistDel(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 text-[11px] font-bold border border-slate-600">Supprimer</button></div></div>').join('') : '<div class="text-[11px] text-slate-400">Aucun happy hour archivé pour l\'instant. Il s\'archive quand tu en lances un nouveau ou avec « Archiver et vider ».</div>';
+            box.innerHTML = hhHist.length ? hhHist.map(h => '<div class="rounded-xl bg-slate-900/70 border border-slate-700 p-3 text-xs text-slate-300"><div class="font-bold text-slate-100">' + esc(h.title || 'Happy hour sans titre') + '</div><div class="text-[11px] text-slate-400">' + hhD(h.starts_at) + ' → ' + hhD(h.ends_at) + ' · ' + esc(offer(h)) + '</div><div class="mt-1"><b>' + h.leads_count + '</b> contact' + (h.leads_count > 1 ? 's' : '') + ((h.leads || []).filter(x => x.amb).length ? ' · ⭐ ' + (h.leads || []).filter(x => x.amb).length + ' ambassadeur(s)' : '') + (h.max_claims ? ' sur ' + h.max_claims + ' places' : '') + '</div><div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhHistCopy(\'' + h.id + '\',\'email\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">Emails</button><button type="button" onclick="hhHistCopy(\'' + h.id + '\',\'wa\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">WhatsApp</button><button type="button" onclick="hhHistCsv(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">CSV</button><button type="button" onclick="hhProofs(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">Captures</button><button type="button" onclick="hhHistDel(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 text-[11px] font-bold border border-slate-600">Supprimer</button></div></div>').join('') : '<div class="text-[11px] text-slate-400">Aucun happy hour archivé pour l\'instant. Il s\'archive quand tu en lances un nouveau ou avec « Archiver et vider ».</div>';
         }
         function hhHistCopy(id, w) { const h = hhHist.find(x => x.id === id); if (!h) return; const v = [...new Set((h.leads || []).map(x => w === 'email' ? x.email : x.whatsapp).filter(Boolean))]; if (!v.length) { toast('Rien à copier.', 'info'); return; } pvClip(v.join(w === 'email' ? ', ' : '\n'), v.length + (w === 'email' ? ' emails copiés.' : ' numéros copiés.')); }
         function hhHistCsv(id) {
             const h = hhHist.find(x => x.id === id); if (!h || !(h.leads || []).length) { toast('Aucun contact.', 'info'); return; }
             const q = v => '"' + String(v || '').replace(/"/g, '""') + '"';
-            const csv = '\ufeffdate,email,whatsapp\n' + h.leads.map(x => [new Date(x.at).toLocaleString('fr-FR'), x.email, x.whatsapp].map(q).join(',')).join('\n');
+            const csv = '\ufeffdate,email,whatsapp,ambassadeur\n' + h.leads.map(x => [new Date(x.at).toLocaleString('fr-FR'), x.email, x.whatsapp, x.amb ? 'oui' : ''].map(q).join(',')).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'happy-hour-' + (h.starts_at || h.archived_at || '').slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
         }
         async function hhHistDel(id) { if (!confirm('Supprimer définitivement ce happy hour de l\'historique (et ses contacts) ?')) return; const r = await sb.from('happy_hour_history').delete().eq('id', id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } toast('Supprimé.', 'success'); hhHistLoad(); }
@@ -5339,6 +5380,54 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         /* ===== HAPPY HOUR : bandeau de l'accueil ===== */
         let hhbData = null, hhbOffset = 0, hhbTimer = null, hhbPoll = null;
         function hhbFmt(ms) { const s = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, '0'); const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return (d ? d + ' j ' : '') + p(h) + ':' + p(Math.floor(s % 3600 / 60)) + ':' + p(s % 60); }
+        let hhbDone = {}, hhbBusy = {}, hhbThumb = {};
+        const hhbBtn = 'background:#0F1F5C;color:#FFD96B;font-weight:800;border-radius:999px;padding:7px 13px;font-size:12px;border:0;cursor:pointer;text-decoration:none;display:inline-block';
+        async function hhbPushOk() { try { return 'Notification' in window && Notification.permission === 'granted' && !!(await pushSub()); } catch (e) { return false; } }
+        function hhbActs() { return (hhbData && hhbData.actions) || []; }
+        function hhbRender() {
+            const box = document.getElementById('hhb-acts'); if (!box) return; const A = hhbActs(); box.hidden = !A.length; if (!A.length) { box.innerHTML = ''; return; }
+            const ok = A.filter(a => hhbDone[a.k]).length;
+            box.innerHTML = '<div style="font-size:12px;font-weight:800;margin-bottom:6px">Pour recevoir ton cadeau, fais ' + (A.length > 1 ? 'ces ' + A.length + ' actions' : 'cette action') + ' <span style="opacity:.7">(' + ok + '/' + A.length + ')</span></div>' + A.map(a => {
+                const done = !!hhbDone[a.k]; let btns = '';
+                if (!done) {
+                    if (a.k === 'push') btns = '<button type="button" style="' + hhbBtn + '" onclick="hhbAct(\'push\')">Activer</button>';
+                    else if (a.k === 'nl') btns = '<button type="button" style="' + hhbBtn + '" onclick="hhbAct(\'nl\')">M\'abonner</button>';
+                    else {
+                        if (a.k === 'share') btns += '<button type="button" style="' + hhbBtn + '" onclick="hhbAct(\'share\')">Partager</button> ';
+                        else if (a.url) btns += '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" style="' + hhbBtn + '">Ouvrir</a> ';
+                        if (a.proof) btns += '<label style="' + hhbBtn + ';background:#fff;color:#0F1F5C;border:2px solid #0F1F5C"><input type="file" accept="image/*" style="display:none" onchange="hhbPick(\'' + a.k + '\',this)">' + (hhbBusy[a.k] ? '⏳ Envoi…' : '📎 Ma capture') + '</label>';
+                        else btns += '<button type="button" style="' + hhbBtn + ';background:#fff;color:#0F1F5C;border:2px solid #0F1F5C" onclick="hhbDone[\'' + a.k + '\']=\'ok\';hhbSave();hhbRender()">J\'ai fait ✓</button>';
+                    }
+                }
+                if (done && a.proof) btns = '<label style="' + hhbBtn + ';background:#fff;color:#0F1F5C;border:2px solid #0F1F5C"><input type="file" accept="image/*" style="display:none" onchange="hhbPick(\'' + a.k + '\',this)">Changer</label>';
+                const th = a.proof && hhbThumb[a.k] ? '<span style="display:block;margin-top:5px"><img src="' + hhbThumb[a.k] + '" alt="Ta capture" style="height:96px;max-width:100%;border-radius:8px;border:2px solid #0F1F5C;object-fit:cover"><span style="display:block;font-size:11px;font-weight:600;opacity:.75">' + (hhbBusy[a.k] ? 'Envoi en cours…' : done ? 'Capture envoyée ✔' : '') + '</span></span>' : '';
+                return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:2px solid #0F1F5C;border-radius:12px;padding:8px 10px;margin-bottom:6px;box-shadow:3px 3px 0 #2dd4bf"><span style="font-size:13px;font-weight:700;min-width:0">' + (done ? '✅ ' : '⬜ ') + esc(a.label) + th + '</span><span style="flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' + btns + '</span></div>';
+            }).join('');
+        }
+        function hhbSave() { try { sessionStorage.setItem('mm_hh_p', JSON.stringify({ ends: hhbData && hhbData.ends_at, d: hhbDone })); } catch (e) {} }
+        function hhbRestore() { hhbDone = {}; try { const o = JSON.parse(sessionStorage.getItem('mm_hh_p') || 'null'); if (o && hhbData && o.ends === hhbData.ends_at) hhbDone = o.d || {}; } catch (e) {} }
+        function hhbErr(t) { const e = document.getElementById('hhb-err'); e.textContent = t; e.hidden = !t; }
+        async function hhbAct(k) {
+            if (k === 'push') { try { pushOpen(); } catch (e) {} const t = setInterval(async () => { if (await hhbPushOk()) { clearInterval(t); hhbDone.push = 'ok'; hhbSave(); hhbRender(); } if (!document.getElementById('mm-push') && !(await hhbPushOk())) clearInterval(t); }, 1200); return; }
+            if (k === 'share') { try { await mmShare('Mordus de Médecine : le magazine en ligne des soignants. Le cahier de garde, c\'est ici :', location.origin + '/'); } catch (e) {} return; }
+            if (k === 'nl') {
+                const em = (document.getElementById('hhb-email').value || '').trim(); if (!em) { hhbErr('Écris ton email plus bas, puis clique sur « M\'abonner ».'); return; } hhbErr('');
+                try { const r = await fetch(SUPABASE_URL + '/functions/v1/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY }, body: JSON.stringify({ action: 'subscribe', email: em, website: '', t: 5000 }) }); const j = await r.json().catch(() => ({})); if (j && j.ok) { hhbDone.nl = 'ok'; hhbSave(); hhbRender(); toast('Abonnement enregistré. Vérifie ta boîte mail.', 'success'); } else hhbErr('Cet email ne semble pas valide, ou l\'abonnement a échoué.'); } catch (e) { hhbErr('Connexion impossible, réessaie.'); }
+            }
+        }
+        async function hhbPick(k, inp) {
+            const f = inp.files && inp.files[0]; if (!f) return; hhbBusy[k] = true; hhbRender(); hhbErr('');
+            try {
+                const bmp = await createImageBitmap(f); const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)); const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+                let q = .8, blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); while (blob && blob.size > 900000 && q > .35) { q -= .15; blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q)); }
+                if (!blob) throw new Error('img');
+                if (hhbThumb[k]) { try { URL.revokeObjectURL(hhbThumb[k]); } catch (e) {} } hhbThumb[k] = URL.createObjectURL(blob); delete hhbDone[k]; hhbRender();
+                const name = (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const r = Math.random() * 16 | 0; return (ch === 'x' ? r : (r & 3 | 8)).toString(16); })) + '.jpg';
+                const u = await sb.storage.from('happy-proofs').upload(name, blob, { contentType: 'image/jpeg' }); if (u.error) throw u.error;
+                hhbDone[k] = name; hhbSave();
+            } catch (e) { delete hhbThumb[k]; hhbErr('La capture n\'a pas pu être envoyée. Réessaie (image JPG/PNG).'); }
+            hhbBusy[k] = false; hhbRender();
+        }
         function hhbShowDone(o) {
             const f = document.getElementById('hhb-form'), d = document.getElementById('hhb-done'); f.hidden = true; d.hidden = false;
             const base = 'font-size:15px;font-weight:700;margin:6px 0';
@@ -5354,6 +5443,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const em = document.getElementById('hhb-email'), wa = document.getElementById('hhb-wa');
             em.style.display = st.collect === 'whatsapp' ? 'none' : 'block'; wa.style.display = st.collect === 'email' ? 'none' : 'block';
             if (st.collect === 'both') { em.placeholder = '✉️ Ton email'; wa.placeholder = '💬 Ton numéro WhatsApp (avec l\'indicatif)'; } else if (st.collect === 'either') { em.placeholder = '✉️ Ton email (ou ton WhatsApp ci-dessous)'; wa.placeholder = '💬 Ton WhatsApp (ou ton email ci-dessus)'; }
+            document.getElementById('hhb-amb-row').hidden = !st.ambassador; document.getElementById('hhb-amb-row').style.display = st.ambassador ? 'flex' : 'none';
+            hhbRestore(); hhbRender(); if (hhbActs().some(a => a.k === 'push')) hhbPushOk().then(ok => { if (ok && !hhbDone.push) { hhbDone.push = 'ok'; hhbSave(); hhbRender(); } });
             let got = null; try { got = JSON.parse(localStorage.getItem('mm_hh_got') || 'null'); } catch (e) {}
             if (got && got.ends === st.ends_at) hhbShowDone(got.o); else { document.getElementById('hhb-form').hidden = false; document.getElementById('hhb-done').hidden = true; }
             el.hidden = false;
@@ -5363,10 +5454,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
         async function hhbSubmit(ev) {
             ev.preventDefault(); const err = document.getElementById('hhb-err'), btn = document.getElementById('hhb-go'); err.hidden = true;
-            const MSG = { missing: 'Remplis les champs demandés.', email: 'Cet email semble incorrect.', whatsapp: 'Ce numéro semble incorrect (avec l\'indicatif, ex. 509…).', already: 'Tu as déjà participé avec ces coordonnées 😉', full: 'Trop tard : il n\'y a plus de cadeaux.', closed: 'Le happy hour est terminé.' };
+            const MSG = { missing: 'Remplis les champs demandés.', email: 'Cet email semble incorrect.', whatsapp: 'Ce numéro semble incorrect (avec l\'indicatif, ex. 509…).', already: 'Tu as déjà participé avec ces coordonnées 😉', full: 'Trop tard : il n\'y a plus de cadeaux.', closed: 'Le happy hour est terminé.', action: 'Une action demandée n\'est pas encore validée (⬜ ci-dessus).' };
+            const miss = hhbActs().filter(a => !hhbDone[a.k]); if (miss.length) { err.textContent = 'Fais d\'abord : ' + miss.map(a => a.label).join(' · ') + '.'; err.hidden = false; return false; }
             btn.disabled = true;
             try {
-                const r = await sb.rpc('happy_join', { p_email: document.getElementById('hhb-email').value, p_whatsapp: document.getElementById('hhb-wa').value });
+                const r = await sb.rpc('happy_join', { p_email: document.getElementById('hhb-email').value, p_whatsapp: document.getElementById('hhb-wa').value, p_proofs: hhbDone, p_amb: !!(document.getElementById('hhb-amb') && document.getElementById('hhb-amb').checked) });
                 const o = r.data; if (r.error || !o) throw new Error('net');
                 if (!o.ok) { err.textContent = MSG[o.reason] || 'Impossible pour le moment.'; err.hidden = false; if (o.reason === 'full' || o.reason === 'closed') setTimeout(hhbLoad, 1500); return false; }
                 try { localStorage.setItem('mm_hh_got', JSON.stringify({ ends: hhbData && hhbData.ends_at, o: o })); } catch (e) {}
