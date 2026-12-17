@@ -5136,7 +5136,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         async function pvThumbs() {
             const hosts = document.querySelectorAll('#pv-list [data-pvthumb]'); if (!hosts.length) return;
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
-            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); await document.fonts.load('700 40px "Dancing Script"'); } catch (e) {}
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
             const img = withImg ? await pvLoadImg() : null;
             hosts.forEach((h, n) => { const t = window.__pv[n]; const c = pvCardDraw('', (t && t.issue_id) || 1, withImg, img, true, t && t.message, t && t.label); c.style.cssText = 'width:100%;height:auto;display:block'; h.innerHTML = ''; h.appendChild(c); });
         }
@@ -5180,11 +5180,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             g.font = '800 24px ' + IN; ls(5); g.textAlign = 'center'; const t1 = 'UNE SURPRISE T’ATTEND', w1 = g.measureText(t1).width + 52; rr((W - w1) / 2, 34, w1, 52, 26); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#a21caf'; g.fillText(t1, W / 2 + 2, 69);
             label = (label || '').trim();
             if (label) { /* titre du privilège : discret, manuscrit, sous la pastille */
-                g.textAlign = 'center'; ls(0); let fs = 50; const FM = '"Dancing Script", "Segoe Script", "Bradley Hand", cursive';
-                for (; fs > 30; fs -= 2) { g.font = '700 ' + fs + 'px ' + FM; if (g.measureText(label).width <= 900) break; }
-                let txt = label; g.font = '700 ' + fs + 'px ' + FM; while (g.measureText(txt).width > 900 && txt.length > 4) txt = txt.slice(0, -2);
+                g.textAlign = 'center'; ls(0); let fs = 46; const FM = 'Fraunces, Georgia, serif';
+                for (; fs > 28; fs -= 2) { g.font = '600 ' + fs + 'px ' + FM; if (g.measureText(label).width <= 900) break; }
+                let txt = label; g.font = '600 ' + fs + 'px ' + FM; while (g.measureText(txt).width > 900 && txt.length > 4) txt = txt.slice(0, -2);
                 if (txt !== label) txt = txt.trim() + '…';
-                g.save(); g.lineJoin = 'round'; g.shadowColor = 'rgba(40,10,60,.6)'; g.shadowBlur = 8; g.lineWidth = 7; g.strokeStyle = 'rgba(91,42,110,.85)'; g.strokeText(txt, W / 2, 138); g.shadowBlur = 0; g.fillStyle = '#fff'; g.fillText(txt, W / 2, 138); g.restore();
+                g.save(); g.lineJoin = 'round'; g.shadowColor = 'rgba(40,10,60,.6)'; g.shadowBlur = 8; g.lineWidth = 9; g.strokeStyle = 'rgba(59,26,74,.92)'; g.strokeText(txt, W / 2, 138); g.shadowBlur = 0; g.fillStyle = '#FFD96B'; g.fillText(txt, W / 2, 138); g.restore();
             }
             if (withImg) { g.font = '600 40px Fraunces, Georgia, serif'; ls(0); const t2 = 'La pause qu’il te faut !', w2 = g.measureText(t2).width + 76; g.save(); g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowOffsetY = 8; rr((W - w2) / 2, 620, w2, 76, 38); g.fillStyle = '#fff'; g.fill(); g.restore(); g.fillStyle = '#a21caf'; g.fillText(t2, W / 2, 673); }
             ls(0); const n = String(issueId).padStart(2, '0'), a1 = 'Tu as bien travaillé : Mordus de Médecine t’offre ', a2 = 'le N° ' + n + ' gratuit';
@@ -5222,7 +5222,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
         async function pvCardMake(t, msg) {
             const withImg = document.getElementById('pv-img') ? document.getElementById('pv-img').checked : true;
-            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); await document.fonts.load('700 40px "Dancing Script"'); } catch (e) {}
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
             return pvCardDraw('', t.issue_id || 1, withImg, withImg ? await pvLoadImg() : null, true, msg, t.label);
         }
         async function pvCardDl(i) { const t = window.__pv[i]; if (!t) return; pvCardShare(await pvCardMake(t, t.message), 'Carte-cadeau-N' + (t.issue_id || 1) + '.png'); }
@@ -5256,7 +5256,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
         async function pvMountCard() {
             const host = document.getElementById('pv-card'); if (!host || !pvInfo.token) return;
-            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); await document.fonts.load('700 40px "Dancing Script"'); } catch (e) {}
+            try { await document.fonts.load('600 40px Fraunces'); await document.fonts.load('800 24px Inter'); } catch (e) {}
             const img = await pvLoadImg();
             const under = pvCardDraw(pvInfo.token, pvInfo.issue_id, true, img, false, pvInfo.message, pvInfo.label); under.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; host.appendChild(under);
             if (pvRevealed) return;
