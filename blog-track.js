@@ -1,6 +1,7 @@
 /* Mesure d'audience interne (anonyme) pour le blog : visites, clics, temps, lecture jusqu'au bout.
    Même visiteur et même session que le site principal (mm_visitor / mm_sid). */
 (function () {
+  if (/[?&]vit=1/.test(location.search)) return; /* chargement caché par la vitrine de l'accueil : ne rien mesurer */
   var URL = 'https://qjrdhdwazoteemhgpclb.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_6ShoQb2xn_yOlvwsU-gmVw__YzvbYOV';
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
   function uid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); }); }

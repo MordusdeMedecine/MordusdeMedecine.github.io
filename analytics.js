@@ -1,5 +1,6 @@
 /* Mesure d'audience Google Analytics : ne démarre qu'avec l'accord du visiteur (bandeau). */
 (function () {
+  if (/[?&]vit=1/.test(location.search)) return; /* chargement caché par la vitrine de l'accueil : ne rien mesurer */
   var ID = 'G-XSMWBWFPQ8', KEY = 'mm_ga';
   var PRIVATE = { admin: 1, dashboard: 1 };
   function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }

@@ -3534,6 +3534,84 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
         </div>
     </div>
 
+<style id="vt-css">
+#vt-vitrine{position:relative;padding:30px 16px 26px;background:#FBF4E4;background-image:radial-gradient(#e9d9b0 1.2px,transparent 1.3px);background-size:18px 18px;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#vt-vitrine .vt-in{max-width:460px;margin:0 auto;position:relative}
+#vt-vitrine .vt-tape{position:absolute;left:50%;top:-10px;width:120px;height:30px;transform:translateX(-50%) rotate(-3deg);background:repeating-linear-gradient(45deg,#f9a8d4 0 10px,#fde68a 10px 20px);opacity:.92;z-index:3;border-radius:3px;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+#vt-vitrine .vt-c{position:relative;display:block;margin-top:14px;background:#fff;border:2px solid #0F1F5C;border-radius:6px 6px 22px 22px;box-shadow:6px 7px 0 #2dd4bf;text-decoration:none;color:#0F1F5C;transform:rotate(-1deg);overflow:hidden;transition:transform .15s}
+#vt-vitrine .vt-c:hover{transform:rotate(0) translateY(-2px)}
+#vt-vitrine .vt-top{display:flex;align-items:center;justify-content:space-between;padding:22px 16px 8px;border-bottom:2px dashed #c9b6e8}
+#vt-vitrine .vt-rx{font-family:Fraunces,Georgia,serif;font-size:34px;font-weight:700;color:#9b1fb5;line-height:1}
+#vt-vitrine .vt-rx small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.16em;color:#0F1F5C;font-weight:800;margin-top:2px}
+#vt-vitrine .vt-st{border:3px solid #d946ef;color:#d946ef;font-weight:900;font-size:13px;letter-spacing:.1em;padding:4px 10px;border-radius:8px;transform:rotate(6deg);background:#fff}
+#vt-vitrine .vt-im{margin:12px 14px 0;height:150px;border-radius:14px;border:2px solid #0F1F5C;background:#ede9fe center/cover no-repeat}
+#vt-vitrine .vt-b{padding:12px 16px 18px;background-image:repeating-linear-gradient(transparent 0 29px,#e4dbf5 29px 30px);background-position:0 8px}
+#vt-vitrine .vt-d{font-size:12px;color:#6b5a85;font-weight:700;letter-spacing:.04em}
+#vt-vitrine .vt-nv{background:#2dd4bf;color:#073b36;font-weight:900;font-size:11px;padding:2px 9px;border-radius:5px;margin-right:6px;letter-spacing:.08em}
+#vt-vitrine h3{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:30px;margin:6px 0 0;color:#0F1F5C;font-weight:700}
+#vt-vitrine .vt-p{margin:0;font-size:14px;line-height:30px;color:#3b3560;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#vt-vitrine .vt-go{display:inline-block;margin-top:12px;background:#0F1F5C;color:#FFD96B;font-weight:800;font-size:14px;padding:9px 18px;border-radius:999px;box-shadow:3px 3px 0 #d946ef}
+#vt-vitrine .vt-sig{margin-top:10px;font-family:"Segoe Script","Bradley Hand",cursive;font-style:italic;color:#9b1fb5;font-size:14px;font-weight:700}
+#vt-vitrine .vt-m{font-size:12px;color:#5b3f99;margin:18px 4px 0;text-align:center}#vt-vitrine .vt-m a{color:#9b1fb5;font-weight:800;text-decoration:underline}
+</style>
+    <!-- VITRINE : dernier article du blog (site + Holo), lu depuis la page /blog/ chargée en arrière-plan -->
+    <section id="vt-vitrine" hidden aria-label="Dernier article du blog"><div class="vt-in"><div class="vt-tape"></div>
+        <a id="vt-link" class="vt-c" href="blog/">
+            <div class="vt-top"><div class="vt-rx">℞<small>L'ORDONNANCE DU JOUR</small></div><div class="vt-st">À LIRE !</div></div>
+            <div id="vt-img" class="vt-im"></div>
+            <div class="vt-b"><div class="vt-d"><span id="vt-nv" class="vt-nv" hidden>NOUVEAU</span><span id="vt-date"></span></div>
+                <h3 id="vt-title"></h3><p id="vt-exc" class="vt-p"></p>
+                <span class="vt-go">Lire l'article →</span>
+                <div class="vt-sig">— Dr Mordus, prescription sans effets secondaires 💊</div></div>
+        </a>
+        <div class="vt-m">Toutes les ordonnances : <a href="blog/">voir le blog</a> 🩺</div></div></section>
+<script>
+/* Vitrine « dernier article » : on charge /blog/?vit=1 dans une iframe cachée (sans mesure d'audience),
+   on attend que la liste fusionnée site + Holo soit prête, on lit la première carte, puis on garde le résultat 1 h. */
+(function () {
+    var KEY = 'mm_vit_v3', TTL = 3600000, MOIS = { janvier:0, fevrier:1, mars:2, avril:3, mai:4, juin:5, juillet:6, aout:7, septembre:8, octobre:9, novembre:10, decembre:11 };
+    function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function ts(c, dateTxt) {
+        try { var a = c.getAttribute('data-ts'); if (a) { var d = Date.parse(a); if (!isNaN(d)) return d; }
+            var t = norm(dateTxt), m = t.match(/(\d{1,2})(?:er)?\s+([a-z]+)\.?\s+(\d{4})/); if (m && MOIS[m[2]] != null) return Date.UTC(+m[3], MOIS[m[2]], +m[1], 12);
+            var e = Date.parse(dateTxt); if (!isNaN(e)) return e; } catch (e) {} return null;
+    }
+    function show(o) {
+        try {
+            var s = document.getElementById('vt-vitrine'); if (!s || !o || !o.title) return;
+            document.getElementById('vt-title').textContent = o.title;
+            document.getElementById('vt-exc').textContent = o.exc || '';
+            document.getElementById('vt-date').textContent = o.date || '';
+            document.getElementById('vt-link').href = o.href || 'blog/';
+            document.getElementById('vt-img').style.backgroundImage = "url('" + (o.img || 'partage-blog.jpg').replace(/'/g, '%27') + "')";
+            document.getElementById('vt-nv').hidden = !(o.ts && (Date.now() - o.ts) < 7 * 864e5 && (Date.now() - o.ts) > -864e5);
+            s.hidden = false;
+        } catch (e) {}
+    }
+    function lire(doc) {
+        var c = doc.querySelector('#holo-blog .holo-blog-list > :first-child') || doc.querySelector('.posts > a.post'); if (!c) return null;
+        var ti = c.querySelector('.holo-blog-card-title, b'); if (!ti) return null;
+        var da = c.querySelector('.holo-blog-card-date, .pd'), ex = c.querySelector('.holo-blog-card-excerpt, .pe'), im = c.querySelector('img.holo-blog-card-thumb, img');
+        var a = c.tagName === 'A' ? c : c.querySelector('a[href]'); var href = a ? a.getAttribute('href') : '';
+        try { if (href) href = new URL(href, doc.location.href).href.replace(/([?&])vit=1&?/, '$1'); } catch (e) {}
+        if (/^https?:\/\/[^/]*mordus2med\.com\//.test(href)) href = href.replace(/^https?:\/\/[^/]*mordus2med\.com\//, '');
+        var dateTxt = da ? da.textContent.trim() : '';
+        return { title: ti.textContent.trim(), exc: ex ? ex.textContent.trim() : '', date: dateTxt, img: im ? im.getAttribute('src') : (c.getAttribute('data-img') || ''), href: href || 'blog/', ts: ts(c, dateTxt), t: Date.now() };
+    }
+    function go() {
+        try { var c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && Date.now() - c.t < TTL) { show(c); return; } if (c) show(c); } catch (e) {}
+        var f = document.createElement('iframe'); f.src = 'blog/?vit=1'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+        f.style.cssText = 'position:absolute;left:-9999px;top:0;width:480px;height:900px;border:0;visibility:hidden'; document.body.appendChild(f);
+        var n = 0, prev = null, iv = setInterval(function () {
+            n++; try { var d = f.contentDocument; var fusion = d && d.querySelector('#holo-blog .holo-blog-list > a.post'); var r = fusion && lire(d); var stable = r && prev === r.title; prev = r ? r.title : null;
+                if (r && stable) { clearInterval(iv); try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} show(r); setTimeout(function () { f.remove(); }, 300); return; } } catch (e) {}
+            if (n > 40) { clearInterval(iv); try { var d2 = f.contentDocument, r2 = d2 && lire(d2); if (r2) { show(r2); } } catch (e) {} f.remove(); }
+        }, 500);
+    }
+    function start() { setTimeout(go, 1200); }
+    if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+})();
+</script>
     <!-- FOOTER -->
     <footer class="bg-slate-200/60 border-t border-slate-300 py-5 mt-auto">
         <div class="max-w-7xl mx-auto px-4 text-xs text-slate-600 space-y-3 text-center">
