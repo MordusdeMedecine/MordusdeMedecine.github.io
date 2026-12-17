@@ -3029,9 +3029,13 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                             <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer"><span id="hh-state" class="text-[11px] font-bold"></span><input id="hh-enabled" type="checkbox" class="w-5 h-5 accent-fuchsia-500"></label></div>
                         <p class="text-[11px] text-slate-400">Une offre limitée dans le temps : elle démarre et s'arrête toute seule, aux heures choisies. Pendant ce temps, un bandeau avec compte à rebours apparaît sur l'accueil.</p>
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Titre affiché</label><input id="hh-title" maxlength="80" placeholder="Happy hour Mordus : le N° 01 offert !" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                            <div class="sm:col-span-2"><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Durée</label><select id="hh-dur" onchange="hhDur()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option><option value="120">2 heures</option><option value="180">3 heures</option><option value="360">6 heures</option><option value="720">12 heures</option><option value="1440">24 heures</option><option value="2880">48 heures</option><option value="custom">Personnalisée (je choisis la fin)</option></select></div>
+                            <button type="button" onclick="hhNow()" class="py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold">▶ Démarrer maintenant</button>
+                        </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Début (démarre seul)</label><input id="hh-start" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div>
-                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fin (s'arrête seul)</label><input id="hh-end" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div></div>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Début (démarre seul)</label><input id="hh-start" type="datetime-local" onchange="hhDur()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Fin (s'arrête seul)</label><input id="hh-end" type="datetime-local" onchange="hhEndEdit()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"></div></div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Modalité 1 : coordonnées demandées</label><select id="hh-collect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"><option value="both">Email ET WhatsApp</option><option value="either">Email OU WhatsApp (au choix)</option><option value="email">Email seulement</option><option value="whatsapp">WhatsApp seulement</option></select></div>
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Offre remise à la personne</label><select id="hh-offer" onchange="hhToggle()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white"><option value="token">🎁 Un jeton de privilège</option><option value="price">💰 Un prix spécial</option><option value="text">✏️ Autre (texte libre)</option></select></div></div>
@@ -3043,7 +3047,8 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                         <div id="hh-live" class="text-xs font-bold rounded-lg px-3 py-2 bg-slate-900 text-slate-300"></div>
                         <button type="button" onclick="hhSave()" class="w-full py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-sm font-bold">Enregistrer le happy hour</button>
                         <div class="border-t border-slate-700 pt-2 text-xs text-slate-400"><span id="hh-count">Contacts recueillis : 0</span>
-                            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhCopy('email')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les emails</button><button type="button" onclick="hhCopy('wa')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les WhatsApp</button><button type="button" onclick="hhCsv()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Exporter CSV</button><button type="button" onclick="hhClear()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-rose-300 text-xs font-bold border border-slate-600">Vider la liste</button></div></div>
+                            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhCopy('email')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les emails</button><button type="button" onclick="hhCopy('wa')" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Copier les WhatsApp</button><button type="button" onclick="hhCsv()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">Exporter CSV</button><button type="button" onclick="hhClear()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 text-xs font-bold border border-slate-600">📦 Archiver et vider</button></div></div>
+                        <div class="border-t border-slate-700 pt-2"><div class="text-xs font-bold text-slate-200 mb-1">🕘 Historique des happy hours <span id="hh-hcount" class="text-slate-400 font-normal"></span></div><div id="hh-hist" class="space-y-2"></div></div>
                     </div>
                     <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-2">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -5253,6 +5258,10 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
 
         /* ===== HAPPY HOUR : admin ===== */
         const hhLoc = d => { const x = new Date(d); if (isNaN(x)) return ''; const p = n => String(n).padStart(2, '0'); return x.getFullYear() + '-' + p(x.getMonth() + 1) + '-' + p(x.getDate()) + 'T' + p(x.getHours()) + ':' + p(x.getMinutes()); };
+        const hhPad = n => String(n).padStart(2, '0');
+        function hhDur() { const v = document.getElementById('hh-dur').value, a = document.getElementById('hh-start').value; if (v === 'custom' || !a) return; document.getElementById('hh-end').value = hhLoc(new Date(new Date(a).getTime() + parseInt(v, 10) * 60000)); }
+        function hhEndEdit() { const a = document.getElementById('hh-start').value, b = document.getElementById('hh-end').value, sel = document.getElementById('hh-dur'); if (!a || !b) { sel.value = 'custom'; return; } const m = Math.round((new Date(b) - new Date(a)) / 60000); sel.value = [...sel.options].some(o => o.value === String(m)) ? String(m) : 'custom'; }
+        function hhNow() { const d = new Date(); document.getElementById('hh-start').value = hhLoc(d); if (document.getElementById('hh-dur').value === 'custom') document.getElementById('hh-dur').value = '60'; hhDur(); document.getElementById('hh-enabled').checked = true; }
         function hhToggle() { const o = document.getElementById('hh-offer').value; document.getElementById('hh-tok-box').classList.toggle('hidden', o !== 'token'); document.getElementById('hh-txt-box').classList.toggle('hidden', o === 'token'); }
         function hhLiveText(h) {
             if (!h || !h.enabled) return 'Désactivé : rien n\'est affiché sur l\'accueil.';
@@ -5275,11 +5284,12 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('hh-collect').value = h.collect || 'both'; document.getElementById('hh-offer').value = h.offer_type || 'token';
             if (h.ticket_id) tsel.value = h.ticket_id; document.getElementById('hh-max').value = h.max_claims || 30;
             document.getElementById('hh-offertext').value = h.offer_text || ''; document.getElementById('hh-msg').value = h.message || '';
-            hhToggle();
+            hhToggle(); hhEndEdit();
             const st = document.getElementById('hh-state'); st.textContent = h.enabled ? 'Activé' : 'Désactivé'; st.style.color = h.enabled ? '#e879f9' : '#94a3b8';
             document.getElementById('hh-live').textContent = hhLiveText(hhRow);
             const l = await sb.from('happy_leads').select('*').order('created_at', { ascending: false }).limit(2000); hhLeads = l.data || [];
             document.getElementById('hh-count').textContent = 'Contacts recueillis : ' + hhLeads.length;
+            hhHistLoad();
         }
         async function hhSave() {
             const a = document.getElementById('hh-start').value, b = document.getElementById('hh-end').value, on = document.getElementById('hh-enabled').checked, offer = document.getElementById('hh-offer').value;
@@ -5289,6 +5299,9 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (on && offer === 'token' && !tid) { toast('Choisis le privilège à distribuer.', 'error'); return; }
             const row = { id: 1, enabled: on, title: document.getElementById('hh-title').value.trim(), message: document.getElementById('hh-msg').value.trim(), starts_at: a ? new Date(a).toISOString() : null, ends_at: b ? new Date(b).toISOString() : null,
                 collect: document.getElementById('hh-collect').value, offer_type: offer, offer_text: document.getElementById('hh-offertext').value.trim(), ticket_id: offer === 'token' ? tid : null, max_claims: Math.max(1, Math.min(1000, parseInt(document.getElementById('hh-max').value, 10) || 30)), updated_at: new Date().toISOString() };
+            const prevEnded = hhRow && hhRow.starts_at && hhRow.ends_at && new Date(hhRow.ends_at) <= new Date();
+            const newSession = hhRow && hhRow.starts_at && a && new Date(a).getTime() !== new Date(hhRow.starts_at).getTime();
+            if (newSession && (hhLeads.length || prevEnded)) { if (confirm('Tu changes les dates : l\'ancien happy hour (' + hhLeads.length + ' contact' + (hhLeads.length > 1 ? 's' : '') + ') va être archivé dans l\'historique. Continuer ?')) { if (!(await hhArchive(true))) { toast('Archivage impossible : rien n\'a été modifié.', 'error'); return; } } else return; }
             const r = await sb.from('happy_hour').upsert(row); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; }
             toast('Happy hour enregistré.', 'success'); hhAdminLoad(); try { hhbLoad(); } catch (e) {}
         }
@@ -5299,7 +5312,29 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const csv = '\ufeffdate,email,whatsapp\n' + hhLeads.map(x => [new Date(x.created_at).toLocaleString('fr-FR'), x.email, x.whatsapp].map(q).join(',')).join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'happy-hour-contacts.csv'; document.body.appendChild(a); a.click(); a.remove();
         }
-        async function hhClear() { if (!hhLeads.length) return; if (!confirm('Vider la liste des ' + hhLeads.length + ' contacts ? (Les jetons déjà remis restent valables.)')) return; const r = await sb.from('happy_leads').delete().gte('created_at', '2000-01-01'); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } toast('Liste vidée.', 'success'); hhAdminLoad(); }
+        async function hhArchive(silent) {
+            const r = await sb.rpc('happy_archive'); if (r.error || !r.data || !r.data.ok) { if (!silent) toast(r.error ? 'Erreur : ' + r.error.message : 'Rien à archiver.', 'error'); return false; }
+            if (!silent) toast('Archivé dans l\'historique (' + r.data.count + ' contact' + (r.data.count > 1 ? 's' : '') + ').', 'success'); return true;
+        }
+        async function hhClear() { if (!hhRow || (!hhLeads.length && !hhRow.starts_at)) { toast('Rien à archiver.', 'info'); return; } if (!confirm('Archiver ce happy hour (réglages + ' + hhLeads.length + ' contacts) dans l\'historique, puis vider la liste en cours ? Les jetons déjà remis restent valables.')) return; if (await hhArchive()) hhAdminLoad(); }
+        let hhHist = [];
+        const hhD = d => d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '?';
+        async function hhHistLoad() {
+            const box = document.getElementById('hh-hist'); if (!box) return;
+            const r = await sb.from('happy_hour_history').select('*').order('archived_at', { ascending: false }).limit(200);
+            if (r.error) { box.innerHTML = '<div class="text-[11px] text-slate-400">Lance schema_v37_happy_hour_history.sql dans Supabase pour activer l\'historique.</div>'; return; }
+            hhHist = r.data || []; document.getElementById('hh-hcount').textContent = hhHist.length ? '(' + hhHist.length + ')' : '';
+            const offer = h => h.offer_type === 'token' ? 'Jeton : ' + (h.ticket_label || '—') : (h.offer_type === 'price' ? 'Prix : ' : 'Texte : ') + (h.offer_text || '—');
+            box.innerHTML = hhHist.length ? hhHist.map(h => '<div class="rounded-xl bg-slate-900/70 border border-slate-700 p-3 text-xs text-slate-300"><div class="font-bold text-slate-100">' + esc(h.title || 'Happy hour sans titre') + '</div><div class="text-[11px] text-slate-400">' + hhD(h.starts_at) + ' → ' + hhD(h.ends_at) + ' · ' + esc(offer(h)) + '</div><div class="mt-1"><b>' + h.leads_count + '</b> contact' + (h.leads_count > 1 ? 's' : '') + (h.max_claims ? ' sur ' + h.max_claims + ' places' : '') + '</div><div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="hhHistCopy(\'' + h.id + '\',\'email\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">Emails</button><button type="button" onclick="hhHistCopy(\'' + h.id + '\',\'wa\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">WhatsApp</button><button type="button" onclick="hhHistCsv(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[11px] font-bold">CSV</button><button type="button" onclick="hhHistDel(\'' + h.id + '\')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-rose-300 text-[11px] font-bold border border-slate-600">Supprimer</button></div></div>').join('') : '<div class="text-[11px] text-slate-400">Aucun happy hour archivé pour l\'instant. Il s\'archive quand tu en lances un nouveau ou avec « Archiver et vider ».</div>';
+        }
+        function hhHistCopy(id, w) { const h = hhHist.find(x => x.id === id); if (!h) return; const v = [...new Set((h.leads || []).map(x => w === 'email' ? x.email : x.whatsapp).filter(Boolean))]; if (!v.length) { toast('Rien à copier.', 'info'); return; } pvClip(v.join(w === 'email' ? ', ' : '\n'), v.length + (w === 'email' ? ' emails copiés.' : ' numéros copiés.')); }
+        function hhHistCsv(id) {
+            const h = hhHist.find(x => x.id === id); if (!h || !(h.leads || []).length) { toast('Aucun contact.', 'info'); return; }
+            const q = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+            const csv = '\ufeffdate,email,whatsapp\n' + h.leads.map(x => [new Date(x.at).toLocaleString('fr-FR'), x.email, x.whatsapp].map(q).join(',')).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'happy-hour-' + (h.starts_at || h.archived_at || '').slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+        }
+        async function hhHistDel(id) { if (!confirm('Supprimer définitivement ce happy hour de l\'historique (et ses contacts) ?')) return; const r = await sb.from('happy_hour_history').delete().eq('id', id); if (r.error) { toast('Erreur : ' + r.error.message, 'error'); return; } toast('Supprimé.', 'success'); hhHistLoad(); }
 
         /* ===== HAPPY HOUR : bandeau de l'accueil ===== */
         let hhbData = null, hhbOffset = 0, hhbTimer = null, hhbPoll = null;
