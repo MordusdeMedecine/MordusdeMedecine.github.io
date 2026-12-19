@@ -3529,6 +3529,35 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                 <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors shadow-md mt-2">
                     Créer mon compte et continuer
                 </button>
+                <div id="aide-box" class="hidden space-y-2 pt-1">
+                    <button type="button" onclick="resendConfirm()" id="aide-resend-btn" class="hidden w-full py-2 px-3 rounded-xl border-2 border-teal-600 bg-white hover:bg-teal-50 text-teal-800 text-xs font-bold transition-colors">📬 Renvoyer le courriel de confirmation</button>
+                    <button type="button" onclick="aideOpen()" id="aide-open-btn" class="w-full py-2 px-3 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold leading-snug transition-colors">🆘 Pas reçu de courriel ni de message d'aide sur WhatsApp ?<br><span class="font-semibold">Préviens la Rédaction</span></button>
+                    <div id="aide-form" class="hidden mt-3 p-3 bg-teal-50 border border-teal-100 rounded-xl text-left space-y-3">
+                        <p class="text-[11px] text-teal-900 leading-relaxed">La Rédaction reçoit ta demande par courriel et te recontacte par e-mail ou WhatsApp.</p>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Prénom :</label>
+                            <input type="text" id="aide-prenom" maxlength="40" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Adresse e-mail :</label>
+                            <input type="email" id="aide-email" maxlength="160" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">📱 Numéro WhatsApp <span class="font-normal normal-case text-slate-400">(facultatif)</span></label>
+                            <div id="aide-wa-box"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Ce qui bloque :</label>
+                            <select id="aide-diff" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600"><option value="pas_de_courriel">Je n'ai pas reçu le courriel de confirmation</option><option value="mot_de_passe">Le site dit que mon e-mail ou mon mot de passe est incorrect</option><option value="nom_utilisateur">Mon nom d'utilisateur est refusé</option><option value="autre">Autre chose</option></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Précisions <span class="font-normal normal-case text-slate-400">(facultatif)</span></label>
+                            <textarea id="aide-details" maxlength="500" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600"></textarea>
+                        </div>
+                        <div id="aide-msg" class="text-xs font-semibold hidden"></div>
+                        <button type="button" onclick="aideSend()" id="aide-send-btn" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-xl text-sm transition-colors shadow-md">Envoyer à la Rédaction</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -8533,8 +8562,48 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             return null;
         }
 
+        // Aide inscription : prévenir la Rédaction (visible après « Créer mon compte »)
+        function aideReset() {
+            const b = document.getElementById('aide-box'); if (!b) return;
+            b.classList.add('hidden');
+            document.getElementById('aide-form').classList.add('hidden');
+            document.getElementById('aide-resend-btn').classList.add('hidden');
+            document.getElementById('aide-open-btn').classList.remove('hidden');
+            document.getElementById('aide-msg').className = 'text-xs font-semibold hidden';
+            document.getElementById('aide-details').value = '';
+            document.getElementById('aide-send-btn').disabled = false;
+        }
+        function aideShow() { const b = document.getElementById('aide-box'); if (b) b.classList.remove('hidden'); }
+        function aideOpen() {
+            const box = document.getElementById('aide-wa-box');
+            if (box && !box.innerHTML) box.innerHTML = waFields('ah');
+            document.getElementById('aide-prenom').value = document.getElementById('auth-firstname').value.trim();
+            document.getElementById('aide-email').value = document.getElementById('auth-email').value.trim();
+            const w = waRead('aw'); waFill('ah', w.ok ? w.value : '');
+            const err = String(document.getElementById('auth-error-msg').innerText || '');
+            document.getElementById('aide-diff').value = /mot de passe incorrect/i.test(err) ? 'mot_de_passe' : /nom d'utilisateur/i.test(err) ? 'nom_utilisateur' : 'pas_de_courriel';
+            document.getElementById('aide-open-btn').classList.add('hidden');
+            document.getElementById('aide-form').classList.remove('hidden');
+            try { track('aide_ouverture', authMode); } catch (e) {}
+        }
+        async function aideSend() {
+            const msg = document.getElementById('aide-msg'), btn = document.getElementById('aide-send-btn');
+            const say = (t, ok) => { msg.innerText = t; msg.className = 'text-xs font-semibold ' + (ok ? 'text-emerald-700' : 'text-rose-600'); };
+            const email = document.getElementById('aide-email').value.trim().toLowerCase();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return say("Indique une adresse e-mail valide.");
+            const wa = waRead('ah'); if (!wa.ok) return say("Numéro WhatsApp invalide : choisis l'indicatif du pays puis tape ton numéro (ou laisse le champ vide).");
+            btn.disabled = true;
+            try {
+                const { data, error } = await sb.rpc('demande_aide_inscription', { p_email: email, p_whatsapp: wa.value, p_prenom: document.getElementById('aide-prenom').value, p_difficulte: document.getElementById('aide-diff').value, p_details: document.getElementById('aide-details').value });
+                if (error || !data) { btn.disabled = false; return say("Envoi impossible pour le moment. Réessaie dans un instant."); }
+                if (!data.ok) { btn.disabled = false; return say(data.reason === 'limit' ? "Beaucoup de demandes en ce moment. Réessaie dans une heure." : data.reason === 'whatsapp' ? "Numéro WhatsApp invalide." : "Vérifie ton adresse e-mail."); }
+                try { track('aide_envoi', document.getElementById('aide-diff').value); } catch (e) {}
+                say(data.already ? "✅ Ta demande est déjà arrivée à la Rédaction. Elle te recontacte bientôt." : "✅ C'est envoyé. La Rédaction te recontacte bientôt par e-mail ou WhatsApp.", true);
+            } catch (e) { btn.disabled = false; say("Envoi impossible pour le moment. Réessaie dans un instant."); }
+        }
+
         function openAuthModal(mode = 'register', takeAppRedirectUrl = null) {
-            tsShow(); waMountAuth();
+            tsShow(); waMountAuth(); aideReset();
             pendingTakeAppUrl = takeAppRedirectUrl;
             switchAuthMode(mode);
             document.getElementById('auth-error-msg').classList.add('hidden');
@@ -8580,6 +8649,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
             const password = document.getElementById('auth-password').value;
 
+            if (authMode === 'register') aideShow();
             if (!email || !password) return showErr("Veuillez remplir tous les champs.");
             if (!tsReady()) return showErr("Patientez une seconde : la vérification « je suis humain » n'est pas terminée.");
             btn.disabled = true;
@@ -8606,6 +8676,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
 
                     const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: Object.assign({ username, first_name: firstName, pro_status: proStatus, sex: sex }, wa.value ? { whatsapp: wa.value } : {}) }, tsOpts()) });
                     if (error) return showErr("Inscription impossible : " + error.message);
+                    if (!data.session) document.getElementById('aide-resend-btn').classList.remove('hidden');
                     if (!data.session) return showErr("Compte créé ! Ton nom d'utilisateur : " + username + ". Un courriel de confirmation vient de t'être envoyé. Ouvre-le (regarde aussi dans tes indésirables et vérifie que ta boîte mail n'est pas pleine), clique sur le lien, puis connecte-toi.", true);
 
                     await loadCurrentUser();
