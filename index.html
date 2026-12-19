@@ -8485,6 +8485,34 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             await loadCurrentUser(); renderDashboard(); toast('Numéro retiré.', 'success');
         }
 
+        // Nom d'utilisateur : on accepte accents, espaces et majuscules, puis on nettoie
+        // (« Marie Ange » -> marie.ange). La base garde son format : 3 à 30 caractères a-z 0-9 . _ -
+        function mmSlugUser(v) {
+            return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/ß/g, 'ss')
+                .replace(/['’\s]+/g, '.').replace(/[^a-z0-9_.-]/g, '')
+                .replace(/([._-])[._-]+/g, '$1').replace(/^[._-]+/, '')
+                .slice(0, 30).replace(/[._-]+$/, '');
+        }
+        function mmUserBase() {
+            const typed = mmSlugUser(document.getElementById('auth-username').value);
+            return typed || mmSlugUser(document.getElementById('auth-firstname').value);
+        }
+        // Trouve un nom libre : le nom voulu, sinon le même avec des chiffres
+        async function mmPickUsername(base) {
+            if (!base) base = 'mordu';
+            const tries = [];
+            if (base.length >= 3) tries.push(base);
+            const root = base.slice(0, 26);
+            for (let i = 0; i < 6; i++) tries.push(root + (i < 3 ? 10 + Math.floor(Math.random() * 90) : 100 + Math.floor(Math.random() * 900)));
+            for (const u of tries) {
+                const { data: free, error } = await sb.rpc('username_available', { u });
+                if (error) return null;
+                if (free) return u;
+            }
+            return null;
+        }
+
         function openAuthModal(mode = 'register', takeAppRedirectUrl = null) {
             tsShow(); waMountAuth();
             pendingTakeAppUrl = takeAppRedirectUrl;
@@ -8527,7 +8555,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 try { if (!ok) track('auth_refus', (authMode === 'register' ? 'inscription : ' : 'connexion : ') + m); } catch (e) {}
             };
             const btn = document.getElementById('auth-submit-btn');
-            const username = document.getElementById('auth-username').value.trim().toLowerCase();
+            const typedUser = mmSlugUser(document.getElementById('auth-username').value);
+            let username = mmUserBase();
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
             const password = document.getElementById('auth-password').value;
 
@@ -8544,16 +8573,20 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     const sex = document.getElementById('auth-sex').value;
                     if (!sex) return showErr("Indiquez votre sexe (Femme ou Homme).");
                     const wa = waRead('aw'); if (!wa.ok) return showErr("Numéro WhatsApp invalide : choisis l'indicatif du pays puis tape ton numéro (ou laisse le champ vide, il est facultatif).");
-                    if (!/^[a-z0-9_.-]{3,30}$/.test(username)) return showErr("Nom d'utilisateur : 3 à 30 caractères (lettres, chiffres, . _ -).");
                     if (email !== emailConfirm) return showErr("Les deux adresses e-mail ne correspondent pas.");
                     if (password.length < 8) return showErr("Le mot de passe doit contenir au moins 8 caractères.");
 
-                    const { data: free } = await sb.rpc('username_available', { u: username });
-                    if (!free) return showErr("Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre.");
+                    const picked = await mmPickUsername(username);
+                    if (!picked) return showErr("Petit souci pour créer ton nom d'utilisateur. Réessaie dans un instant.");
+                    if (typedUser.length >= 3 && picked !== typedUser) {
+                        document.getElementById('auth-username').value = picked;
+                        return showErr("« " + typedUser + " » est déjà pris. On te propose « " + picked + " » : touche encore le bouton pour continuer, ou change-le.");
+                    }
+                    username = picked;
 
                     const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: Object.assign({ username, first_name: firstName, pro_status: proStatus, sex: sex }, wa.value ? { whatsapp: wa.value } : {}) }, tsOpts()) });
                     if (error) return showErr("Inscription impossible : " + error.message);
-                    if (!data.session) return showErr("Compte créé ! Un courriel de confirmation vient de t'être envoyé. Ouvre-le (regarde aussi dans tes indésirables), clique sur le lien, puis connecte-toi.", true);
+                    if (!data.session) return showErr("Compte créé ! Ton nom d'utilisateur : " + username + ". Un courriel de confirmation vient de t'être envoyé. Ouvre-le (regarde aussi dans tes indésirables et vérifie que ta boîte mail n'est pas pleine), clique sur le lien, puis connecte-toi.", true);
 
                     await loadCurrentUser();
                     closeAuthModal();
@@ -10152,8 +10185,9 @@ show();
         }
         async function saveUsername() {
             if (!currentUser) return;
-            const u = document.getElementById('pf-username').value.trim().toLowerCase();
-            if (!/^[a-z0-9_.-]{3,30}$/.test(u)) { toast("Nom d'utilisateur : 3 à 30 caractères (lettres, chiffres, . _ -).", 'error'); return; }
+            const u = mmSlugUser(document.getElementById('pf-username').value);
+            if (u.length < 3) { toast("Ton nom d'utilisateur doit avoir au moins 3 lettres ou chiffres.", 'error'); return; }
+            document.getElementById('pf-username').value = u;
             if (u === currentUser.username) { toast('Aucun changement.'); return; }
             const { error } = await sb.rpc('update_my_username', { p_username: u });
             if (error) { toast(error.code === '23505' ? "Ce nom d'utilisateur est déjà pris." : 'Erreur : ' + error.message, 'error'); return; }
