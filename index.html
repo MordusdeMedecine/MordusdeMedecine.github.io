@@ -3492,10 +3492,6 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Vous êtes :</label>
                     <select id="auth-status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600"><option value="">Choisissez votre statut…</option><option value="pro">🩺 Professionnel de santé</option><option value="passionne">❤️ Passionné(e) de médecine</option></select>
                 </div>
-                    <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Sexe :</label>
-                    <select id="auth-sex" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600"><option value="">Choisissez…</option><option value="F">Femme</option><option value="M">Homme</option></select>
-                </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">Nom d'utilisateur unique (facultatif) :</label>
                     <input type="text" id="auth-username" placeholder="Ex: estelle" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600">
@@ -8355,7 +8351,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 d.innerHTML = '<div class="mm-pc-box" style="background:#fff;border:3px solid #d946ef;border-radius:1.25rem;max-width:22rem;width:100%;padding:1.3rem;box-shadow:0 0 28px rgba(217,70,239,.55);color:#0f172a">'
                     + '<div style="font-size:2.2rem;text-align:center;line-height:1">🩺</div>'
                     + '<h3 style="text-align:center;font-weight:800;font-size:1.1rem;margin:.5rem 0 .25rem">Complète ton dossier</h3>'
-                    + '<p style="text-align:center;font-size:.8rem;margin-bottom:.8rem;opacity:.85">Deux petites infos pour mieux t\'accueillir' + (u.firstName ? ', ' + esc(u.firstName) : '') + '.</p>'
+                    + '<p style="text-align:center;font-size:.8rem;margin-bottom:.8rem;opacity:.85">' + ((u.proStatus || u.sex) ? 'Une petite info' : 'Deux petites infos') + ' pour mieux t\'accueillir' + (u.firstName ? ', ' + esc(u.firstName) : '') + '.</p>'
                     + (u.proStatus ? '' : '<label style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em">Tu es</label><select id="pc-status" style="' + sel + '"><option value="">Choisis…</option><option value="pro">🩺 Professionnel de santé</option><option value="passionne">❤️ Passionné(e) de médecine</option></select><div style="height:.7rem"></div>')
                     + (u.sex ? '' : '<label style="font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em">Sexe</label><select id="pc-sex" style="' + sel + '"><option value="">Choisis…</option><option value="F">Femme</option><option value="M">Homme</option></select>')
                     + '<p id="pc-err" style="color:#be123c;font-size:.75rem;font-weight:700;min-height:1rem;margin-top:.5rem;text-align:center"></p>'
@@ -8365,7 +8361,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 document.getElementById('pc-later').onclick = () => { try { sessionStorage.setItem('mm_pc_later', '1'); } catch (e) {} d.remove(); };
                 document.getElementById('pc-ok').onclick = async () => {
                     const st = document.getElementById('pc-status'), sx = document.getElementById('pc-sex'), er = document.getElementById('pc-err');
-                    if ((st && !st.value) || (sx && !sx.value)) { er.textContent = 'Merci de répondre aux deux questions.'; return; }
+                    if ((st && !st.value) || (sx && !sx.value)) { er.textContent = (st && sx) ? 'Merci de répondre aux deux questions.' : 'Merci de choisir une réponse.'; return; }
                     const { error } = await sb.rpc('complete_my_profile', { p_status: st ? st.value : null, p_sex: sx ? sx.value : null });
                     if (error) { er.textContent = 'Erreur : ' + error.message; return; }
                     if (st) currentUser.proStatus = st.value;
@@ -8608,7 +8604,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             switchAuthMode(mode);
             document.getElementById('auth-error-msg').classList.add('hidden');
             document.getElementById('auth-username').value = '';
-            document.getElementById('auth-firstname').value = ''; document.getElementById('auth-status').value = ''; document.getElementById('auth-sex').value = '';
+            document.getElementById('auth-firstname').value = ''; document.getElementById('auth-status').value = '';
             document.getElementById('auth-email').value = '';
             document.getElementById('auth-email-confirm').value = '';
             document.getElementById('auth-password').value = '';
@@ -8630,7 +8626,6 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('auth-username').parentElement.classList.toggle('hidden', !reg);
             document.getElementById('auth-firstname').parentElement.classList.toggle('hidden', !reg);
             document.getElementById('auth-status').parentElement.classList.toggle('hidden', !reg);
-            document.getElementById('auth-sex').parentElement.classList.toggle('hidden', !reg);
             document.getElementById('auth-email-confirm').parentElement.classList.toggle('hidden', !reg);
             document.getElementById('register-email-fields').lastElementChild.classList.toggle('hidden', !reg);
             document.getElementById('forgot-link').classList.toggle('hidden', reg);
@@ -8660,8 +8655,6 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     if (!firstName) return showErr("Indiquez votre prénom : Raamyah aime appeler ses lecteurs par leur prénom.");
                     const proStatus = document.getElementById('auth-status').value;
                     if (!proStatus) return showErr("Indiquez si vous êtes professionnel de santé ou passionné(e) de médecine.");
-                    const sex = document.getElementById('auth-sex').value;
-                    if (!sex) return showErr("Indiquez votre sexe (Femme ou Homme).");
                     const wa = waRead('aw'); if (!wa.ok) return showErr("Numéro WhatsApp invalide : choisis l'indicatif du pays puis tape ton numéro (ou laisse le champ vide, il est facultatif).");
                     if (email !== emailConfirm) return showErr("Les deux adresses e-mail ne correspondent pas.");
                     if (password.length < 8) return showErr("Le mot de passe doit contenir au moins 8 caractères.");
@@ -8674,7 +8667,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     }
                     username = picked;
 
-                    const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: Object.assign({ username, first_name: firstName, pro_status: proStatus, sex: sex }, wa.value ? { whatsapp: wa.value } : {}) }, tsOpts()) });
+                    const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: Object.assign({ username, first_name: firstName, pro_status: proStatus }, wa.value ? { whatsapp: wa.value } : {}) }, tsOpts()) });
                     if (error) return showErr("Inscription impossible : " + error.message);
                     if (!data.session) document.getElementById('aide-resend-btn').classList.remove('hidden');
                     if (!data.session) return showErr("Compte créé ! Ton nom d'utilisateur : " + username + ". Un courriel de confirmation vient de t'être envoyé. Ouvre-le (regarde aussi dans tes indésirables et vérifie que ta boîte mail n'est pas pleine), clique sur le lien, puis connecte-toi.", true);
