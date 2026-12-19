@@ -8089,6 +8089,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             renderCountdown();
             showUnreadMessages();
             setTimeout(maybeStartTutorial, 600);
+            setTimeout(() => waPopupMaybe(0), 4000);
         }
         let pendingTakeAppUrl = null;
         let targetUserForGrant = null;
@@ -8445,9 +8446,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             try {
                 const b = document.getElementById('wa-banner');
                 if (b) {
-                    let snooze = 0; try { snooze = +localStorage.getItem('wa_snooze') || 0; } catch (e) {}
-                    b.innerHTML = (currentUser && !currentUser.whatsapp && Date.now() > snooze)
-                        ? '<div class="rounded-2xl border-2 border-teal-300 bg-teal-50 p-3 text-[13px] text-teal-900 leading-relaxed"><b>📱 Ajoute ton numéro WhatsApp</b> <span class="opacity-70">(facultatif)</span><br>Un moyen simple de te joindre si un courriel n\'arrive pas.<div class="mt-2 flex gap-2 items-center"><button onclick="waOpen()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs">Ajouter</button><button onclick="waLater()" class="text-teal-700 font-semibold px-2 py-1.5 text-xs">Plus tard</button></div></div>'
+                    b.innerHTML = (currentUser && !currentUser.whatsapp)
+                        ? '<div class="rounded-2xl border-2 border-teal-300 bg-teal-50 p-3 text-[13px] text-teal-900 leading-relaxed"><b>📱 Ajoute ton numéro WhatsApp</b> <span class="opacity-70">(facultatif)</span><br>Un moyen simple de te joindre si un courriel n\'arrive pas.<div class="mt-2 flex gap-2 items-center"><button onclick="waOpen()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs">Ajouter</button></div></div>'
                         : '';
                 }
                 const pf = document.getElementById('pf-wa-box');
@@ -8461,12 +8461,28 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             } catch (e) {}
         }
         function waLater() { try { localStorage.setItem('wa_snooze', String(Date.now() + 7 * 86400000)); } catch (e) {} waDash(); }
-        function waOpen() {
+        function waPopupMaybe(n) {
+            try {
+                if (!currentUser || currentUser.whatsapp) return;
+                let snooze = 0, done = '';
+                try { snooze = +localStorage.getItem('wa_snooze') || 0; } catch (e) {}
+                try { done = sessionStorage.getItem('wa_popup') || ''; } catch (e) {}
+                if (done || Date.now() < snooze) return;
+                const vis = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none'; };
+                const vt = document.getElementById('mm-vt');
+                const busy = (vt && vt.classList.contains('on')) || vis('msg-modal') || vis('auth-modal') || vis('success-modal') || document.getElementById('mm-popup') || document.getElementById('wa-modal');
+                if (busy) { if ((n || 0) < 4) setTimeout(() => waPopupMaybe((n || 0) + 1), 6000); return; }
+                try { sessionStorage.setItem('wa_popup', '1'); } catch (e) {}
+                try { track('popup_whatsapp', 'affiché'); } catch (e) {}
+                waOpen(true);
+            } catch (e) {}
+        }
+        function waOpen(auto) {
             if (document.getElementById('wa-modal')) return;
             const m = document.createElement('div'); m.id = 'wa-modal';
             m.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
-            m.innerHTML = '<div class="bg-white rounded-2xl shadow-2xl p-5 w-full space-y-3" style="max-width:420px"><div class="text-lg font-bold text-slate-900">📱 Ton numéro WhatsApp</div>' + waFields('wm') + waWhy() + '<button onclick="waSave(\'wm\')" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl text-sm">Enregistrer</button><button onclick="waClose()" class="w-full text-slate-500 text-xs py-1">Annuler</button><div class="text-center text-[11px] text-slate-500">Tu pourras le modifier ou le retirer à tout moment dans ton profil.</div></div>';
-            m.addEventListener('click', e => { if (e.target === m) waClose(); });
+            m.innerHTML = '<div class="bg-white rounded-2xl shadow-2xl p-5 w-full space-y-3" style="max-width:420px"><div class="text-lg font-bold text-slate-900">📱 ' + (auto ? 'Une petite demande, facultative' : 'Ton numéro WhatsApp') + '</div>' + (auto ? '<div class="text-sm text-slate-600">Ajoute ton numéro WhatsApp pour qu\'on puisse te joindre si un courriel n\'arrive pas.</div>' : '') + waFields('wm') + waWhy() + '<button onclick="waSave(\'wm\')" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl text-sm">Enregistrer</button><button onclick="' + (auto ? 'waLater();' : '') + 'waClose()" class="w-full text-slate-500 text-xs py-1">' + (auto ? 'Plus tard' : 'Annuler') + '</button><div class="text-center text-[11px] text-slate-500">Tu pourras le modifier ou le retirer à tout moment dans ton profil.</div></div>';
+            m.addEventListener('click', e => { if (e.target === m) { if (auto) waLater(); waClose(); } });
             document.body.appendChild(m);
         }
         function waClose() { const m = document.getElementById('wa-modal'); if (m) m.remove(); }
