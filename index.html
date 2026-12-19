@@ -8569,7 +8569,14 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('aide-details').value = '';
             document.getElementById('aide-send-btn').disabled = false;
         }
-        function aideShow() { const b = document.getElementById('aide-box'); if (b) b.classList.remove('hidden'); }
+        function aideShow() {
+            const b = document.getElementById('aide-box'); if (!b) return;
+            const login = authMode === 'login';
+            const o = document.getElementById('aide-open-btn');
+            if (o) o.innerHTML = login ? '🆘 Tu n\'arrives pas à te connecter ?<br><span class="font-semibold">Préviens la Rédaction</span>' : '🆘 Pas reçu de courriel ni de message d\'aide sur WhatsApp ?<br><span class="font-semibold">Préviens la Rédaction</span>';
+            const nu = document.querySelector('#aide-diff option[value="nom_utilisateur"]'); if (nu) { nu.hidden = login; nu.disabled = login; }
+            b.classList.remove('hidden');
+        }
         function aideOpen() {
             const box = document.getElementById('aide-wa-box');
             if (box && !box.innerHTML) box.innerHTML = waFields('ah');
@@ -8577,7 +8584,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('aide-email').value = document.getElementById('auth-email').value.trim();
             const w = waRead('aw'); waFill('ah', w.ok ? w.value : '');
             const err = String(document.getElementById('auth-error-msg').innerText || '');
-            document.getElementById('aide-diff').value = /mot de passe incorrect/i.test(err) ? 'mot_de_passe' : /nom d'utilisateur/i.test(err) ? 'nom_utilisateur' : 'pas_de_courriel';
+            document.getElementById('aide-diff').value = /pas encore confirmée/i.test(err) ? 'pas_de_courriel' : /mot de passe incorrect/i.test(err) ? 'mot_de_passe' : /nom d'utilisateur/i.test(err) && authMode !== 'login' ? 'nom_utilisateur' : (authMode === 'login' ? 'mot_de_passe' : 'pas_de_courriel');
             document.getElementById('aide-open-btn').classList.add('hidden');
             document.getElementById('aide-form').classList.remove('hidden');
             try { track('aide_ouverture', authMode); } catch (e) {}
@@ -8616,7 +8623,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
 
         function switchAuthMode(mode) {
-            authMode = mode;
+            authMode = mode; try { aideReset(); } catch (e) {}
             const reg = mode === 'register';
             document.getElementById('modal-btn-reg').className = reg ? "flex-1 py-2 rounded-lg bg-white text-teal-800 shadow-2xs transition-all font-semibold" : "flex-1 py-2 rounded-lg text-slate-600 transition-all";
             document.getElementById('modal-btn-log').className = reg ? "flex-1 py-2 rounded-lg text-slate-600 transition-all" : "flex-1 py-2 rounded-lg bg-white text-teal-800 shadow-2xs transition-all font-semibold";
@@ -8644,7 +8651,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
             const password = document.getElementById('auth-password').value;
 
-            if (authMode === 'register') aideShow();
+            aideShow();
             if (!email || !password) return showErr("Veuillez remplir tous les champs.");
             if (!tsReady()) return showErr("Patientez une seconde : la vérification « je suis humain » n'est pas terminée.");
             btn.disabled = true;
