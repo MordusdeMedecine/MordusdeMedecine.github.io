@@ -8479,7 +8479,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
 
                     const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: { username, first_name: firstName, pro_status: proStatus, sex: sex } }, tsOpts()) });
                     if (error) return showErr("Inscription impossible : " + error.message);
-                    if (!data.session) return showErr("Compte créé ! Confirmez votre adresse via le courriel reçu, puis connectez-vous.", true);
+                    if (!data.session) return showErr("Compte créé ! Un courriel de confirmation vient de t'être envoyé. Ouvre-le (regarde aussi dans tes indésirables), clique sur le lien, puis connecte-toi.", true);
 
                     await loadCurrentUser();
                     closeAuthModal();
@@ -8493,6 +8493,12 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                         const em = String((error.message || '') + ' ' + (error.code || ''));
                         if (error.status === 429 || /rate.?limit|too many|over_request/i.test(em)) return showErr("Trop de tentatives de connexion. Patientez quelques minutes avant de réessayer.");
                         if (/captcha/i.test(em)) return showErr("La vérification anti-robot a échoué. Réessayez dans un instant.");
+                        if (/email_not_confirmed|not confirmed/i.test(em)) {
+                            try { track('auth_refus', 'connexion : email non confirmé'); } catch (e) {}
+                            errorEl.className = 'text-xs';
+                            errorEl.innerHTML = '<div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:10px 12px;color:#78350f;font-weight:500;line-height:1.45"><b>📬 Ton adresse n\'est pas encore confirmée.</b><br>Ouvre le courriel de Mordus de Médecine et clique sur le lien. Pense à regarder dans tes <b>indésirables (spam)</b>. Si rien n\'arrive, vérifie aussi que ta <b>boîte mail n\'est pas pleine</b> : un courriel ne peut pas être livré dans une boîte saturée.<button type="button" onclick="resendConfirm()" style="display:block;margin-top:8px;background:#0d9488;color:#fff;font-weight:700;border-radius:10px;padding:8px 12px;font-size:12px">Renvoyer le courriel de confirmation</button></div>';
+                            return;
+                        }
                         loginFails++;
                         if (loginFails >= 5) {
                             const wait = Math.min(300, 15 * Math.pow(2, loginFails - 5));
@@ -8516,6 +8522,24 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             } finally {
                 btn.disabled = false; tsReset();
             }
+        }
+
+        async function resendConfirm() {
+            const errorEl = document.getElementById('auth-error-msg');
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const say = (html, ok) => { errorEl.className = 'text-xs'; errorEl.innerHTML = html; };
+            if (!email) return say('<span style="color:#e11d48;font-weight:600">Indique ton adresse e-mail ci-dessus.</span>');
+            if (!tsReady()) return say('<span style="color:#e11d48;font-weight:600">Patientez une seconde : la vérification « je suis humain » n\'est pas terminée, puis recliquez.</span>');
+            try {
+                const { error } = await sb.auth.resend({ type: 'signup', email, options: tsOpts() });
+                tsReset();
+                if (error) {
+                    const rl = error.status === 429 || /rate.?limit|too many|over_email|seconds/i.test(String(error.message || '') + ' ' + (error.code || ''));
+                    return say('<span style="color:#e11d48;font-weight:600">' + (rl ? "Un courriel vient déjà d'être envoyé. Patiente une minute avant de redemander." : "Envoi impossible pour le moment. Réessaie dans un instant.") + '</span>');
+                }
+                try { track('auth_renvoi', 'courriel de confirmation renvoyé'); } catch (e) {}
+                say('<div style="background:#ecfdf5;border:1.5px solid #10b981;border-radius:12px;padding:10px 12px;color:#065f46;font-weight:500;line-height:1.45"><b>✅ Courriel renvoyé.</b> Vérifie ta boîte et tes <b>indésirables</b>. Il arrive en général en moins d\'une minute. Toujours rien ? Vérifie que ta <b>boîte mail n\'est pas pleine</b>.</div>');
+            } catch (e) { say('<span style="color:#e11d48;font-weight:600">Envoi impossible pour le moment. Réessaie dans un instant.</span>'); }
         }
 
         function closeSuccessModal() {
