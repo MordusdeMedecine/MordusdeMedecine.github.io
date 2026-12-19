@@ -2705,6 +2705,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                 </div>
 
                 <div class="dossier-sheet space-y-4" style="padding:.9rem">
+                <div id="wa-banner"></div>
                 <div id="notif-box"></div>
 
                 <details id="dash-profile" class="rounded-xl border border-slate-200 bg-slate-50/50 p-4">
@@ -2715,6 +2716,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                             <input id="pf-firstname" type="text" maxlength="40" autocomplete="given-name" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600">
                             <button onclick="saveFirstName()" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-4 py-2 rounded-xl text-xs">Enregistrer le prénom</button>
                         </div>
+                        <div id="pf-wa-box" class="space-y-2 border-t border-slate-200 pt-4"></div>
                         <div class="space-y-2 border-t border-slate-200 pt-4">
                             <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Statut (affiché avec vos commentaires)</label>
                             <select id="pf-status" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600"><option value="">Choisissez votre statut…</option><option value="pro">🩺 Professionnel de santé</option><option value="passionne">❤️ Passionné(e) de médecine</option></select>
@@ -2813,7 +2815,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                         <table class="w-full text-left text-xs text-slate-300">
                             <thead class="bg-slate-800 text-slate-400 font-semibold uppercase tracking-wider">
                                 <tr>
-                                    <th class="p-3">Inscrits <span class="font-normal normal-case opacity-70">(touchez un nom pour dérouler)</span></th>
+                                    <th class="p-3">Inscrits <span id="admin-wa-count" class="font-normal normal-case text-emerald-400"></span> <span class="font-normal normal-case opacity-70">(touchez un nom pour dérouler)</span></th>
                                 </tr>
                             </thead>
                             <tbody id="admin-users-table" class="divide-y divide-slate-800 bg-slate-900/50">
@@ -3512,6 +3514,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                         <span>ℹ️</span>
                         <span>C'est à travers ce courriel que vous recevrez le code d'activation vous donnant accès au numéro payé.</span>
                     </div>
+                    <div id="auth-wa-box"></div>
                 </div>
 
                 <div>
@@ -8067,7 +8070,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (p.data.closed_at) { try { await sb.auth.signOut(); } catch (e) {} currentUser = null; try { toast('Ce compte a été fermé définitivement.', 'error'); } catch (e) {} return; }
             currentUser = {
                 id: uid, username: p.data.username, firstName: p.data.first_name || '', email: p.data.email, userCode: p.data.user_code,
-                avatar: p.data.avatar || '', proStatus: p.data.pro_status || '', sex: p.data.sex || '', cardReady: 'pro_status' in p.data,
+                avatar: p.data.avatar || '', whatsapp: p.data.whatsapp || '', proStatus: p.data.pro_status || '', sex: p.data.sex || '', cardReady: 'pro_status' in p.data,
                 role: p.data.role, isNew: (Date.now() - new Date(session.user.created_at || 0).getTime()) < 3 * 86400000, suspended: !!p.data.suspended, lastLogin: fmtDate(p.data.last_login),
                 unlockedIssues: (u.data || []).map(x => x.issue_id),
                 submittedReceipts: (r.data || []).map(x => ({ receipt: x.receipt, date: fmtDate(x.created_at), status: x.status, proof: !!x.proof_path })),
@@ -8412,8 +8415,78 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function tsOpts() { return tsToken ? { captchaToken: tsToken } : {}; }
         function tsReady() { return tsId === null || !!tsToken; }
 
+        /* ===== WhatsApp (facultatif) : inscription, profil, bandeau, admin ===== */
+        const WA_CODES = [['+509', '🇭🇹 Haïti +509'], ['+1', '🇺🇸🇨🇦 USA / Canada +1'], ['+33', '🇫🇷 France +33'], ['+32', '🇧🇪 Belgique +32'], ['+41', '🇨🇭 Suisse +41'], ['+590', '🇬🇵 Guadeloupe +590'], ['+596', '🇲🇶 Martinique +596'], ['+594', '🇬🇫 Guyane +594'], ['', 'Autre (tape le +indicatif)']];
+        function waFields(id) {
+            return '<div class="flex gap-2"><select id="' + id + '-cc" class="px-2 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-teal-600" style="max-width:46%">' + WA_CODES.map(c => '<option value="' + c[0] + '">' + c[1] + '</option>').join('') + '</select><input id="' + id + '-num" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="Ex : 37 12 34 56" class="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-teal-600"></div>';
+        }
+        function waWhy() {
+            return '<div class="p-3 bg-teal-50 border border-teal-200 rounded-xl text-[11px] text-teal-900 leading-relaxed"><b>Pourquoi te le demander ?</b> Un courriel peut arriver en retard, finir dans les indésirables ou ne jamais arriver (boîte pleine, par exemple). Avec ton numéro, la Rédaction peut te prévenir quand ton compte est prêt et t\'aider si tu as un souci de connexion.<br><span class="text-teal-700">🔒 Il n\'est jamais affiché ni partagé, et ne sert qu\'à ça.</span></div>';
+        }
+        function waRead(id) {
+            const n = document.getElementById(id + '-num'), c = document.getElementById(id + '-cc');
+            if (!n || !c) return { ok: true, value: '' };
+            const raw = n.value.trim(); if (!raw) return { ok: true, value: '' };
+            const d = raw.replace(/[\s().-]/g, '');
+            const full = d.startsWith('+') ? d : d.startsWith('00') ? '+' + d.slice(2) : c.value + d.replace(/^0+/, '');
+            return /^\+[0-9]{8,15}$/.test(full) ? { ok: true, value: full } : { ok: false };
+        }
+        function waFill(id, full) {
+            const n = document.getElementById(id + '-num'), c = document.getElementById(id + '-cc'); if (!n || !c) return;
+            if (!full) { n.value = ''; return; }
+            const hit = WA_CODES.filter(x => x[0] && full.startsWith(x[0])).sort((a, b) => b[0].length - a[0].length)[0];
+            if (hit) { c.value = hit[0]; n.value = full.slice(hit[0].length); } else { c.value = ''; n.value = full; }
+        }
+        function waMountAuth() {
+            const b = document.getElementById('auth-wa-box'); if (!b) return;
+            b.innerHTML = '<label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">📱 Numéro WhatsApp <span class="font-normal normal-case text-slate-400">(facultatif)</span></label>' + waFields('aw') + '<div class="mt-2">' + waWhy() + '</div>';
+        }
+        function waDash() {
+            try {
+                const b = document.getElementById('wa-banner');
+                if (b) {
+                    let snooze = 0; try { snooze = +localStorage.getItem('wa_snooze') || 0; } catch (e) {}
+                    b.innerHTML = (currentUser && !currentUser.whatsapp && Date.now() > snooze)
+                        ? '<div class="rounded-2xl border-2 border-teal-300 bg-teal-50 p-3 text-[13px] text-teal-900 leading-relaxed"><b>📱 Ajoute ton numéro WhatsApp</b> <span class="opacity-70">(facultatif)</span><br>Un moyen simple de te joindre si un courriel n\'arrive pas.<div class="mt-2 flex gap-2 items-center"><button onclick="waOpen()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs">Ajouter</button><button onclick="waLater()" class="text-teal-700 font-semibold px-2 py-1.5 text-xs">Plus tard</button></div></div>'
+                        : '';
+                }
+                const pf = document.getElementById('pf-wa-box');
+                if (pf) {
+                    if (!pf.dataset.m) {
+                        pf.dataset.m = '1';
+                        pf.innerHTML = '<label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">📱 Numéro WhatsApp (facultatif)</label>' + waFields('pw') + waWhy() + '<div class="flex gap-2"><button onclick="waSave(\'pw\')" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-4 py-2 rounded-xl text-xs">Enregistrer le numéro</button><button onclick="waRemove()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-xl text-xs">Retirer</button></div>';
+                    }
+                    if (!pf.contains(document.activeElement)) waFill('pw', currentUser ? currentUser.whatsapp : '');
+                }
+            } catch (e) {}
+        }
+        function waLater() { try { localStorage.setItem('wa_snooze', String(Date.now() + 7 * 86400000)); } catch (e) {} waDash(); }
+        function waOpen() {
+            if (document.getElementById('wa-modal')) return;
+            const m = document.createElement('div'); m.id = 'wa-modal';
+            m.style.cssText = 'position:fixed;inset:0;z-index:9500;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+            m.innerHTML = '<div class="bg-white rounded-2xl shadow-2xl p-5 w-full space-y-3" style="max-width:420px"><div class="text-lg font-bold text-slate-900">📱 Ton numéro WhatsApp</div>' + waFields('wm') + waWhy() + '<button onclick="waSave(\'wm\')" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-xl text-sm">Enregistrer</button><button onclick="waClose()" class="w-full text-slate-500 text-xs py-1">Annuler</button><div class="text-center text-[11px] text-slate-500">Tu pourras le modifier ou le retirer à tout moment dans ton profil.</div></div>';
+            m.addEventListener('click', e => { if (e.target === m) waClose(); });
+            document.body.appendChild(m);
+        }
+        function waClose() { const m = document.getElementById('wa-modal'); if (m) m.remove(); }
+        async function waSave(id) {
+            if (!currentUser) return;
+            const r = waRead(id);
+            if (!r.ok || !r.value) { toast('Numéro invalide : indique l\'indicatif du pays puis ton numéro (8 à 15 chiffres).', 'error'); return; }
+            const { error } = await sb.rpc('set_my_whatsapp', { p_whatsapp: r.value });
+            if (error) { toast('Numéro non enregistré : ' + error.message, 'error'); return; }
+            waClose(); await loadCurrentUser(); renderDashboard(); toast('Numéro WhatsApp enregistré. Merci !', 'success');
+        }
+        async function waRemove() {
+            if (!currentUser) return;
+            const { error } = await sb.rpc('set_my_whatsapp', { p_whatsapp: '' });
+            if (error) { toast('Erreur : ' + error.message, 'error'); return; }
+            await loadCurrentUser(); renderDashboard(); toast('Numéro retiré.', 'success');
+        }
+
         function openAuthModal(mode = 'register', takeAppRedirectUrl = null) {
-            tsShow();
+            tsShow(); waMountAuth();
             pendingTakeAppUrl = takeAppRedirectUrl;
             switchAuthMode(mode);
             document.getElementById('auth-error-msg').classList.add('hidden');
@@ -8470,6 +8543,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     if (!proStatus) return showErr("Indiquez si vous êtes professionnel de santé ou passionné(e) de médecine.");
                     const sex = document.getElementById('auth-sex').value;
                     if (!sex) return showErr("Indiquez votre sexe (Femme ou Homme).");
+                    const wa = waRead('aw'); if (!wa.ok) return showErr("Numéro WhatsApp invalide : choisis l'indicatif du pays puis tape ton numéro (ou laisse le champ vide, il est facultatif).");
                     if (!/^[a-z0-9_.-]{3,30}$/.test(username)) return showErr("Nom d'utilisateur : 3 à 30 caractères (lettres, chiffres, . _ -).");
                     if (email !== emailConfirm) return showErr("Les deux adresses e-mail ne correspondent pas.");
                     if (password.length < 8) return showErr("Le mot de passe doit contenir au moins 8 caractères.");
@@ -8477,7 +8551,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                     const { data: free } = await sb.rpc('username_available', { u: username });
                     if (!free) return showErr("Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre.");
 
-                    const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: { username, first_name: firstName, pro_status: proStatus, sex: sex } }, tsOpts()) });
+                    const { data, error } = await sb.auth.signUp({ email, password, options: Object.assign({ data: Object.assign({ username, first_name: firstName, pro_status: proStatus, sex: sex }, wa.value ? { whatsapp: wa.value } : {}) }, tsOpts()) });
                     if (error) return showErr("Inscription impossible : " + error.message);
                     if (!data.session) return showErr("Compte créé ! Un courriel de confirmation vient de t'être envoyé. Ouvre-le (regarde aussi dans tes indésirables), clique sur le lien, puis connecte-toi.", true);
 
@@ -8635,6 +8709,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (pfE && document.activeElement !== pfE) pfE.value = currentUser.email;
             renderMyReceipts();
             renderMyMessages();
+            waDash();
 
             const listContainer = document.getElementById('dash-unlocked-list');
             const unlockedList = issues.filter(i => i.unlocked && i.title !== "Prochainement disponible");
@@ -10468,7 +10543,7 @@ show();
             ]);
             if (p.error) { tableBody.innerHTML = `<tr><td colspan="1" class="p-4 text-rose-400">Accès refusé ou erreur.</td></tr>`; return; }
             usersDB = p.data.map(x => ({
-                id: x.id, username: x.username, firstName: x.first_name || '', email: x.email, userCode: x.user_code, role: x.role, suspended: !!x.suspended, closed: !!x.closed_at, proStatus: x.pro_status || '', sex: x.sex || '', createdAt: x.created_at || '',
+                id: x.id, username: x.username, firstName: x.first_name || '', email: x.email, userCode: x.user_code, role: x.role, suspended: !!x.suspended, closed: !!x.closed_at, whatsapp: x.whatsapp || '', proStatus: x.pro_status || '', sex: x.sex || '', createdAt: x.created_at || '',
                 lastReceipt: ((r.data || []).find(i => i.user_id === x.id) || {}).created_at || '',
                 unlockedIssues: (u.data || []).filter(i => i.user_id === x.id).map(i => i.issue_id),
                 submittedReceipts: (r.data || []).filter(i => i.user_id === x.id).map(i => ({ id: i.id, receipt: i.receipt, date: fmtDate(i.created_at), status: i.status, issueId: i.issue_id, proof: i.proof_path || '' }))
@@ -10476,6 +10551,7 @@ show();
             usersDB.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));  // nouveaux inscrits en tête
             await loadAdminIssues(); loadEditorPages(); loadAdminReviews(); loadAdminSlides(); loadAdminAnecdotes(); loadAdminCases(); loadAdminFree(); loadAdminGift(); loadAdminOffers(); loadAdminChat(); admBoxLoad();
             if (!usersDB.length) { tableBody.innerHTML = `<tr><td colspan="1" class="p-4 text-center text-slate-500 italic">Aucun utilisateur.</td></tr>`; return; }
+            { const wc = document.getElementById('admin-wa-count'); if (wc) wc.textContent = '· 📱 ' + usersDB.filter(u => u.whatsapp).length + '/' + usersDB.length; }
             tableBody.innerHTML = usersDB.map(user => {
                 const issueOpts = '<option value="">Numéro…</option>' + adIssues.filter(i => i.title !== 'Prochainement disponible').map(i => `<option value="${Number(i.id)}">${esc(i.number)}</option>`).join('');
                 const receiptsStr = user.submittedReceipts.length
@@ -10492,11 +10568,12 @@ show();
                     : '<span class="text-slate-600 italic text-[11px]">Aucun</span>';
                 return `
                     <tr class="usr-row cursor-pointer hover:bg-slate-800/50 transition-colors" onclick="toggleUserRow(this)">
-                        <td class="p-3 font-bold text-white"><div class="flex items-start gap-2"><span class="usr-arrow inline-block transition-transform text-slate-400 mt-0.5">▸</span><div class="min-w-0">${esc(user.firstName || user.username)}${user.firstName ? '<span class="ml-1.5 text-[11px] font-normal text-slate-400">(' + esc(user.username) + ')</span>' : ''}${PRO_LABELS[user.proStatus] ? '<span class="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full border font-bold align-middle" style="' + PRO_LABELS[user.proStatus][2] + '">' + PRO_LABELS[user.proStatus][0] + ' ' + (user.proStatus === 'pro' ? 'Professionnel' : 'Passionné(e)') + '</span>' : ''}${user.createdAt && (Date.now() - new Date(user.createdAt).getTime()) < 172800000 ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold align-middle">NOUVEAU</span>' : ''}${user.createdAt ? '<span class="block mt-0.5 text-[10px] font-normal text-slate-500">Inscrit le ' + esc(new Date(user.createdAt).toLocaleDateString('fr-FR')) + '</span>' : ''}${user.closed ? '<span class="block mt-1 text-[10px] font-bold text-rose-400">🔒 Compte fermé définitivement</span>' : (user.suspended ? '<span class="block mt-1 text-[10px] font-bold text-rose-400">⛔ Suspendu</span>' : '')}</div></div></td>
+                        <td class="p-3 font-bold text-white"><div class="flex items-start gap-2"><span class="usr-arrow inline-block transition-transform text-slate-400 mt-0.5">▸</span><div class="min-w-0">${esc(user.firstName || user.username)}${user.whatsapp ? '<span title="WhatsApp renseigné" class="ml-1">📱</span>' : ''}${user.firstName ? '<span class="ml-1.5 text-[11px] font-normal text-slate-400">(' + esc(user.username) + ')</span>' : ''}${PRO_LABELS[user.proStatus] ? '<span class="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full border font-bold align-middle" style="' + PRO_LABELS[user.proStatus][2] + '">' + PRO_LABELS[user.proStatus][0] + ' ' + (user.proStatus === 'pro' ? 'Professionnel' : 'Passionné(e)') + '</span>' : ''}${user.createdAt && (Date.now() - new Date(user.createdAt).getTime()) < 172800000 ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold align-middle">NOUVEAU</span>' : ''}${user.createdAt ? '<span class="block mt-0.5 text-[10px] font-normal text-slate-500">Inscrit le ' + esc(new Date(user.createdAt).toLocaleDateString('fr-FR')) + '</span>' : ''}${user.closed ? '<span class="block mt-1 text-[10px] font-bold text-rose-400">🔒 Compte fermé définitivement</span>' : (user.suspended ? '<span class="block mt-1 text-[10px] font-bold text-rose-400">⛔ Suspendu</span>' : '')}</div></div></td>
                     </tr>
                     <tr class="usr-detail hidden">
                         <td class="p-3 pt-0 pl-8 text-[12px]">
                             <div class="mb-1"><span class="text-slate-500">Courriel :</span> <span class="font-mono text-slate-400 break-all">${esc(user.email)}</span></div>
+                            <div class="mb-1"><span class="text-slate-500">WhatsApp :</span> ${user.whatsapp ? `<span class="font-mono text-emerald-300">${esc(user.whatsapp)}</span> <a href="https://wa.me/${esc(user.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="ml-1 px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">Écrire</a> <button onclick="event.stopPropagation();pvClip('${esc(user.whatsapp)}','Numéro copié.')" class="ml-1 px-2 py-0.5 rounded-md bg-slate-700 hover:bg-slate-600 text-white text-[10px] font-bold">Copier</button>` : '<span class="text-slate-600 italic">non renseigné</span>'}</div>
                             ${user.sex ? '<div class="mb-1"><span class="text-slate-500">Sexe :</span> ' + (user.sex === 'F' ? 'Femme' : 'Homme') + '</div>' : ''}
                             <div class="mb-1"><span class="text-slate-500">Code :</span> <span class="font-mono font-bold text-teal-400">${esc(user.userCode)}</span></div>
                             <div class="mb-1"><span class="text-slate-500 block">Reçus soumis</span>${receiptsStr}</div>
