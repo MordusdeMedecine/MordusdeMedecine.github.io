@@ -2947,7 +2947,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                 </div>
 
                 <div data-adsec="chat" class="space-y-3 border-t border-slate-800 pt-6">
-                    <h4 class="text-sm font-bold text-slate-200">🚩 Messages signalés (Pavillon de garde)</h4>
+                    <h4 class="text-sm font-bold text-slate-200">🚩 Messages signalés (Le Dortoir)</h4>
                     <div id="chr-list" class="space-y-2"></div>
                     <h4 class="text-sm font-bold text-slate-200">🚫 Membres bloqués du chat en direct</h4>
                     <div id="chb-list" class="space-y-2"></div>
@@ -5895,7 +5895,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             // La carte d'aperçu dépend de l'heure d'envoi : version jour de 6 h à 18 h, version nuit le reste du temps
             const hh = new Date().getHours();
             const url = location.origin + '/pavillon/' + (hh >= 6 && hh < 18 ? 'jour' : 'nuit') + '/';
-            const text = '💬 Viens discuter avec moi dans le Pavillon de garde de Mordus de Médecine : une discussion entre mordus de médecine, en direct !';
+            const text = '💬 Viens discuter avec moi au Dortoir de Mordus de Médecine : une discussion entre mordus de médecine, en direct !';
             try { track('share', 'chat · ' + (hh >= 6 && hh < 18 ? 'jour' : 'nuit')); } catch (e) {}
             if (navigator.share) { try { await navigator.share({ title: 'Mordus de Médecine', text: text, url: url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
             try { await navigator.clipboard.writeText(text + ' ' + url); toast("Lien d'invitation copié. Colle-le dans ta conversation.", 'success'); }
@@ -5909,7 +5909,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 await chtToggle(true);
                 if (MM_CHAT === 'live') chtTab('live');
                 try { chtTourEnd(); } catch (e) {}
-                if (!currentUser) setTimeout(() => { if (!currentUser) mmPopup({ emoji: '💬', title: 'On t\'attend dans la conversation !', text: 'Un ami t\'invite dans le Pavillon de garde. Connecte-toi pour discuter avec les autres mordus de médecine.', ok: 'Se connecter', cancel: 'Plus tard', onOk: () => openAuthModal('login') }); }, 900);
+                if (!currentUser) setTimeout(() => { if (!currentUser) mmPopup({ emoji: '💬', title: 'On t\'attend dans la conversation !', text: 'Un ami t\'invite au Dortoir. Connecte-toi pour discuter avec les autres mordus de médecine.', ok: 'Se connecter', cancel: 'Plus tard', onOk: () => openAuthModal('login') }); }, 900);
             } catch (e) {}
         }, 1700); });
         async function chtEnsureThread() {
@@ -5960,7 +5960,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function chtFormSubmit(e) { e.preventDefault(); const i = document.getElementById('cht-in'), v = i.value; i.value = ''; if (chtTabV === 'live') chtLiveSend(v); else chtSubmit(v); }
         // ----- Salle de garde en direct (entre membres connectés)
 
-        // ====== GALERIE ÉMOJIS + STICKERS (stickers : Pavillon de garde seulement) ======
+        // ====== GALERIE ÉMOJIS + STICKERS (stickers : Le Dortoir seulement) ======
         const STK_LIST = ['ceftriaxone', 'furosemide', 'poche-sang', 'thermometre', 'serum-salin', 'chirurgien', 'medecin-cafe'];
         const STK_ALT = { 'ceftriaxone': 'Ceftriaxone : Kote moun isit yo ?', 'furosemide': 'Furosémide : M ap vin bourade tout sa ka p kalbende !', 'poche-sang': 'Poche de sang : Nou la tou dousman goutagout !', 'thermometre': 'Thermomètre : Je cherche un service à réchauffer !', 'serum-salin': 'Sérum salin : Gad la cho aswè a !', 'chirurgien': 'Chirurgien à la lampe de poche', 'medecin-cafe': 'Médecin : Quel jour on est aujourd\'hui... ?' };
         const EMO_CATS = [
@@ -6055,7 +6055,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.getElementById('cht-sub').textContent = '❤️ Discussion entre mordus de médecine' + (chtOnline > 0 ? ' · ' + chtOnlineTxt() : '');
             const note = document.getElementById('cht-note'); note.className = ''; note.textContent = adm ? 'Vue admin : vous pouvez supprimer un message ou bloquer un membre' : 'Ambiance détente, mais respect de rigueur : les messages sont modérés';
             let h = '<div class="cht-sys">☕ La garde commence, café à volonté</div>';
-            if (!currentUser) h += '<div class="cht-sys">🔒 Le Pavillon de garde est réservé aux membres inscrits. Créez un compte gratuit pour rejoindre la discussion entre mordus de médecine.</div><button type="button" id="cht-login" onclick="chtToggle(false);openAuthModal(\'register\')">Créer mon compte</button><button type="button" id="cht-login2" style="margin-top:6px;background:#e2e8f0;color:#334155" onclick="chtToggle(false);openAuthModal(\'login\')">J\'ai déjà un compte</button>';
+            if (!currentUser) h += '<div class="cht-sys">🔒 Le Dortoir est réservé aux membres inscrits. Créez un compte gratuit pour rejoindre la discussion entre mordus de médecine.</div><button type="button" id="cht-login" onclick="chtToggle(false);openAuthModal(\'register\')">Créer mon compte</button><button type="button" id="cht-login2" style="margin-top:6px;background:#e2e8f0;color:#334155" onclick="chtToggle(false);openAuthModal(\'login\')">J\'ai déjà un compte</button>';
             if (chtLiveErr) h += '<div class="cht-sys" style="border-color:#fca5a5;color:#b91c1c">' + esc(chtLiveErr) + '</div>';
             if (currentUser) h += chtLive.map(m => {
                 const me = m.user_id === currentUser.id, em = AVATARS.indexOf(m.avatar) >= 0 ? m.avatar : String(m.name || '?').trim().charAt(0).toUpperCase();
@@ -11932,7 +11932,7 @@ show();
             ['numero', 'Nouveau numéro', 'Dès qu\'un numéro est disponible'],
             ['offre', 'Nouvelle offre', 'Quand une offre ou une réduction démarre'],
             ['blog', 'Nouvel article du blog', 'Quand un nouvel article est publié sur le blog'],
-            ['chat', 'Le Chat se réveille', 'Quand quelqu\'un rompt le silence au Pavillon de garde']
+            ['chat', 'Le Chat se réveille', 'Quand quelqu\'un rompt le silence au Dortoir']
         ];
         function pushSupported() { return ('serviceWorker' in navigator) && location.protocol.indexOf('http') === 0; }
         function pushB64(u8) { let s = ''; new Uint8Array(u8).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
