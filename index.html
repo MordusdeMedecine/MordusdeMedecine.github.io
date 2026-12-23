@@ -635,8 +635,9 @@
         #issues-grid > div:hover { transform: translateY(-3px) rotate(-.4deg); box-shadow: 0 16px 30px -16px rgba(192,38,211,.45); }
         main button.bg-teal-600 { box-shadow: 0 3px 0 #0b5a54; }
         main button.bg-teal-600:active:not(:disabled) { box-shadow: 0 1px 0 #0b5a54; }
-        .greet-card { padding: 1rem 1.25rem; border-radius: 1.6rem; background: linear-gradient(120deg, #fef3c7 0%, #fce7f3 60%, #ccfbf1 100%); border: 2px dashed #f9a8d4; box-shadow: 0 10px 26px -18px rgba(192,38,211,.5); }
-        .greet-doc { flex: none; width: 5.75rem; margin: -.4rem 0 -.6rem -.3rem; }
+        .greet-card { padding: .55rem .9rem; border-radius: 1.6rem; background: linear-gradient(120deg, #fef3c7 0%, #fce7f3 60%, #ccfbf1 100%); border: 2px dashed #f9a8d4; box-shadow: 0 10px 26px -18px rgba(192,38,211,.5); }
+        .greet-doc { flex: none; width: 3.9rem; margin: -.2rem 0 -.3rem -.2rem; }
+        #greeting { gap: .65rem; } #greeting .font-cursive { font-size: 1.3rem; } #greeting p.text-sm { font-size: .78rem; line-height: 1.25; }
         .greet-doc svg { display: block; width: 100%; height: auto; }
         .greet-ico { flex: none; width: 3.6rem; height: 3.6rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #ffffff; color: #c026d3; border: 2px solid #f0abfc; transform: rotate(-6deg); }
         html { scroll-behavior: smooth; }
@@ -2582,11 +2583,6 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                 <div class="min-w-0 flex-1"><p class="fbw-t font-bold text-lg leading-tight">Bienvenue de Facebook&nbsp;!</p>
                 <p class="fbw-s text-sm mt-1">Une pochette de sang a disparu de la banque de sang… Trouve le voleur en 3 minutes. C'est gratuit.</p>
                 <div class="flex flex-wrap gap-2 mt-3"><button type="button" id="fbw-go" class="fbw-b px-4 py-2 rounded-xl font-bold text-sm">🕵️ Jouer maintenant</button><button type="button" id="fbw-x" class="fbw-x px-3 py-2 rounded-xl text-xs font-semibold">Plus tard</button></div></div></div>
-            </div>
-
-            <div id="first-cta" class="grid grid-cols-2 gap-3">
-                <button type="button" onclick="switchTab('gratuit')" class="cta-a rounded-2xl px-3 py-4 shadow-md">🎮 Jouer gratuitement<span class="block text-[11px] font-semibold opacity-90 mt-0.5">Enquête, charades, jeux</span></button>
-                <button type="button" onclick="switchTab('garde')" class="cta-b rounded-2xl px-3 py-4 shadow-md">🛏️ Lire les anecdotes<span class="block text-[11px] font-semibold opacity-90 mt-0.5">Le mur de la Salle de garde</span></button>
             </div>
 
             <button type="button" id="new-cal" onclick="mmGoCalendar()" class="hidden w-full text-left rounded-2xl overflow-hidden shadow-md flex items-stretch" style="background:linear-gradient(120deg,#fdf4ff,#ecfeff);border:2px solid #d946ef" aria-label="Nouveauté : le calendrier Mon cahier de garde">
