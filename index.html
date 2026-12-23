@@ -2522,7 +2522,9 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
     </header>
 
 <style id="mm-newsign-css">
-#mm-newsign{--n:#ff3fd0;position:absolute;left:50%;top:2px;transform:translateX(-50%);font:900 8.5px/1 Arial,sans-serif;letter-spacing:.12em;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #fff,0 0 5px var(--n),0 0 10px var(--n),0 0 16px var(--n);animation:mmNeon 3.2s infinite}
+#mm-newsign{--n:#ff3fd0;position:absolute;left:50%;top:-2px;transform:translateX(-50%);font:900 8.5px/1 Arial,sans-serif;letter-spacing:.12em;color:#fff;white-space:nowrap;pointer-events:none;background:rgba(20,10,40,.92);border:1px solid var(--n);border-radius:999px;padding:2.5px 6px 2px 5px;text-shadow:0 0 3px var(--n);box-shadow:0 0 3px var(--n),0 0 8px var(--n);animation:mmNeon 3.2s infinite}
+#mm-newsign::before,#mm-newsign::after{content:"";position:absolute;bottom:-5px;width:1px;height:5px;background:var(--n);box-shadow:0 0 4px var(--n)}
+#mm-newsign::before{left:9px}#mm-newsign::after{right:9px}
 #mm-newsign.hidden{display:none}
 #mm-newsign i{font-style:normal;color:var(--n);margin-right:2px;text-shadow:0 0 4px var(--n),0 0 9px var(--n)}
 html[data-skin="lav"][data-pal="paille"] #mm-newsign{--n:#ff6a2b}
