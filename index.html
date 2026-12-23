@@ -12210,6 +12210,7 @@ html[data-skin="soir"] #concours-view .cv-back,html[data-skin="lav"] #concours-v
       <p class="text-xs text-slate-500" style="margin-top:8px">Il faut 10 inscrits pour lancer le tournoi. Nous t'avertirons dès le départ.</p>
     </div>
   </div>
+  <div id="tn-more" class="hidden">
   <div class="mm-free-card cv-card" id="tn-play">
     <span class="cv-ico">🎮</span>
     <h3 class="font-cursive text-fuchsia-700">Joue et envoie ton score</h3>
@@ -12249,6 +12250,7 @@ html[data-skin="soir"] #concours-view .cv-back,html[data-skin="lav"] #concours-v
       </ol>
     </details>
   </div>
+  </div>
   <p class="text-center text-xs text-slate-500 mt-6">D'autres idées de concours ? Écris-nous dans le chat de la rédaction.</p>
 </div></div>
 <script>
@@ -12278,7 +12280,7 @@ async function tnSendScore(){var v=document.getElementById('tn-score').value;if(
 async function tnMy(){try{var r=await sb.rpc('tournoi_my_score');TN_MY=(!r.error&&r.data&&r.data[0])?r.data[0]:null}catch(e){TN_MY=null}tnPaint()}
 async function tnVit(){var box=document.getElementById('tn-vit-list');if(!box)return;try{var cl=await sb.rpc('tournoi_closed');TN_CLOSED=!!(cl&&cl.data);var dl=await sb.rpc('tournoi_deadline');var dd=document.getElementById('tn-dl');if(dd){var D=dl&&dl.data?new Date(dl.data):null;TN_DL=(D&&!TN_CLOSED)?D:null;tnTick();if(!TN_CDT)TN_CDT=setInterval(tnTick,1000);dd.textContent=TN_CLOSED?'🔒 Tournoi terminé : les scores ne peuvent plus être envoyés ni modifiés.':(D?'⏱ Envoi des scores possible jusqu\'au '+D.toLocaleString('fr-FR',{timeZone:'America/Port-au-Prince',dateStyle:'long',timeStyle:'short'})+'. Après cette date, plus aucun score ne peut être envoyé ni modifié.':'')}var tt=document.getElementById('tn-vit-t'),ss=document.getElementById('tn-vit-s');if(tt)tt.textContent=TN_CLOSED?'🏁 Classement final':'Top 3 du moment';if(ss)ss.textContent=TN_CLOSED?'Le tournoi est terminé. Bravo à tous les participants !':'Les 3 meilleurs scores vérifiés par l\'équipe. Le classement complet sera révélé à la clôture du tournoi.';var r=await sb.rpc('tournoi_vitrine');var d=(r&&r.data)||[];var med=['🥇','🥈','🥉'];box.innerHTML=d.length?d.map(function(x,i){return '<div class="tn-row'+(i===0?' top1':'')+'"><span class="rk">'+(med[i]||(i+1))+'</span><span class="nm">'+esc(x.nom)+'</span><span class="sc">'+(+x.score)+'</span></div>'}).join(''):'<p class="text-xs text-slate-500" style="margin:6px 0 0">La vitrine est vide pour le moment. Les premiers scores validés s\'afficheront ici.</p>'}catch(e){}}
 var TN_FB_PAGE='https://www.facebook.com/profile.php?id=100090965257159';
-function tnToggle(){document.getElementById('tn-steps').classList.toggle('hidden');var f=document.getElementById('tn-fbf');if(f&&!f.getAttribute('src'))f.setAttribute('src','https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(TN_FB_PAGE)+'&tabs&width='+Math.min(340,Math.max(280,(document.getElementById('tn-card').offsetWidth||320)-60))+'&height=130&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false&lang=fr_FR');tnPaint()}
+function tnToggle(){document.getElementById('tn-steps').classList.toggle('hidden');var mo=document.getElementById('tn-more');if(mo)mo.classList.toggle('hidden',document.getElementById('tn-steps').classList.contains('hidden'));var f=document.getElementById('tn-fbf');if(f&&!f.getAttribute('src'))f.setAttribute('src','https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(TN_FB_PAGE)+'&tabs&width='+Math.min(340,Math.max(280,(document.getElementById('tn-card').offsetWidth||320)-60))+'&height=130&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false&lang=fr_FR');tnPaint()}
 function tnFb(){try{track('tournoi','facebook')}catch(e){}window.open(HH_FB,'_blank','noopener')}
 function tnFbName(){TN.name=(document.getElementById('tn-fbname').value||'').trim();TN.fb=TN.name.length>=2;tnSave();tnPaint()}
 function tnAccount(){if(currentUser){toast('Ton compte est déjà créé.','info');return}openAuthModal('register')}
