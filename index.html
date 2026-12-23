@@ -2522,7 +2522,8 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
     </header>
 
 <style id="mm-newsign-css">
-#mm-newsign{--n:#ff3fd0;position:absolute;left:50%;top:-2px;transform:translateX(-50%);font:900 8.5px/1 Arial,sans-serif;letter-spacing:.12em;color:#fff;white-space:nowrap;pointer-events:none;background:rgba(20,10,40,.92);border:1px solid var(--n);border-radius:999px;padding:2.5px 6px 2px 5px;text-shadow:0 0 3px var(--n);box-shadow:0 0 3px var(--n),0 0 8px var(--n);animation:mmNeon 3.2s infinite}
+#mm-newsign{--n:#ff3fd0;position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:-2px;font:900 8.5px/1 Arial,sans-serif;letter-spacing:.12em;color:#fff;white-space:nowrap;pointer-events:none;background:rgba(20,10,40,.92);border:1px solid var(--n);border-radius:999px;padding:2.5px 6px 2px 5px;text-shadow:0 0 3px var(--n);box-shadow:0 0 3px var(--n),0 0 8px var(--n);animation:mmNeon 3.2s infinite}
+#mm-newsign{contain:none;will-change:auto}
 #mm-newsign::before,#mm-newsign::after{content:"";position:absolute;bottom:-5px;width:1px;height:5px;background:var(--n);box-shadow:0 0 4px var(--n)}
 #mm-newsign::before{left:9px}#mm-newsign::after{right:9px}
 #mm-newsign.hidden{display:none}
@@ -2531,7 +2532,7 @@ html[data-skin="lav"][data-pal="paille"] #mm-newsign{--n:#ff6a2b}
 html[data-skin="lav"][data-pal="neon"] #mm-newsign{--n:#19e3ff}
 html[data-skin="soir"] #mm-newsign{--n:#19e3ff}
 html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
-@keyframes mmNeon{0%,18%,22%,62%,66%,100%{opacity:1}20%,64%{opacity:.45}}
+@keyframes mmNeon{0%,18%,22%,62%,66%,100%{box-shadow:0 0 3px var(--n),0 0 8px var(--n)}20%,64%{box-shadow:0 0 1px var(--n),0 0 2px var(--n)}}
 @media (prefers-reduced-motion:reduce){#mm-newsign{animation:none}}
 </style>
     <!-- MENU BAR -->
