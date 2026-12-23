@@ -12064,6 +12064,26 @@ show();
 #concours-view .cv-card p{font-size:.95rem;line-height:1.5;margin:0 0 8px}
 #concours-view .cv-tag{display:inline-block;font:800 10px system-ui;letter-spacing:1.5px;text-transform:uppercase;border-radius:999px;padding:3px 10px;margin-bottom:8px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
 #concours-view .cv-ico{font-size:2.4rem;line-height:1;float:right;margin:0 0 6px 10px}
+#concours-view .tn-cnt{margin:12px 0 10px}
+#concours-view .tn-bar{height:10px;border-radius:99px;background:rgba(148,163,184,.3);overflow:hidden}
+#concours-view .tn-bar i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#c026d3);border-radius:99px;transition:width .4s}
+#concours-view .tn-num{font-size:.85rem;margin-top:5px;font-weight:600}
+#concours-view .tn-num b{font-size:1.25rem}
+#concours-view .tn-btn{display:block;width:100%;border:0;border-radius:999px;padding:12px 16px;font-weight:800;font-size:.95rem;color:#fff;background:linear-gradient(90deg,#7e22ce,#c026d3);cursor:pointer;box-shadow:0 3px 10px rgba(126,34,206,.25)}
+#concours-view .tn-btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+#concours-view .tn-ol{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+#concours-view .tn-ol li{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.3)}
+#concours-view .tn-ol li.done{border-color:#86efac;background:rgba(34,197,94,.1)}
+#concours-view .tn-ol small{display:block;font-size:.78rem;opacity:.75;margin:1px 0 6px}
+#concours-view .tn-n{flex:none;width:26px;height:26px;border-radius:50%;background:#c026d3;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+#concours-view li.done .tn-n{background:#16a34a}
+#concours-view .tn-fb{margin:4px 0 8px;border-radius:10px;overflow:hidden;background:#fff;min-height:130px}
+#concours-view .tn-act{display:flex;gap:6px;flex-wrap:wrap}
+#concours-view .tn-mini{border:1px solid #f0abfc;background:#fff;color:#86198f;font-weight:700;font-size:.8rem;border-radius:999px;padding:6px 12px;cursor:pointer}
+#concours-view .tn-mini.ok{background:#16a34a;color:#fff;border-color:#16a34a}
+#concours-view .hidden{display:none!important}
+html[data-skin="soir"] #concours-view .tn-mini{background:rgba(255,255,255,.1);color:inherit;border-color:rgba(255,255,255,.3)}
+html[data-skin="soir"] #concours-view .tn-mini.ok{background:#16a34a;color:#fff}
 html[data-skin="soir"] #concours-view .cv-back,html[data-skin="lav"] #concours-view .cv-back{background:rgba(255,255,255,.12);color:inherit;border-color:rgba(255,255,255,.3)}
 </style>
 <div class="cv-in">
@@ -12078,16 +12098,47 @@ html[data-skin="soir"] #concours-view .cv-back,html[data-skin="lav"] #concours-v
     <p class="text-slate-800">Raconte ta plus belle anecdote de garde, de stage ou de cours. Un numéro gratuit est à gagner dans chaque catégorie.</p>
     <p class="text-xs text-slate-500">Les dates et le règlement seront annoncés bientôt.</p>
   </div>
-  <div class="mm-free-card cv-card">
-    <span class="cv-ico">💉</span><span class="cv-tag">Bientôt</span>
+  <div class="mm-free-card cv-card" id="tn-card">
+    <span class="cv-ico">💉</span><span class="cv-tag" style="background:#dcfce7;color:#166534;border-color:#86efac">● Inscriptions en cours</span>
     <h3 class="font-cursive text-fuchsia-700">Le tournoi du tir à la seringue</h3>
     <p class="text-slate-800">Un tournoi d'adresse, seringue en main, pour départager les plus précis du service.</p>
-    <p class="text-xs text-slate-500">Les détails arrivent bientôt.</p>
+    <div class="tn-cnt"><div class="tn-bar"><i id="tn-fill" style="width:0%"></i></div><div class="tn-num"><b id="tn-n">–</b> / 10 inscrits <span id="tn-go"></span></div></div>
+    <button type="button" id="tn-open" class="tn-btn" onclick="tnToggle()">S'inscrire →</button>
+    <div id="tn-steps" class="hidden">
+      <ol class="tn-ol">
+        <li id="tn-s1"><span class="tn-n">1</span><div style="min-width:0;flex:1"><b>Suivre notre page Facebook</b><small>Touche « Suivre » (ou « J'aime ») dans le cadre ci-dessous, sans quitter le site.</small><div id="tn-fbbox" class="tn-fb"><iframe id="tn-fbf" title="Page Facebook Mordus de Médecine" width="100%" height="130" style="border:none;overflow:hidden;display:block" scrolling="no" frameborder="0" loading="lazy" allow="encrypted-media"></iframe></div><div class="tn-act"><button type="button" class="tn-mini ok" id="tn-fbok" onclick="tnFbAck()">J'ai suivi la page</button></div><small style="margin:6px 0 0">Le cadre ne s'affiche pas ? <a href="#" onclick="tnFb();return false" style="text-decoration:underline">Ouvrir Facebook</a></small></div></li>
+        <li id="tn-s2"><span class="tn-n">2</span><div><b>Créer un compte gratuit</b><small>Quelques secondes, sans carte bancaire.</small><div class="tn-act"><button type="button" class="tn-mini" id="tn-acc" onclick="tnAccount()">Créer mon compte</button></div></div></li>
+        <li id="tn-s3"><span class="tn-n">3</span><div><b>Inviter un ami à s'inscrire</b><small>Envoie-lui le lien de la page du tournoi.</small><div class="tn-act"><button type="button" class="tn-mini" onclick="tnInvite()">Inviter un ami</button></div></div></li>
+      </ol>
+      <button type="button" class="tn-btn" id="tn-confirm" onclick="tnConfirm()" disabled>Confirmer mon inscription</button>
+      <p class="text-xs text-slate-500" style="margin-top:8px">Il faut 10 inscrits pour lancer le tournoi. Nous t'avertirons dès le départ.</p>
+    </div>
   </div>
   <p class="text-center text-xs text-slate-500 mt-6">D'autres idées de concours ? Écris-nous dans le chat de la rédaction.</p>
 </div></div>
 <script>
-function mmOpenConcours(){var v=document.getElementById('concours-view');if(!v)return;v.classList.remove('hidden');v.scrollTop=0;document.body.style.overflow='hidden';try{if(location.hash!=='#concours')location.hash='concours';track('concours','ouvrir')}catch(e){}}
+
+var TN={fb:false,inv:false,reg:false};
+try{TN.fb=localStorage.getItem('mm_tn_fb')==='1';TN.inv=localStorage.getItem('mm_tn_inv')==='1'}catch(e){}
+function tnSave(){try{localStorage.setItem('mm_tn_fb',TN.fb?'1':'0');localStorage.setItem('mm_tn_inv',TN.inv?'1':'0')}catch(e){}}
+var TN_FB_PAGE='https://www.facebook.com/profile.php?id=100090965257159';
+function tnToggle(){document.getElementById('tn-steps').classList.toggle('hidden');var f=document.getElementById('tn-fbf');if(f&&!f.getAttribute('src'))f.setAttribute('src','https://www.facebook.com/plugins/page.php?href='+encodeURIComponent(TN_FB_PAGE)+'&tabs&width='+Math.min(340,Math.max(280,(document.getElementById('tn-card').offsetWidth||320)-60))+'&height=130&small_header=true&adapt_container_width=true&hide_cover=true&show_facepile=false&lang=fr_FR');tnPaint()}
+function tnFb(){try{track('tournoi','facebook')}catch(e){}window.open(HH_FB,'_blank','noopener')}
+function tnFbAck(){TN.fb=true;tnSave();tnPaint()}
+function tnAccount(){if(currentUser){toast('Ton compte est déjà créé.','info');return}openAuthModal('register')}
+function tnInvite(){try{track('tournoi','inviter')}catch(e){}mmShareDeep("💉 Le tournoi du tir à la seringue de Mordus de Médecine ouvre ses inscriptions ! Il faut 10 inscrits pour démarrer. Viens t'inscrire :",mmDeep('#concours'),null,'tournoi');TN.inv=true;tnSave();setTimeout(tnPaint,300)}
+async function tnConfirm(){if(!currentUser){openAuthModal('register');return}var r=await sb.rpc('tournoi_register',{p_fb:TN.fb,p_inv:TN.inv});if(r.error){toast(r.error.message,'error');return}TN.reg=true;try{track('tournoi','inscrit')}catch(e){}toast('Inscription confirmée, merci !','success');tnCount(r.data);tnPaint()}
+function tnCount(n){var N=+n||0;document.getElementById('tn-n').textContent=N;document.getElementById('tn-fill').style.width=Math.min(100,N*10)+'%';document.getElementById('tn-go').textContent=N>=10?'· Le tournoi peut commencer 🎉':''}
+async function tnRefresh(){try{var c=await sb.rpc('tournoi_count');if(!c.error)tnCount(c.data);if(currentUser){var m=await sb.rpc('tournoi_status');if(!m.error)TN.reg=!!m.data}else TN.reg=false}catch(e){}tnPaint()}
+function tnPaint(){
+  var d1=TN.fb,d2=!!currentUser,d3=TN.inv;
+  [['tn-s1',d1],['tn-s2',d2],['tn-s3',d3]].forEach(function(x){document.getElementById(x[0]).classList.toggle('done',x[1])});
+  document.getElementById('tn-acc').textContent=d2?'Compte créé ✓':'Créer mon compte';
+  var b=document.getElementById('tn-confirm');b.disabled=TN.reg||!(d1&&d2&&d3);b.textContent=TN.reg?'Tu es inscrit(e) ✓':'Confirmer mon inscription';
+  document.getElementById('tn-open').textContent=TN.reg?'Inscrit(e) ✓ · voir les étapes':(document.getElementById('tn-steps').classList.contains('hidden')?"S'inscrire →":'Masquer ↑');
+}
+setInterval(function(){var v=document.getElementById('concours-view');if(!v||v.classList.contains('hidden'))return;var u=!!currentUser;if(u!==TN.u){TN.u=u;tnRefresh()}else tnPaint()},1500);
+function mmOpenConcours(){var v=document.getElementById('concours-view');if(!v)return;setTimeout(tnRefresh,0);v.classList.remove('hidden');v.scrollTop=0;document.body.style.overflow='hidden';try{if(location.hash!=='#concours')location.hash='concours';track('concours','ouvrir')}catch(e){}}
 function mmCloseConcours(){var v=document.getElementById('concours-view');if(!v)return;v.classList.add('hidden');document.body.style.overflow='';try{if(location.hash==='#concours')history.back()}catch(e){}}
 window.addEventListener('hashchange',function(){var v=document.getElementById('concours-view');if(!v)return;if(location.hash==='#concours')mmOpenConcours();else if(!v.classList.contains('hidden')){v.classList.add('hidden');document.body.style.overflow=''}});
 window.addEventListener('load',function(){if(location.hash==='#concours')setTimeout(mmOpenConcours,500)});
