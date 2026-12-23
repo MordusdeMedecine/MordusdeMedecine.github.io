@@ -2521,6 +2521,16 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
         </div>
     </header>
 
+<style id="mm-newsign-css">
+#mm-newsign{--n:#ff3fd0;position:absolute;left:50%;top:2px;transform:translateX(-50%);font:900 8.5px/1 Arial,sans-serif;letter-spacing:.12em;color:#fff;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #fff,0 0 5px var(--n),0 0 10px var(--n),0 0 16px var(--n);animation:mmNeon 3.2s infinite}
+#mm-newsign.hidden{display:none}
+#mm-newsign i{font-style:normal;color:var(--n);margin-right:2px;text-shadow:0 0 4px var(--n),0 0 9px var(--n)}
+html[data-skin="lav"][data-pal="paille"] #mm-newsign{--n:#ff6a2b}
+html[data-skin="lav"][data-pal="neon"] #mm-newsign{--n:#19e3ff}
+html[data-skin="soir"] #mm-newsign{--n:#5dff7a}
+@keyframes mmNeon{0%,18%,22%,62%,66%,100%{opacity:1}20%,64%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){#mm-newsign{animation:none}}
+</style>
     <!-- MENU BAR -->
     <nav class="bg-white border-b border-slate-200 sticky z-20 shadow-2xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -2531,8 +2541,8 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                 <button onclick="switchTab('numeros')" id="btn-numeros" class="py-3 transition-all border-b-2 border-transparent text-slate-600 hover:text-teal-700 shrink-0">
                     <span data-ico="book" data-ico-class="w-4 h-4 mr-1 align-middle -mt-0.5"></span>Numéros de Mordus
                 </button>
-                <button onclick="switchTab('gratuit')" id="btn-gratuit" class="py-3 transition-all border-b-2 border-transparent text-slate-600 shrink-0">
-                    <span class="mm-gift-ico text-fuchsia-600"><span data-ico="gift" data-ico-class="w-5 h-5 mr-0.5 align-middle -mt-0.5"></span></span><span class="mm-gift-lbl">Contenu Gratuit</span>
+                <button onclick="switchTab('gratuit')" id="btn-gratuit" class="relative py-3 transition-all border-b-2 border-transparent text-slate-600 shrink-0">
+                    <span id="mm-newsign" class="hidden" aria-hidden="true"><i>✦</i>NEW</span><span class="mm-gift-ico text-fuchsia-600"><span data-ico="gift" data-ico-class="w-5 h-5 mr-0.5 align-middle -mt-0.5"></span></span><span class="mm-gift-lbl">Contenu Gratuit</span>
                 </button>
                 <button onclick="switchTab('dashboard')" id="btn-dashboard" class="py-3 transition-all border-b-2 border-transparent text-slate-600 hover:text-teal-700 shrink-0 hidden">
                     <span data-ico="clipboard" data-ico-class="w-4 h-4 mr-1 align-middle -mt-0.5"></span>Mon dossier patient <span id="notif-badge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold align-middle"></span>
@@ -3112,6 +3122,17 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
                     <div class="flex justify-center pt-2 pb-1"><button type="button" id="mm-totop" class="mm-totop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Revenir en haut de la page">↑ Haut de page</button></div>
                 </div>
                 <div data-adsec="free" class="space-y-4 border-t border-slate-800 pt-6">
+                    <div class="bg-slate-800/60 border border-slate-700 rounded-2xl p-4 space-y-2">
+                        <h3 class="text-sm font-bold text-slate-200">💡 Enseigne néon « NEW » sur l'onglet Contenu gratuit</h3>
+                        <p class="text-[11px] text-slate-400">Un petit tube néon, de la couleur de l'ambiance choisie par le visiteur. Coche pour la placer, décoche pour la retirer.</p>
+                        <div class="flex flex-wrap items-end gap-3">
+                            <label class="flex items-center gap-2 text-xs text-slate-300"><input type="checkbox" id="nn-visible" checked> Afficher l'enseigne NEW</label>
+                            <div><label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Durée (en jours)</label><input id="nn-days" type="number" min="1" max="365" placeholder="Sans limite" class="w-32 px-3 py-2 rounded-xl border border-slate-600 bg-slate-900 text-white text-sm"></div>
+                            <button type="button" onclick="newNeonSave()" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold">Enregistrer</button>
+                        </div>
+                        <p class="text-[11px] text-slate-400">La durée compte à partir de l'enregistrement. Laisse vide pour garder l'enseigne jusqu'à ce que tu la retires.</p>
+                        <p id="nn-state" class="text-[11px] text-slate-300"></p>
+                    </div>
                     <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold text-slate-200">🎁 Contenu gratuit (onglet public)</h3><button type="button" onclick="freeNew()" class="px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold">+ Ajouter</button></div>
                     <div id="fr-list" class="space-y-2"></div>
                     <div id="fr-form" class="hidden space-y-3 bg-slate-800/60 border border-slate-700 rounded-2xl p-4">
@@ -7715,6 +7736,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (name === 'sondage') loadAdminSondage();
             if (name === 'tournoi') { try { tnAdminLoad(); } catch (e) {} }
             if (name === 'offers') { try { newCalAdminLoad(); } catch (e) {} }
+            if (name === 'free') { try { newNeonAdminLoad(); } catch (e) {} }
         }
 
         // ====== PLEIN ÉCRAN DE L'ESPACE ADMIN ======
@@ -8338,6 +8360,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
                 if (location.search !== q) history.replaceState(null, '', location.pathname + q);
             } catch (e) {}
         }
+        // Enseigne néon « NEW » au-dessus de l'onglet Contenu gratuit : interrupteur dans Admin (table site_flags, clé new_neon)
+        function newNeonApply(row) { const el = document.getElementById('mm-newsign'); if (!el) return; const ok = row ? row.visible !== false && (!row.expires_at || Date.now() < new Date(row.expires_at).getTime()) : true; el.classList.toggle('hidden', !ok); }
+        async function loadNewNeon() { try { const { data, error } = await sb.from('site_flags').select('*').eq('key', 'new_neon').maybeSingle(); newNeonApply(error ? null : data); } catch (e) { newNeonApply(null); } }
+        async function newNeonAdminLoad() { try { const { data } = await sb.from('site_flags').select('*').eq('key', 'new_neon').maybeSingle(); const c = document.getElementById('nn-visible'), s = document.getElementById('nn-state'), d = document.getElementById('nn-days'); if (!c) return; c.checked = data ? data.visible !== false : true; d.value = ''; const exp = data && data.expires_at ? new Date(data.expires_at) : null; const lim = exp ? exp.toLocaleString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; s.textContent = !c.checked ? 'L\'enseigne est retirée.' : exp ? (Date.now() >= exp.getTime() ? 'Durée écoulée : l\'enseigne n\'est plus affichée (depuis le ' + lim + ').' : 'L\'enseigne est affichée jusqu\'au ' + lim + '.') : 'L\'enseigne est affichée, sans limite de durée.'; } catch (e) {} }
+        async function newNeonSave() { const c = document.getElementById('nn-visible'), dv = parseInt(document.getElementById('nn-days').value, 10); const exp = c.checked && dv > 0 ? new Date(Date.now() + Math.min(dv, 365) * 86400000).toISOString() : null; const { error } = await sb.from('site_flags').upsert({ key: 'new_neon', visible: c.checked, expires_at: exp, updated_at: new Date().toISOString() }); if (error) { toast('Erreur : ' + error.message, 'error'); return; } toast(!c.checked ? 'Enseigne NEW retirée.' : exp ? 'Enseigne NEW placée pour ' + dv + ' jour' + (dv > 1 ? 's' : '') + '.' : 'Enseigne NEW placée.', 'success'); newNeonAdminLoad(); loadNewNeon(); }
         // Carte « Nouveauté : calendrier » : interrupteur + date d'expiration réglés dans Admin (table site_flags)
         function newCalApply(row) {
             const el = document.getElementById('new-cal'); if (!el) return;
@@ -11727,7 +11754,7 @@ show();
             { let sec = 'clients'; try { sec = localStorage.getItem('mm_adsec') || 'clients'; } catch (e) {} adminSection(sec); }
             ['ed-body', 'ed-intro', 'sp-body', 'fr-body', 'of-desc', 'is-highlight'].forEach(i => vzAttach(i, false)); vzAttach('ed-heading', true);
             ['ed-intro', 'sp-body', 'fr-body', 'of-desc', 'ed-heading', 'is-highlight'].forEach(i => vzSet(i, true)); vzSet('ed-body', richActive());
-            loadNewCal(); loadCase(); loadReviewWall(); ensureVisitor(); trkStart(); buildHlBar(); buildSpBar(); buildFrBar(); buildIntroBar(); loadSitePages().then(renderAdminPages); mkFt('cv', 'ed-body', onEdBodyInput); mkFt('of', 'of-desc'); mkFt('toc', 'toc-t-0', function () { const e = document.getElementById(FT.toc.id); if (e) e.dispatchEvent(new Event('input')); }); buildFtBar('toc', 'toc-bar'); buildFtBar('cv', 'ed-cv-bar'); buildFtBar('of', 'of-bar'); edAddUR(); loadOffers();
+            loadNewCal(); loadNewNeon(); loadCase(); loadReviewWall(); ensureVisitor(); trkStart(); buildHlBar(); buildSpBar(); buildFrBar(); buildIntroBar(); loadSitePages().then(renderAdminPages); mkFt('cv', 'ed-body', onEdBodyInput); mkFt('of', 'of-desc'); mkFt('toc', 'toc-t-0', function () { const e = document.getElementById(FT.toc.id); if (e) e.dispatchEvent(new Event('input')); }); buildFtBar('toc', 'toc-bar'); buildFtBar('cv', 'ed-cv-bar'); buildFtBar('of', 'of-bar'); edAddUR(); loadOffers();
             { const y = document.getElementById('foot-year'); if (y) y.textContent = new Date().getFullYear(); }
             { const rf = window.refreshUI; window.refreshUI = function () { const r = rf.apply(this, arguments); try { loadNotifs(); } catch (e) {} try { if (document.readyState === 'complete') setTimeout(dossierTourMaybe, 1500); } catch (e) {} return r; }; loadNotifs(); setInterval(() => { if (currentUser) loadNotifs(); }, 60000); }
             setTimeout(function anecPopup() {
