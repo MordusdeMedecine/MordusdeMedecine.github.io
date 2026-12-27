@@ -2466,7 +2466,8 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
         numeros: ['La pharmacie des numéros – Mordus de Médecine', 'Tous les numéros du magazine d’humour médical Mordus de Médecine. À consommer sans modération : aperçu gratuit, sans ordonnance.', '?tab=numeros'],
         gratuit: ['Contenu gratuit : lire, jouer, partager – Mordus de Médecine', 'Un petit cadeau de la rédaction : cas cliniques, jeux et anecdotes de médecine à lire, à jouer et à partager. Aucune inscription nécessaire.', '?tab=gratuit'],
         garde: ['Salle de garde : le mur des anecdotes – Mordus de Médecine', 'Les anecdotes de garde les plus drôles de médecins et d’étudiants en médecine, relues par l’équipe avant publication.', '?tab=garde'],
-        appreciation: ['Prise de température : vos avis – Mordus de Médecine', 'Les avis des lecteurs sur chaque numéro du magazine Mordus de Médecine : prenez la température de chaque numéro.', '?tab=appreciation']
+        appreciation: ['Prise de température : vos avis – Mordus de Médecine', 'Les avis des lecteurs sur chaque numéro du magazine Mordus de Médecine : prenez la température de chaque numéro.', '?tab=appreciation'],
+        don: ['Faire un don – Mordus de Médecine', 'Soutiens Mordus de Médecine : matériel promotionnel et campagnes. Dons par MonCash ou à la BNC.', '?tab=don']
     };
     function mmSeoSync(tab) {
         try {
@@ -2480,7 +2481,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
             set('meta[name="robots"]', pub ? 'index, follow, max-image-preview:large' : 'noindex, nofollow');
         } catch (e) {}
     }
-    (function () { var m = /^\?tab=([a-z]+)$/.exec(location.search); if (m && /^(numeros|gratuit|garde|appreciation)$/.test(m[1])) mmSeoSync(m[1]); })();
+    (function () { var m = /^\?tab=([a-z]+)$/.exec(location.search); if (m && /^(numeros|gratuit|garde|appreciation|don)$/.test(m[1])) mmSeoSync(m[1]); })();
     </script>
 </head>
 <body class="bg-slate-100 text-slate-800 flex flex-col min-h-screen font-sans">
@@ -2566,6 +2567,9 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                 </button>
                 <button onclick="switchTab('appreciation')" id="btn-appreciation" class="py-3 transition-all border-b-2 border-transparent text-slate-600 hover:text-teal-700 shrink-0">
                     <span data-ico="thermo" data-ico-class="w-4 h-4 mr-1 align-middle -mt-0.5"></span>Prise de température
+                </button>
+                <button onclick="switchTab('don')" id="btn-don" class="py-3 transition-all border-b-2 border-transparent text-slate-600 hover:text-teal-700 shrink-0">
+                    <span aria-hidden="true">💝</span> Faire un don
                 </button>
             </div>
         </div>
@@ -3451,6 +3455,20 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
             <div class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-900"><b>N.B. :</b> Santi w alèz pou w pale kreyòl. Sèlman, respekte tout moun, e respekte dènye prensip gramè Akademi Kreyòl Ayisyen an<button type="button" class="mm-tr" style="margin-left:.35rem;opacity:.5;font-size:.6rem" data-t="Santi%20w%20al%C3%A8z%20pou%20w%20pale%20krey%C3%B2l.%20S%C3%A8lman%2C%20respekte%20tout%20moun%2C%20e%20respekte%20d%C3%A8nye%20prensip%20gram%C3%A8%20Akademi%20Krey%C3%B2l%20Ayisyen%20an" onclick="mmTranslate(this)" aria-label="Traduire en français">🌐 Traduire</button></div>
             <div id="garde-form" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs"></div>
             <div id="garde-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="tab-don" class="max-w-xl mx-auto hidden">
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-3">
+                <div class="text-center"><div class="text-5xl" aria-hidden="true">💝</div><h2 class="text-2xl font-bold text-slate-800 mt-1">Faire un don</h2>
+                <p class="text-slate-600 text-sm mt-2">Mordus de Médecine, c'est la pause qu'il te faut. Ton don l'aide à se faire connaître.</p></div>
+                <h3 class="font-bold text-slate-800 pt-2">Pour l'instant, les dons servent à :</h3>
+                <div class="flex items-center gap-3 rounded-2xl border-2 border-teal-100 bg-teal-50 p-4"><span class="text-3xl" aria-hidden="true">🔑</span><div class="text-sm text-slate-700"><b>Du matériel promotionnel</b><br>porte-clés, affiches, par exemple</div></div>
+                <div class="flex items-center gap-3 rounded-2xl border-2 border-teal-100 bg-teal-50 p-4"><span class="text-3xl" aria-hidden="true">📣</span><div class="text-sm text-slate-700"><b>Les campagnes promotionnelles</b><br>pour faire découvrir le magazine</div></div>
+                <h3 class="font-bold text-slate-800 pt-3">Comment donner</h3>
+                <div class="rounded-2xl border border-slate-200 p-4 text-sm"><b>MonCash</b><div class="text-xl font-extrabold text-teal-700 select-all my-1">+509 49 36 9898</div><span class="text-xs text-slate-500">Accepte aussi les transferts internationaux</span></div>
+                <div class="rounded-2xl border border-slate-200 p-4 text-sm"><b>Virement ou dépôt à la BNC</b><div class="text-xl font-extrabold text-teal-700 select-all my-1">26 100 249 43</div><span class="text-xs text-slate-500">Pour le code SWIFT, contacte-nous : <a class="underline" href="mailto:redaction@mordus2med.com">redaction@mordus2med.com</a></span></div>
+                <p class="text-center text-sm text-slate-600 pt-2">Merci, de la part de La Rédaction 🩺</p>
+            </div>
         </div>
 
         <div id="tab-appreciation" class="max-w-3xl mx-auto space-y-6 hidden">
@@ -8366,7 +8384,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         function mmUrlSync(tab) {
             try {
                 if (!/^(|\?tab=[a-z]+(&jeu=\d+)?|\?cas)$/.test(location.search) || /access_token|type=recovery/.test(location.hash)) return;
-                const q = ['numeros', 'gratuit', 'garde', 'appreciation', 'dashboard', 'admin'].indexOf(tab) >= 0 ? '?tab=' + tab : '';
+                const q = ['numeros', 'gratuit', 'garde', 'appreciation', 'don', 'dashboard', 'admin'].indexOf(tab) >= 0 ? '?tab=' + tab : '';
                 if (location.search !== q) history.replaceState(null, '', location.pathname + q);
             } catch (e) {}
         }
@@ -8422,7 +8440,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (tab === 'garde') { renderGarde(); gardeMarkSeen(); }
             if (tab === 'gratuit') renderFree();
             if (tab === 'dashboard') loadNotifs();
-            ['accueil', 'numeros', 'dashboard', 'admin', 'appreciation', 'garde', 'gratuit'].forEach(t => {
+            ['accueil', 'numeros', 'dashboard', 'admin', 'appreciation', 'garde', 'gratuit', 'don'].forEach(t => {
                 const el = document.getElementById('tab-' + t);
                 if(el) el.classList.add('hidden');
                 const btn = document.getElementById('btn-' + t);
@@ -11853,7 +11871,7 @@ show();
             setInterval(() => { if (document.visibilityState === 'visible' && (tabs >= 3 || Date.now() - t0 > 90000)) fire('engage'); }, 5000);
         }
             // ====== PAGE 404 ======
-        const MM_ROUTES = ['', 'accueil', 'numeros', 'gratuit', 'garde', 'appreciation', 'dashboard', 'admin'];
+        const MM_ROUTES = ['', 'accueil', 'numeros', 'gratuit', 'garde', 'appreciation', 'don', 'dashboard', 'admin'];
         function show404() { const e = document.getElementById('mm-404'); if (e) { e.classList.remove('hidden'); e.scrollTop = 0; document.title = '404 – Dossier introuvable | Mordus de Médecine'; try { track('page_404', (location.pathname + location.hash).slice(0, 80)); } catch (x) {} } }
         function hide404(tab) {
             const e = document.getElementById('mm-404'); if (e) e.classList.add('hidden');
@@ -11865,7 +11883,7 @@ show();
             // 404 seulement sur demande explicite : #404, #/chemin-inconnu ou ?404 (jamais pour les liens d'authentification ou l'adresse du site)
             const h = (location.hash || '').replace(/^#/, '');
             if (/(^|&)404(=|&|$)/.test(location.search.replace(/^\?/, '')) || h === '404' || (h.charAt(0) === '/' && h.length > 1)) { show404(); return; }
-            if (h === 'numeros' || h === 'gratuit' || h === 'garde' || h === 'appreciation') { try { switchTab(h); } catch (x) {} }
+            if (h === 'numeros' || h === 'gratuit' || h === 'garde' || h === 'appreciation' || h === 'don') { try { switchTab(h); } catch (x) {} }
         }
         window.addEventListener('hashchange', route404);
         window.addEventListener('load', () => setTimeout(route404, 400));
@@ -12115,7 +12133,7 @@ show();
         });
         // ouverture depuis une notification : ?tab=garde, ?tab=numeros…
         window.addEventListener('load', () => setTimeout(() => {
-            try { const t = new URLSearchParams(location.search).get('tab'); if (t && ['accueil', 'numeros', 'gratuit', 'garde', 'appreciation'].indexOf(t) >= 0) { switchTab(t); }  /* dashboard/admin : voir plus bas (attend la connexion) */ } catch (e) {}
+            try { const t = new URLSearchParams(location.search).get('tab'); if (t && ['accueil', 'numeros', 'gratuit', 'garde', 'appreciation', 'don'].indexOf(t) >= 0) { switchTab(t); }  /* dashboard/admin : voir plus bas (attend la connexion) */ } catch (e) {}
         }, 900));
 
         function skinAuto(){ try { return localStorage.getItem('mm_skin_auto') === '1'; } catch (e) { return false; } }
