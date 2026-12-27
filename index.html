@@ -2467,7 +2467,7 @@ html[data-skin="lav"][data-pal="neon"] #mm-vt-card h4{font-family:"Pacifico","Ca
         gratuit: ['Contenu gratuit : lire, jouer, partager – Mordus de Médecine', 'Un petit cadeau de la rédaction : cas cliniques, jeux et anecdotes de médecine à lire, à jouer et à partager. Aucune inscription nécessaire.', '?tab=gratuit'],
         garde: ['Salle de garde : le mur des anecdotes – Mordus de Médecine', 'Les anecdotes de garde les plus drôles de médecins et d’étudiants en médecine, relues par l’équipe avant publication.', '?tab=garde'],
         appreciation: ['Prise de température : vos avis – Mordus de Médecine', 'Les avis des lecteurs sur chaque numéro du magazine Mordus de Médecine : prenez la température de chaque numéro.', '?tab=appreciation'],
-        don: ['Faire un don – Mordus de Médecine', 'Soutiens Mordus de Médecine : matériel promotionnel et campagnes. Dons par virement ou dépôt à la BNC.', '?tab=don']
+        don: ['Faire un don – Mordus de Médecine', 'Soutiens Mordus de Médecine : matériel promotionnel et campagnes. Annonce ton vœu de don : aucun paiement sur le site.', '?tab=don']
     };
     function mmSeoSync(tab) {
         try {
@@ -3464,9 +3464,19 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                 <h3 class="font-bold text-slate-800 pt-2">Pour l'instant, les dons servent à :</h3>
                 <div class="flex items-center gap-3 rounded-2xl border-2 border-teal-100 bg-teal-50 p-4"><span class="text-3xl" aria-hidden="true">🔑</span><div class="text-sm text-slate-700"><b>Du matériel promotionnel</b><br>porte-clés, affiches, par exemple</div></div>
                 <div class="flex items-center gap-3 rounded-2xl border-2 border-teal-100 bg-teal-50 p-4"><span class="text-3xl" aria-hidden="true">📣</span><div class="text-sm text-slate-700"><b>Les campagnes promotionnelles</b><br>pour faire découvrir le magazine</div></div>
-                <h3 class="font-bold text-slate-800 pt-3">Comment donner</h3>
-                <div class="rounded-2xl border border-slate-200 p-4 text-sm"><b>Virement ou dépôt à la BNC</b><div class="text-xl font-extrabold text-teal-700 select-all my-1">26 100 249 43</div><span class="text-xs text-slate-500">Pour le code SWIFT, contacte-nous : <a class="underline" href="mailto:redaction@mordus2med.com">redaction@mordus2med.com</a></span></div>
-                <p class="text-center text-sm text-slate-600 pt-2">Merci, de la part de La Rédaction 🩺</p>
+                <div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-sm text-amber-900"><b>⚠️ Aucun paiement ne se fait sur ce site.</b><br>Ce formulaire annonce seulement ton vœu. Après examen, La Rédaction pourra t'envoyer par email les coordonnées pour donner.</div>
+                <div id="don-confirm" class="hidden text-center space-y-2 pt-2"><p class="text-sm text-slate-700">Confirme ton vœu de don pour avertir La Rédaction.</p><button type="button" id="don-cbtn" onclick="donConfirm()" class="rounded-full bg-teal-700 text-white font-bold px-6 py-3">Confirmer mon vœu</button></div>
+                <form id="don-form" onsubmit="donSend(event)" class="space-y-3">
+                    <h3 class="font-bold text-slate-800 pt-2">Mon vœu de don</h3>
+                    <input id="don-name" required maxlength="80" autocomplete="name" placeholder="Ton nom *" aria-label="Ton nom" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <input id="don-email" type="email" required maxlength="254" autocomplete="email" placeholder="Ton adresse email *" aria-label="Ton adresse email" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <input id="don-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+                    <h3 class="font-bold text-slate-800 pt-1">Montant</h3>
+                    <div class="grid grid-cols-3 gap-2"><button type="button" data-don="250" onclick="donPick(250)" class="don-amt rounded-2xl border-2 border-slate-200 py-3 text-center"><b class="block text-lg">250 G</b><span class="block text-xs opacity-80" data-usd="250"></span></button><button type="button" data-don="500" onclick="donPick(500)" class="don-amt rounded-2xl border-2 border-slate-200 py-3 text-center"><b class="block text-lg">500 G</b><span class="block text-xs opacity-80" data-usd="500"></span></button><button type="button" data-don="1000" onclick="donPick(1000)" class="don-amt rounded-2xl border-2 border-slate-200 py-3 text-center"><b class="block text-lg">1 000 G</b><span class="block text-xs opacity-80" data-usd="1000"></span></button></div>
+                    <input id="don-other" type="number" min="50" max="1000000" step="1" inputmode="numeric" oninput="donPick(0)" placeholder="Ou inscris ton montant (en gourdes)" aria-label="Autre montant en gourdes" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <button type="submit" id="don-btn" class="w-full rounded-full bg-teal-700 text-white font-bold py-3.5">💝 Envoyer mon vœu de don</button>
+                </form>
+                <p id="don-msg" class="text-center text-sm font-semibold text-slate-700" role="status"></p>
             </div>
         </div>
 
@@ -8430,12 +8440,48 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             switchTab('gratuit');
             setTimeout(() => { const c = document.getElementById('cal-card'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
         }
+        // ====== Vœux de don (aucun paiement sur le site) ======
+        let donAmount = 0; const donOpened = Date.now();
+        function donUsd() {
+            let r = 131.07; try { const v = Number(curRates().USD); if (v > 0) r = v; } catch (e) {}
+            document.querySelectorAll('#tab-don [data-usd]').forEach(el => { el.textContent = '≈ ' + (Number(el.dataset.usd) / r).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $ US'; });
+        }
+        function donPick(n) {
+            donAmount = n; if (n) document.getElementById('don-other').value = '';
+            document.querySelectorAll('#tab-don .don-amt').forEach(b => { const on = Number(b.dataset.don) === n; b.style.background = on ? '#0f766e' : ''; b.style.color = on ? '#fff' : ''; b.style.borderColor = on ? '#0f766e' : ''; b.setAttribute('aria-pressed', on); });
+        }
+        async function donCall(body) {
+            try { const r = await fetch(SUPABASE_URL + '/functions/v1/don', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY }, body: JSON.stringify(body) }); return await r.json(); } catch (e) { return { ok: false }; }
+        }
+        async function donSend(ev) {
+            ev.preventDefault();
+            const msg = document.getElementById('don-msg'), btn = document.getElementById('don-btn');
+            const amount = donAmount || Number(document.getElementById('don-other').value);
+            if (!(amount >= 50)) { msg.textContent = 'Choisis un montant, ou inscris le tien (50 G au minimum).'; return; }
+            btn.disabled = true; msg.textContent = 'Envoi…';
+            const r = await donCall({ action: 'wish', name: document.getElementById('don-name').value, email: document.getElementById('don-email').value, amount: amount, website: document.getElementById('don-web').value, t: Date.now() - donOpened });
+            btn.disabled = false;
+            if (r.ok) { document.getElementById('don-form').classList.add('hidden'); msg.textContent = '📧 Ouvre l’email que tu viens de recevoir et confirme ton vœu (regarde aussi les indésirables).'; }
+            else msg.textContent = r.reason === 'email' ? 'Cette adresse email ne semble pas valide.' : r.reason === 'limit' ? 'Trop d’essais. Réessaie plus tard.' : 'L’envoi n’a pas fonctionné. Réessaie dans un instant.';
+        }
+        async function donConfirm() {
+            const msg = document.getElementById('don-msg'), btn = document.getElementById('don-cbtn');
+            btn.disabled = true; msg.textContent = 'Un instant…';
+            const r = await donCall({ action: 'confirm', token: new URLSearchParams(location.search).get('c') });
+            if (r.ok) { document.getElementById('don-confirm').classList.add('hidden'); msg.textContent = 'Merci ! La Rédaction est avertie. Aucun paiement n’a été fait.'; }
+            else { btn.disabled = false; msg.textContent = 'Ce lien ne fonctionne pas. Réessaie, ou refais ton vœu.'; }
+        }
+        function donShow() {
+            donUsd(); try { curFetchLive(false).then(donUsd); } catch (e) {}
+            if (new URLSearchParams(location.search).get('c')) { document.getElementById('don-confirm').classList.remove('hidden'); document.getElementById('don-form').classList.add('hidden'); }
+        }
         function switchTab(tab) {
             if (tab === 'admin' && !(currentUser && currentUser.role === 'admin')) tab = 'accueil';
             if (tab === 'accueil' && window.__vtLate) { window.__vtLate = false; setTimeout(() => { try { if (document.getElementById('tab-accueil') && !document.getElementById('tab-accueil').classList.contains('hidden')) vtMaybe(true); } catch (e) {} }, 1500); }
             mmUrlSync(tab); mmSeoSync(tab); try { sessionStorage.setItem('mm_tab', tab); } catch (e) {}
             if (tab === 'dashboard' && currentUser) loadCurrentUser().then(() => { refreshUI(); renderDashboard(); });
             if (tab === 'appreciation') renderReviewsTab();
+            if (tab === 'don') donShow();
             if (tab === 'garde') { renderGarde(); gardeMarkSeen(); }
             if (tab === 'gratuit') renderFree();
             if (tab === 'dashboard') loadNotifs();
