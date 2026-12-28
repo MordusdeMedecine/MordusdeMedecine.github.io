@@ -25,10 +25,13 @@ Deno.serve(async (req) => {
       const name = String(b.name || "").replace(/\s+/g, " ").trim(), email = String(b.email || "").trim().toLowerCase(), amount = Math.round(Number(b.amount));
       if (name.length < 2 || name.length > 80) return json(req, { ok: false, reason: "name" }, 400);
       if (email.length > 254 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/.test(email)) return json(req, { ok: false, reason: "email" }, 400);
-      if (!(amount >= 50 && amount <= 1000000)) return json(req, { ok: false, reason: "amount" }, 400);
+      if (!(amount >= 50 && amount <= 20000)) return json(req, { ok: false, reason: "amount" }, 400);
       const iph = (await sha(((req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?") + KEY)).slice(0, 32);
       // limites : 3 vœux / heure / adresse IP, 3 / jour / email, 30 / heure au total
       if ((await rows(`select=id&ip_hash=eq.${iph}&created_at=gte.${isoAgo(60)}`)).length >= 3 || (await rows(`select=id&email=eq.${encodeURIComponent(email)}&created_at=gte.${isoAgo(1440)}`)).length >= 3 || (await rows(`select=id&created_at=gte.${isoAgo(60)}`)).length >= 30) return json(req, { ok: false, reason: "limit" }, 429);
+      // plafond : 20 000 G au total par personne (vœux déjà confirmés + celui-ci)
+      const deja = (await rows(`select=amount_htg&email=eq.${encodeURIComponent(email)}&confirmed_at=not.is.null`)).reduce((s: number, v: { amount_htg: number }) => s + v.amount_htg, 0);
+      if (deja + amount > 20000) return json(req, { ok: false, reason: "cap" }, 400);
       const ins = await fetch(TBL, { method: "POST", headers: { ...H, Prefer: "return=representation" }, body: JSON.stringify({ name, email, amount_htg: amount, ip_hash: iph }) });
       const row = (await ins.json().catch(() => []))?.[0];
       if (!row?.token) return json(req, { ok: false, reason: "server" }, 500);
@@ -38,6 +41,49 @@ Deno.serve(async (req) => {
       if (!r.ok) { console.log("brevo confirm", r.status); return json(req, { ok: false, reason: "mail" }, 502); }
       return json(req, { ok: true });
     }
+    // formulaire du donateur : lien personnel, transmis par La Rédaction si le vœu est accepté (valable 30 jours)
+    if (b?.action === "info" || b?.action === "sms" || b?.action === "code") {
+      const k = String(b.k || "");
+      if (!/^[0-9a-f-]{36}$/i.test(k)) return json(req, { ok: false, reason: "invalid" }, 400);
+      const v = (await rows(`select=id,amount_htg,email,confirmed_at&accept_token=eq.${k}&confirmed_at=not.is.null`))[0];
+      if (!v || Date.now() - Date.parse(v.confirmed_at) > 30 * 86400000) return json(req, { ok: false, reason: "invalid" }, 404);
+      const T = `${SB}/rest/v1/don_infos`;
+      const cur = await fetch(`${T}?voeu_id=eq.${v.id}&select=*`, { headers: H });
+      if (!cur.ok) throw new Error(`db ${cur.status}`);
+      const d = (await cur.json())[0];
+      if (d?.verified_at) return json(req, { ok: true, done: true });
+      if (b.action === "info") return json(req, { ok: true, amount: v.amount_htg });
+      if (b.action === "sms") {
+        const type = b.type === "entreprise" ? "entreprise" : "personne";
+        const name = String(b.name || "").replace(/\s+/g, " ").trim(), idn = String(b.id_number || "").trim();
+        let phone = String(b.phone || "").replace(/[\s().-]/g, "");
+        if (/^\d{8}$/.test(phone)) phone = "+509" + phone;
+        const country = String(b.country || "").toUpperCase();
+        if (!/^[A-Z]{2}$/.test(country)) return json(req, { ok: false, reason: "country" }, 400);
+        if (name.length < 2 || name.length > 120) return json(req, { ok: false, reason: "name" }, 400);
+        if (!/^[0-9A-Za-z -]{4,30}$/.test(idn)) return json(req, { ok: false, reason: "id" }, 400);
+        if (!/^\+\d{10,15}$/.test(phone)) return json(req, { ok: false, reason: "phone" }, 400);
+        // limites (chaque SMS coûte des crédits) : 3 envois, un par minute
+        if (d && d.sends >= 3) return json(req, { ok: false, reason: "limit" }, 429);
+        if (d?.code_sent_at && Date.now() - Date.parse(d.code_sent_at) < 60000) return json(req, { ok: false, reason: "wait" }, 429);
+        const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+        const up = await fetch(`${T}?on_conflict=voeu_id`, { method: "POST", headers: { ...H, Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ voeu_id: v.id, donor_type: type, name, country, id_number: idn, phone, code_hash: await sha(code + v.id + KEY), code_sent_at: new Date().toISOString(), sends: (d?.sends || 0) + 1, attempts: 0 }) });
+        if (!up.ok) throw new Error(`db ${up.status}`);
+        const s = await fetch("https://api.brevo.com/v3/transactionalSMS/send", { method: "POST", headers: { "api-key": BREVO, "Content-Type": "application/json" }, body: JSON.stringify({ sender: "Mordus", recipient: phone.slice(1), content: `Mordus de Medecine : ton code est ${code} (valable 10 min).`, type: "transactional" }) });
+        if (!s.ok) { console.log("brevo sms", s.status); return json(req, { ok: false, reason: "sms" }, 502); }
+        return json(req, { ok: true });
+      }
+      if (!d?.code_hash || Date.now() - Date.parse(d.code_sent_at) > 600000) return json(req, { ok: false, reason: "expired" }, 400);
+      if (d.attempts >= 5) return json(req, { ok: false, reason: "limit" }, 429);
+      const good = d.code_hash === await sha(String(b.code || "").trim() + v.id + KEY);
+      const pa = await fetch(`${T}?voeu_id=eq.${v.id}`, { method: "PATCH", headers: H, body: JSON.stringify(good ? { verified_at: new Date().toISOString(), code_hash: null } : { attempts: d.attempts + 1 }) });
+      if (!pa.ok) throw new Error(`db ${pa.status}`);
+      if (!good) return json(req, { ok: false, reason: "code" }, 400);
+      // le numéro d'identité ne circule pas par email : il reste dans la base
+      const n = await send({ sender: { id: 2 }, to: [{ email: TO }], replyTo: { email: v.email }, subject: "💝 Donateur vérifié", tags: ["don-infos"], htmlContent: box("Informations reçues", `<b>Nom :</b> ${esc(d.name)} (${d.donor_type})<br><b>Pays :</b> ${esc(d.country)}<br><b>Téléphone vérifié :</b> ${esc(d.phone)}<br><b>Montant annoncé :</b> ${gdes(v.amount_htg)}<br><br>Le numéro d'identité est enregistré dans la base (table don_infos).`) });
+      if (!n.ok) console.log("brevo infos", n.status);
+      return json(req, { ok: true });
+    }
     if (b?.action === "confirm") {
       const token = String(b.token || "");
       if (!/^[0-9a-f-]{36}$/i.test(token)) return json(req, { ok: false, reason: "invalid" }, 400);
@@ -45,7 +91,8 @@ Deno.serve(async (req) => {
       const up = await fetch(`${TBL}?token=eq.${token}&confirmed_at=is.null`, { method: "PATCH", headers: { ...H, Prefer: "return=representation" }, body: JSON.stringify({ confirmed_at: new Date().toISOString() }) });
       const v = (await up.json().catch(() => []))?.[0];
       if (!v) return (await rows(`select=id&token=eq.${token}`)).length ? json(req, { ok: true }) : json(req, { ok: false, reason: "invalid" }, 404);
-      const r = await send({ sender: { id: 2 }, to: [{ email: TO }], replyTo: { email: v.email }, subject: `💝 Vœu de don : ${gdes(v.amount_htg)}`, tags: ["don-voeu"], htmlContent: box("Nouveau vœu de don", `<b>Nom :</b> ${esc(v.name)}<br><b>Email (confirmé) :</b> ${esc(v.email)}<br><b>Montant annoncé :</b> ${gdes(v.amount_htg)}<br><br>Après examen, réponds à ce message pour envoyer les coordonnées, si tu le souhaites.`) });
+      const total = (await rows(`select=amount_htg&email=eq.${encodeURIComponent(v.email)}&confirmed_at=not.is.null`)).reduce((s: number, x: { amount_htg: number }) => s + x.amount_htg, 0);
+      const r = await send({ sender: { id: 2 }, to: [{ email: TO }], replyTo: { email: v.email }, subject: `💝 Vœu de don : ${gdes(v.amount_htg)}`, tags: ["don-voeu"], htmlContent: box("Nouveau vœu de don", `<b>Nom :</b> ${esc(v.name)}<br><b>Email (confirmé) :</b> ${esc(v.email)}<br><b>Montant annoncé :</b> ${gdes(v.amount_htg)}<br><b>Total confirmé par cette adresse :</b> ${gdes(total)}${total > 20000 ? " ⚠️ PLAFOND DÉPASSÉ" : ""}<br><br><b>Si tu acceptes ce vœu</b>, envoie ce lien personnel au donateur (valable 30 jours, ne le partage avec personne d'autre) :<br>${SITE}/don/infos/?k=${v.accept_token}`) });
       if (!r.ok) { console.log("brevo notify", r.status); await fetch(`${TBL}?id=eq.${v.id}`, { method: "PATCH", headers: H, body: JSON.stringify({ confirmed_at: null }) }); return json(req, { ok: false, reason: "server" }, 502); }
       return json(req, { ok: true });
     }

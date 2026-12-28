@@ -11,6 +11,19 @@
     <meta name="google-site-verification" content="eEdM8h4Ng4jeebnIiyMiEauhfW1bUO7BM8GBS1R7B64" />
     <meta name="author" content="Mordus de Médecine">
     <link rel="manifest" href="manifest.webmanifest">
+    <!-- Application Google Play : pas de boutons d'achat ni de don (règle de Google). Le site web n'est pas concerné. -->
+    <script>
+    (function () {
+        var app = false;
+        try { app = /[?&]source=playstore(&|$)/.test(location.search) || document.referrer.indexOf('android-app://com.mordus2med') === 0 || sessionStorage.getItem('mm_app') === '1'; if (app) sessionStorage.setItem('mm_app', '1'); } catch (e) {}
+        window.MM_APP = app;
+        if (!app) return;
+        document.documentElement.classList.add('mm-app');
+        var open = window.open;
+        window.open = function (u) { if (/take\.app/i.test(String(u || ''))) return null; return open.apply(window, arguments); };
+    })();
+    </script>
+    <style>html:not(.mm-app) .mm-app-only { display: none !important; } html.mm-app #btn-don, html.mm-app #tab-don, html.mm-app #offers-box, html.mm-app .mm-achat, html.mm-app .mm-offer-tag, html.mm-app a[href*="take.app"], html.mm-app [onclick="openLegal('faq')"] { display: none !important; }</style>
     <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="theme-color" content="#d946ef">
     <meta property="og:type" content="website">
@@ -2651,7 +2664,7 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                 <div class="steps pt-3">
                     <div class="step s1"><span class="step-num">1</span><div class="step-ico"><span data-ico="stetho" data-ico-class="w-9 h-9"></span></div>
                         <h4>La consultation</h4><p>Créez votre compte en une minute. Raamyah ouvre votre dossier patient, sans salle d'attente.</p></div>
-                    <div class="step s2"><span class="step-num">2</span><div class="step-ico"><span data-ico="clipboard" data-ico-class="w-9 h-9"></span></div>
+                    <div class="step s2 mm-achat"><span class="step-num">2</span><div class="step-ico"><span data-ico="clipboard" data-ico-class="w-9 h-9"></span></div>
                         <h4>L'ordonnance</h4><p>Choisissez votre numéro sur notre boutique <a href="https://take.app/fr/mordus" target="_blank" rel="noopener" class="text-fuchsia-700 font-bold underline">TakeApp</a> (en gourdes), puis déposez votre reçu dans votre dossier patient.</p></div>
                     <div class="step s3"><span class="step-num">3</span><div class="step-ico"><span data-ico="pill" data-ico-class="w-9 h-9"></span></div>
                         <h4>Le traitement</h4><p>Votre numéro est délivré à vie, sur tous vos appareils. Posologie : une page par jour, rires à volonté.</p></div>
@@ -2766,8 +2779,9 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                 </div>
 
                 <div class="dossier-sheet space-y-4" style="padding:.9rem">
+                <button type="button" class="mm-app-only bg-teal-600 text-white text-sm font-semibold px-4 py-2 rounded-xl" onclick="playRestore(true)">Retrouver mes achats</button>
                 <!-- FORMULAIRE DE SOUMISSION DU REÇU TAKEAPP -->
-                <div id="dash-rcpt" class="bg-amber-50/70 border border-amber-200 p-5 rounded-2xl space-y-3">
+                <div id="dash-rcpt" class="mm-achat bg-amber-50/70 border border-amber-200 p-5 rounded-2xl space-y-3">
                     <h3 class="text-sm font-bold text-amber-900 flex items-center gap-2">
                         <span data-ico="clipboard" data-ico-class="w-5 h-5"></span> Déposer mon ordonnance (reçu TakeApp)
                     </h3>
@@ -3473,7 +3487,7 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                     <input id="don-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
                     <h3 class="font-bold text-slate-800 pt-1">Montant</h3>
                     <div class="grid grid-cols-3 gap-2"><button type="button" data-don="250" onclick="donPick(250)" class="don-amt rounded-2xl border-2 border-slate-200 py-3 text-center"><b class="block text-lg">250 G</b><span class="block text-xs opacity-80" data-usd="250"></span></button><button type="button" data-don="500" onclick="donPick(500)" class="don-amt rounded-2xl border-2 border-slate-200 py-3 text-center"><b class="block text-lg">500 G</b><span class="block text-xs opacity-80" data-usd="500"></span></button><button type="button" data-don="1000" onclick="donPick(1000)" class="don-amt rounded-2xl border-2 border-slate-200 py-3 text-center"><b class="block text-lg">1 000 G</b><span class="block text-xs opacity-80" data-usd="1000"></span></button></div>
-                    <input id="don-other" type="number" min="50" max="1000000" step="1" inputmode="numeric" oninput="donPick(0)" placeholder="Ou inscris ton montant (en gourdes)" aria-label="Autre montant en gourdes" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
+                    <input id="don-other" type="number" min="50" max="20000" step="1" inputmode="numeric" oninput="donPick(0)" placeholder="Ou inscris ton montant (en gourdes)" aria-label="Autre montant en gourdes" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm">
                     <button type="submit" id="don-btn" class="w-full rounded-full bg-teal-700 text-white font-bold py-3.5">💝 Envoyer mon vœu de don</button>
                 </form>
                 <p id="don-msg" class="text-center text-sm font-semibold text-slate-700" role="status"></p>
@@ -3777,6 +3791,7 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                 <button type="button" onclick="openLegal('apropos')" class="text-teal-700 hover:underline">À propos / Histoire</button>
                 <button type="button" onclick="openContact()" class="text-teal-700 hover:underline">Nous contacter</button>
                 <button type="button" onclick="openLegal('confidentialite')" class="text-teal-700 hover:underline">Politique de confidentialité</button>
+                <a href="/conditions/" class="text-teal-700 hover:underline">Termes et conditions</a>
                 <a href="blog/" class="text-teal-700 hover:underline">Blog</a>
                 <a href="https://www.facebook.com/share/19bPxSuKwG/" target="_blank" rel="noopener noreferrer" onclick="try{track('facebook_clic','pied de page')}catch(e){}" class="inline-flex items-center gap-1.5 text-teal-700 hover:underline" aria-label="Notre page Facebook (s'ouvre dans un nouvel onglet)"><svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>Notre page Facebook</a>
             </nav>
@@ -5030,6 +5045,8 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
                 try { annApply(); } catch (e) {}
                 try { curSync(); } catch (e) {}
             } catch (e) {}
+            // lien public ?legal=confidentialite (demandé par Google Play)
+            try { const l = new URLSearchParams(location.search).get('legal'); if (l && !document.getElementById('legal-modal')) openLegal(l); } catch (e) {}
         }
         function legalOf(key) {
             const d = LEGAL_PAGES[key]; if (!d) return null;
@@ -5829,7 +5846,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             ],
             autos: [
                 { t: '🔒 Mon numéro est verrouillé', k: 'verrouillé, verrouille, bloqué, bloque, débloquer, debloquer, accès, acces', b: "Pour déverrouiller un numéro, achetez-le sur notre boutique, puis déposez votre numéro de reçu (et si possible la photo du reçu) dans votre dossier patient. L'équipe valide dès son retour." },
-                { t: '💊 Abonnement et paiement', k: 'abonnement, paiement, payer, takeapp, prix, tarif', b: "Les numéros s'achètent sur notre boutique TakeApp. Après l'achat, déposez votre numéro de reçu dans votre dossier patient : votre numéro sera déverrouillé après validation." },
+                { t: '💊 Abonnement et paiement', k: 'abonnement, paiement, payer, takeapp, prix, tarif', b: window.MM_APP ? "Connectez-vous pour retrouver vos numéros dans votre dossier patient." : "Les numéros s'achètent sur notre boutique TakeApp. Après l'achat, déposez votre numéro de reçu dans votre dossier patient : votre numéro sera déverrouillé après validation." },
                 { t: '🧾 Envoyer mon reçu', k: 'reçu, recu, preuve, photo', b: "Dans votre dossier patient, rubrique « Déposer mon ordonnance » : saisissez le numéro de reçu TakeApp (ou le numéro de magazine souhaité) et joignez la photo du reçu en JPG." },
                 { t: '💡 Une suggestion', k: 'suggestion, idée, idee, proposer, proposition', b: "Merci pour votre idée ! Laissez-nous votre courriel et votre message avec le bouton ci-dessous : l'équipe lit tout." }
             ]
@@ -6481,6 +6498,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             document.addEventListener('pointerdown', e => { const pn = document.getElementById('help-panel'); if (pn && pn.classList.contains('open') && !pn.contains(e.target) && !e.target.closest('#help-fab')) toggleHelp(false); }, true);
         })();
         function openLegal(key) {
+            if (window.MM_APP && key === 'faq') return;
             const pg = legalOf(key); if (!pg) return;
             const old = document.getElementById('legal-modal'); if (old) old.remove();
             const d = document.createElement('div');
@@ -6565,6 +6583,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             return /^https:\/\//.test(u) ? u : '';
         }
         function offerGo(i) {
+            if (window.MM_APP) return;
             const o = OFFERS[i]; if (!o) return;
             try { track('offre_clic', o.title); } catch (e) {}
             const u = offerLink(o);
@@ -8250,6 +8269,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             renderIssues();
             renderCountdown();
             showUnreadMessages();
+            if (window.MM_APP && currentUser && playChecked !== currentUser.id) { playChecked = currentUser.id; playRestore(false); }
             setTimeout(maybeStartTutorial, 600);
             setTimeout(() => waPopupMaybe(0), 4000);
         }
@@ -8457,12 +8477,12 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             ev.preventDefault();
             const msg = document.getElementById('don-msg'), btn = document.getElementById('don-btn');
             const amount = donAmount || Number(document.getElementById('don-other').value);
-            if (!(amount >= 50)) { msg.textContent = 'Choisis un montant, ou inscris le tien (50 G au minimum).'; return; }
+            if (!(amount >= 50 && amount <= 20000)) { msg.textContent = 'Choisis un montant, ou inscris le tien (entre 50 G et 20 000 G).'; return; }
             btn.disabled = true; msg.textContent = 'Envoi…';
             const r = await donCall({ action: 'wish', name: document.getElementById('don-name').value, email: document.getElementById('don-email').value, amount: amount, website: document.getElementById('don-web').value, t: Date.now() - donOpened });
             btn.disabled = false;
             if (r.ok) { document.getElementById('don-form').classList.add('hidden'); msg.textContent = '📧 Ouvre l’email que tu viens de recevoir et confirme ton vœu (regarde aussi les indésirables).'; }
-            else msg.textContent = r.reason === 'email' ? 'Cette adresse email ne semble pas valide.' : r.reason === 'limit' ? 'Trop d’essais. Réessaie plus tard.' : 'L’envoi n’a pas fonctionné. Réessaie dans un instant.';
+            else msg.textContent = r.reason === 'email' ? 'Cette adresse email ne semble pas valide.' : r.reason === 'limit' ? 'Trop d’essais. Réessaie plus tard.' : r.reason === 'cap' ? 'Les dons sont limités à 20 000 G au total par personne.' : 'L’envoi n’a pas fonctionné. Réessaie dans un instant.';
         }
         async function donConfirm() {
             const msg = document.getElementById('don-msg'), btn = document.getElementById('don-cbtn');
@@ -8476,6 +8496,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             if (new URLSearchParams(location.search).get('c')) { document.getElementById('don-confirm').classList.remove('hidden'); document.getElementById('don-form').classList.add('hidden'); }
         }
         function switchTab(tab) {
+            if (window.MM_APP && tab === 'don') tab = 'accueil';
             if (tab === 'admin' && !(currentUser && currentUser.role === 'admin')) tab = 'accueil';
             if (tab === 'accueil' && window.__vtLate) { window.__vtLate = false; setTimeout(() => { try { if (document.getElementById('tab-accueil') && !document.getElementById('tab-accueil').classList.contains('hidden')) vtMaybe(true); } catch (e) {} }, 1500); }
             mmUrlSync(tab); mmSeoSync(tab); try { sessionStorage.setItem('mm_tab', tab); } catch (e) {}
@@ -10938,12 +10959,56 @@ show();
             generateAdminTokenPreview();
         }
 
+        // ====== Achat dans l'application Google Play ======
+        const PLAY_METHOD = 'https://play.google.com/billing';
+        let playBusy = false;
+        async function playVerify(sku, token) {
+            const { data, error } = await sb.functions.invoke('play-verify', { body: { sku: sku, token: token } });
+            return !error && !!(data && data.ok);
+        }
+        async function playBuy(iss) {
+            if (playBusy) return;
+            if (!window.getDigitalGoodsService || !window.PaymentRequest) { toast("L'achat n'est pas encore disponible dans l'application.", 'error'); return; }
+            playBusy = true;
+            const sku = 'numero_' + iss.id;
+            try {
+                // rien à attendre avant show() : le navigateur exige que ce soit la suite directe du toucher
+                const res = await new PaymentRequest([{ supportedMethods: PLAY_METHOD, data: { sku: sku } }], { total: { label: 'Total', amount: { currency: 'USD', value: '0' } } }).show();
+                const ok = await playVerify(sku, res.details.purchaseToken || res.details.token);
+                await res.complete(ok ? 'success' : 'fail');
+                if (ok) { await playReload(); toast('Merci ! Votre numéro est déverrouillé.', 'success'); }
+                else toast('Paiement reçu mais pas encore confirmé. Touchez « Retrouver mes achats ».', 'error');
+            } catch (e) {
+                if (!e || e.name !== 'AbortError') toast("L'achat n'a pas pu se faire.", 'error');
+            } finally { playBusy = false; }
+        }
+        // reprend un achat payé mais non enregistré (coupure réseau, nouveau téléphone)
+        async function playReload() {
+            const r = await sb.from('unlocked_issues').select('issue_id').eq('user_id', currentUser.id);
+            if (!r.error) currentUser.unlockedIssues = (r.data || []).map(x => x.issue_id);
+            syncUserUnlockedIssues(); renderIssues();
+        }
+        let playChecked = null;
+        async function playRestore(say) {
+            if (!window.MM_APP || !window.getDigitalGoodsService || !currentUser) { if (say) toast(currentUser ? "Indisponible ici." : "Connectez-vous d'abord.", 'error'); return; }
+            try {
+                const svc = await window.getDigitalGoodsService(PLAY_METHOD);
+                let n = 0;
+                for (const p of await svc.listPurchases()) if (await playVerify(p.itemId, p.purchaseToken)) n++;
+                if (n) await playReload();
+                if (say) toast(n ? 'Achats retrouvés.' : 'Aucun achat à retrouver.', 'success');
+            } catch (e) { if (say) toast('Impossible pour le moment.', 'error'); }
+        }
+
         function handleCardClick(id) {
             const iss = issues.find(i => i.id === id);
             if(!iss || iss.title === "Prochainement disponible") return;
 
             if(iss.unlocked) {
                 openAppReader(iss);
+            } else if (window.MM_APP) {
+                if (!currentUser) openAuthModal('register');
+                else playBuy(iss);
             } else {
                 if(!currentUser) {
                     openAuthModal('register', iss.takeAppUrl);
@@ -11839,6 +11904,7 @@ show();
             setTimeout(function offerPopup() {
                 const busy = !document.getElementById('reader-view').classList.contains('hidden') || !document.getElementById('auth-modal').classList.contains('hidden') || document.getElementById('mm-popup') || document.getElementById('legal-modal');
                 if (busy) { setTimeout(offerPopup, 30000); return; }
+                if (window.MM_APP) return;
                 const o = OFFERS[0];
                 let sig = 'none';
                 if (o) sig = 'o' + o.id;
