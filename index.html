@@ -3923,7 +3923,7 @@ html[data-skin="soir"][data-pal="gazon"] #mm-newsign{--n:#5dff7a}
             const email = document.getElementById('auth-email').value.trim().toLowerCase();
             const errorEl = document.getElementById('auth-error-msg');
             if (!email) { errorEl.className = 'text-xs font-semibold text-rose-600'; errorEl.innerText = "Entrez d'abord votre adresse e-mail ci-dessus."; return; }
-            if (!tsReady()) { errorEl.className = 'text-xs font-semibold text-rose-600'; errorEl.innerText = "Patientez une seconde : la vérification « je suis humain » n'est pas terminée."; return; }
+            if (!tsReady()) { errorEl.className = 'text-xs font-semibold text-rose-600'; errorEl.innerText = tsWaitMsg(); return; }
             await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname, captchaToken: tsToken || undefined }); tsReset();
             errorEl.className = 'text-xs font-semibold text-emerald-700';
             errorEl.innerText = "Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé.";
@@ -8609,9 +8609,11 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             tsLoading = new Promise(res => {
                 const sc = document.createElement('script');
                 sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-                sc.async = true; sc.onload = () => res(!!window.turnstile); sc.onerror = () => res(false);
+                // En cas d'échec (connexion lente ou coupée), on oublie l'essai pour pouvoir recommencer
+                const fin = () => { if (!window.turnstile) { tsLoading = null; sc.remove(); } res(!!window.turnstile); };
+                sc.async = true; sc.onload = () => res(!!window.turnstile); sc.onerror = fin;
                 document.head.appendChild(sc);
-                setTimeout(() => res(!!window.turnstile), 8000);
+                setTimeout(fin, 15000);
             });
             return tsLoading;
         }
@@ -8638,7 +8640,12 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         }
         function tsReset() { try { if (tsId !== null && window.turnstile) window.turnstile.reset(tsId); } catch (e) {} tsToken = ''; }
         function tsOpts() { return tsToken ? { captchaToken: tsToken } : {}; }
-        function tsReady() { return tsId === null || !!tsToken; }
+        function tsReady() { return !!tsToken; }
+        function tsWaitMsg() {
+            if (tsId !== null) return "Patientez une seconde : la vérification « je suis humain » n'est pas terminée.";
+            tsShow();
+            return "La vérification « je suis humain » ne s'est pas encore chargée (connexion lente ?). Attendez que la case apparaisse, puis touchez encore le bouton. Si rien n'apparaît, rechargez la page.";
+        }
 
         /* ===== WhatsApp (facultatif) : inscription, profil, bandeau, admin ===== */
         const WA_CODES = [['+509', '🇭🇹 Haïti +509'], ['+1', '🇺🇸🇨🇦 USA / Canada +1'], ['+33', '🇫🇷 France +33'], ['+32', '🇧🇪 Belgique +32'], ['+41', '🇨🇭 Suisse +41'], ['+590', '🇬🇵 Guadeloupe +590'], ['+596', '🇲🇶 Martinique +596'], ['+594', '🇬🇫 Guyane +594'], ['', 'Autre (tape le +indicatif)']];
@@ -8852,7 +8859,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
 
             aideShow();
             if (!email || !password) return showErr("Veuillez remplir tous les champs.");
-            if (!tsReady()) return showErr("Patientez une seconde : la vérification « je suis humain » n'est pas terminée.");
+            if (!tsReady()) return showErr(tsWaitMsg());
             btn.disabled = true;
             try {
                 if (authMode === 'register') {
