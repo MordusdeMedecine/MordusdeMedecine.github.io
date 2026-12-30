@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kit de survie de garde – Mordus de Médecine</title>
+<meta name="description" content="Le Kit de survie de garde, offert à chaque Mordu inscrit au blog.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#d633aa">
+<link rel="icon" href="/icon-192.png">
+<style>
+@font-face{font-family:"Baloo K";src:url(fonts/Baloo2-ExtraBold.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Fredoka K";src:url(fonts/Fredoka-Medium.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Fredoka K";src:url(fonts/Fredoka-SemiBold.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fredoka K";src:url(fonts/Fredoka-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Caveat K";src:url(fonts/Caveat-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--navy:#14255f;--mag:#d633aa;--teal:#26a0a8;--pink:#fde8f6;--line:#d9dce6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fcfbf7 url(img/papier.png);color:var(--navy);font:500 17px/1.45 "Fredoka K",system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:16px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top img{height:44px}
+.top a{color:var(--teal);font-weight:600;text-decoration:none}
+h1,h2{font-family:"Baloo K",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-align:center}
+h1{font-size:2.6rem;margin-top:14px}
+h2{font-size:2rem}
+.hand{font-family:"Caveat K",cursive;font-weight:700}
+.kicker{display:block;text-align:center;color:var(--mag);font-size:1.4rem}
+.sub{display:block;text-align:center;color:var(--teal);font-size:1.45rem;margin:4px 0 0}
+.burst{position:relative;display:inline-block}
+.burst:before,.burst:after{content:"";position:absolute;top:.15em;width:22px;height:36px;background:
+ linear-gradient(var(--mag),var(--mag)) 50% 0/4px 12px no-repeat,
+ linear-gradient(var(--mag),var(--mag)) 0 100%/12px 4px no-repeat;opacity:.85}
+.hero{text-align:center}
+.hero .mascot{position:relative;margin:10px auto 0;max-width:420px}
+.hero .mascot img.b{width:100%;display:block;mix-blend-mode:multiply;-webkit-mask:radial-gradient(closest-side,#000 82%,transparent);mask:radial-gradient(closest-side,#000 82%,transparent)}
+.hero .mascot img.e{position:absolute;top:8%;width:64px}
+.saved{margin:6px auto 0;max-width:460px;text-align:center;font-size:.92rem;color:#4a557a;background:#fff;border:2px dashed var(--teal);border-radius:14px;padding:8px 12px}
+.owner{margin:16px auto 0;max-width:460px;background:rgba(255,255,255,.75);border:3px solid var(--mag);border-radius:24px;padding:12px 18px 16px}
+.owner label{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:6px;font-family:"Caveat K",cursive;font-weight:700;font-size:1.55rem;color:var(--teal);white-space:nowrap}
+.owner input{flex:1;min-width:150px;border:0;outline:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 7 C 30 4, 55 9, 90 6 S 150 4, 185 7 S 250 9, 298 5' fill='none' stroke='%2314255f' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M6 8 C 60 6, 120 9, 180 6 S 260 7, 294 6' fill='none' stroke='%2314255f' stroke-opacity='.35' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 100%/100% 12px no-repeat;font:700 1.8rem/1.2 "Caveat K",cursive;color:var(--navy);padding:0 4px 6px}
+.owner input::placeholder{color:#b9bfd3}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0 6px}
+nav.toc a{background:#fff;border:2px solid var(--mag);border-radius:999px;padding:6px 12px;color:var(--navy);text-decoration:none;font-weight:600;font-size:.95rem}
+section{margin-top:34px;scroll-margin-top:12px}
+.box{background:rgba(255,255,255,.75);border:3px solid var(--mag);border-radius:26px;padding:10px 16px;margin-top:14px;box-shadow:2px 3px 0 rgba(214,51,170,.25)}
+.box.navy{border-color:var(--navy);box-shadow:2px 3px 0 rgba(20,37,95,.25)}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1.5px dashed var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.item input{appearance:none;-webkit-appearance:none;flex:none;width:28px;height:28px;margin:2px 0 0;border:3px solid var(--teal);border-radius:8px;background:#fff;display:grid;place-items:center;cursor:pointer}
+.item input:checked{background:var(--teal)}
+.item input:checked:after{content:"✓";color:#fff;font-weight:700;font-size:18px;line-height:1}
+.item b{display:block;font-weight:600}
+.item .hand{color:var(--teal);font-size:1.25rem;line-height:1.1}
+.item:has(input:checked) b{text-decoration:line-through;text-decoration-color:var(--mag);text-decoration-thickness:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.count{font-weight:700;color:var(--mag)}
+.btn{border:0;border-radius:999px;padding:11px 18px;font:700 1rem "Fredoka K",system-ui,sans-serif;cursor:pointer;background:var(--mag);color:#fff;box-shadow:3px 3px 0 var(--navy);text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;padding:9px 16px}
+.btn.teal{background:var(--teal)}
+.end-line{text-align:center;font-weight:700;margin-top:14px}
+/* listes à cocher qui révèlent un texte */
+.item .w{font-family:"Baloo K";font-size:1.3rem;line-height:1.1}
+.item .g{color:var(--mag);font-size:1.15rem;margin-left:6px}
+.item .def{display:none;margin-top:6px;background:var(--pink);border-radius:12px;padding:8px 10px;font-size:.98rem}
+.item .def.hand{font-size:1.4rem;color:var(--mag);line-height:1.15}
+.item:has(input:checked) .def{display:block}
+.item.rev:has(input:checked) b{text-decoration:none}
+.item .tap{display:block;font-size:.82rem;color:#7a84a6}
+.item:has(input:checked) .tap{display:none}
+.verdict{display:flex;gap:12px;align-items:center;margin-top:12px;background:#fff;border:3px dashed var(--mag);border-radius:20px;padding:12px 14px}
+.verdict img{width:64px;flex:none}
+.verdict b{display:block;font-family:"Baloo K";font-size:1.35rem;line-height:1.1}
+.verdict .hand{color:var(--teal);font-size:1.3rem;line-height:1.15}
+.bar{height:16px;border-radius:999px;background:#eceef4;overflow:hidden;margin-top:12px;border:2px solid var(--navy)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--mag));transition:width .4s}
+.score{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+.score b{font-family:"Baloo K";font-size:1.6rem}
+.score .n{font-family:"Baloo K";font-size:2rem;color:var(--mag)}
+/* bingo */
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
+.bingo button{min-height:84px;border:3px solid var(--navy);border-radius:16px;background:#fff;color:var(--navy);font:600 .78rem/1.15 "Fredoka K",system-ui,sans-serif;padding:5px;cursor:pointer;position:relative;overflow:hidden}
+.bingo button.on{background:var(--pink);border-color:var(--mag)}
+.bingo button.on:after{content:"";position:absolute;inset:14%;border:4px solid var(--mag);border-radius:50%;opacity:.55;transform:rotate(-12deg)}
+.bingo button.free{background:var(--pink);border-color:var(--mag);color:var(--mag)}
+.bingo button.free img{width:34px;display:block;margin:0 auto 2px}
+.bingo button.win{animation:pop .6s ease 2}
+@keyframes pop{50%{transform:scale(1.08)}}
+.bang{display:none;text-align:center;font-family:"Baloo K";font-size:2.2rem;color:var(--mag);margin-top:10px}
+.bang.on{display:block;animation:pop .5s ease 3}
+/* tableau de survie */
+.surv{width:100%;border-collapse:collapse}
+.surv th{color:var(--mag);font-weight:700;font-size:.85rem;line-height:1.1;padding:6px 2px}
+.surv td{padding:10px 2px;border-bottom:1.5px dashed var(--line);vertical-align:middle}
+.surv tr:last-child td{border-bottom:0}
+.surv td.l{display:flex;gap:8px;align-items:center}
+.surv td.l img{width:34px;flex:none}
+.surv td.l b{display:block;font-weight:600;font-size:.98rem;line-height:1.2}
+.surv td.l .hand{color:var(--teal);font-size:1.15rem;line-height:1}
+.surv td.c{text-align:center;width:48px}
+.surv input{appearance:none;-webkit-appearance:none;width:30px;height:30px;border:3px solid var(--teal);border-radius:8px;background:#fff;cursor:pointer;display:inline-grid;place-items:center;margin:0}
+.surv input:checked{background:var(--teal)}
+.surv input:checked:after{content:"✓";color:#fff;font-weight:700;font-size:18px}
+/* diplôme */
+.form label{display:block;font-weight:600;margin-top:10px}
+.form input{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;font:500 1rem "Fredoka K",system-ui,sans-serif;color:var(--navy);background:#fff;margin-top:4px}
+.form input:focus{outline:none;border-color:var(--mag)}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+canvas{width:100%;height:auto;display:block;margin-top:14px;border-radius:14px;box-shadow:0 2px 10px rgba(20,37,95,.15)}
+.note{font-size:.88rem;color:#4a557a;text-align:center;margin-top:8px}
+.fin{text-align:center}
+.compte{text-align:center;background:var(--navy);color:#fff;border-radius:26px;padding:18px 16px;margin-top:16px}
+.compte b{display:block;font-family:"Baloo K";font-size:1.5rem;line-height:1.1}
+.compte p{margin:6px 0 12px}
+.compte .btn{box-shadow:3px 3px 0 var(--teal)}
+.fin img.b{width:70%;max-width:300px;mix-blend-mode:multiply;-webkit-mask:radial-gradient(closest-side,#000 80%,transparent);mask:radial-gradient(closest-side,#000 80%,transparent)}
+.fin .box .item{cursor:default;align-items:center;text-align:left}
+.fin .box .item img{width:46px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:30px}
+.foot img{height:40px}
+.foot span{color:var(--teal);font-weight:600}
+@media (max-width:380px){h1{font-size:2.2rem}h2{font-size:1.75rem}.bingo{gap:5px}.bingo button{font-size:.68rem;padding:4px 3px}.box{padding:8px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="https://mordus2med.com/"><img src="img/logo.jpg" alt="Mordus de Médecine"></a><a href="https://mordus2med.com/">mordus2med.com</a></div>
+
+  <header class="hero">
+    <span class="kicker hand">Offert à chaque Mordu inscrit</span>
+    <h1><span class="burst">Kit de survie</span><br>de garde</h1>
+    <span class="sub hand">Tout ce qu'on ne t'apprend pas à la fac</span>
+    <div class="mascot"><img class="b" src="img/blouse.jpg" alt=""><img class="e" style="left:-2%" src="img/doctoresse-cafe.png" alt=""><img class="e" style="right:-2%" src="img/docteur-telephone.png" alt=""></div>
+    <div class="owner">
+      <label>Ce kit appartient à <input id="tPrenom" maxlength="30" placeholder="ton prénom" autocomplete="given-name"></label>
+      <label>Garde du <input id="tDate" maxlength="30" placeholder="date de ta garde"></label>
+    </div>
+    <p class="saved">Ce que tu coches et ce que tu écris ici reste enregistré sur ce téléphone, même si tu fermes la page.</p>
+  </header>
+
+  <nav class="toc">
+    <a href="#sac">Le sac</a><a href="#dico">Le dictionnaire</a><a href="#bingo">Le bingo</a><a href="#phrases">Les phrases interdites</a><a href="#relais">La fiche de relais</a><a href="#survie">Le tableau de survie</a><a href="#diplome">Le diplôme</a>
+  </nav>
+
+  <section id="sac">
+    <span class="kicker hand">Rubrique 1</span>
+    <h2>Le sac de garde idéal</h2>
+    <span class="sub hand">Coche avant de partir. Pas après.</span>
+    <div class="box" id="sacList"></div>
+    <div class="row"><span class="count" id="sacCount"></span><button class="btn ghost" data-reset="sac">Tout décocher</button></div>
+    <p class="end-line" id="sacDone" hidden>Tout est coché ? Tu es prêt(e). Enfin, presque.</p>
+  </section>
+
+  <section id="dico">
+    <span class="kicker hand">Rubrique 2</span>
+    <h2>Le dictionnaire de garde</h2>
+    <span class="sub hand">Coche un mot pour découvrir sa vraie définition</span>
+    <div class="box" id="dicoList"></div>
+    <div class="row"><span class="count" id="dicoCount"></span><button class="btn ghost" data-reset="dico">Tout cacher</button></div>
+    <p class="end-line">Un mot manque ? Envoie-nous ta définition.</p>
+  </section>
+
+  <section id="bingo">
+    <span class="kicker hand">Rubrique 3</span>
+    <h2>Le bingo de garde</h2>
+    <span class="sub hand">Touche ce qui t'arrive pendant ta nuit</span>
+    <div class="bingo" id="bingoGrid"></div>
+    <div class="bang" id="bang">Bingo !</div>
+    <div class="row"><span class="count" id="bingoCount"></span><button class="btn ghost" data-reset="bingo">Recommencer</button></div>
+    <p class="end-line">Une ligne complète ? Raconte ta nuit sur la page Mordus de Médecine.</p>
+  </section>
+
+  <section id="phrases">
+    <span class="kicker hand">Rubrique 4</span>
+    <h2>Les phrases interdites</h2>
+    <span class="sub hand">Coche celles que tu as déjà dites, et vois ce qui t'attend</span>
+    <div class="box" id="phrasesList"></div>
+    <div class="verdict" id="phrVerdict"></div>
+    <div class="row"><span class="count" id="phrCount"></span><button class="btn ghost" data-reset="phrases">Tout décocher</button></div>
+    <p class="end-line">Nous déclinons toute responsabilité.</p>
+  </section>
+
+  <section id="relais">
+    <span class="kicker hand">Rubrique 5</span>
+    <h2>La fiche de relais</h2>
+    <span class="sub hand">Pour passer la main sans rien oublier</span>
+    <div class="box navy" style="text-align:center">
+      <p>Une page A4 avec deux fiches à remplir à la main : chambre, patient, ce qui s'est passé cette nuit, à surveiller, à faire, et à qui tu as transmis.</p>
+      <a class="btn" href="fiche-de-relais.pdf" download>Télécharger la fiche à imprimer</a>
+      <p class="note">Modèle libre, à adapter. Les procédures de ton service passent toujours avant cette fiche. Elle contient des informations sur tes patients : ne la laisse pas traîner.</p>
+    </div>
+  </section>
+
+  <section id="survie">
+    <span class="kicker hand">Rubrique 6</span>
+    <h2>Ton tableau de survie</h2>
+    <span class="sub hand">Prendre soin de toi, c'est aussi prendre soin d'eux</span>
+    <div class="box"><table class="surv" id="survTable"></table></div>
+    <div class="score"><b>Ton score de survie</b><span class="n" id="survScore">0 / 18</span></div>
+    <div class="bar"><i id="survBar"></i></div>
+    <div class="verdict" id="survVerdict"></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-reset="survie">Nouvelle garde</button></div>
+    <p class="end-line">Une case vide ? Ce n'est pas une faute.<br><span class="hand" style="color:var(--mag);font-size:1.4rem">C'est un rappel pour ta prochaine pause.</span></p>
+  </section>
+
+  <section id="diplome">
+    <span class="kicker hand">Rubrique 7</span>
+    <h2>Le diplôme du survivant</h2>
+    <span class="sub hand">Remplis-le, télécharge-le, partage-le</span>
+    <div class="box navy form">
+      <label>Ton nom<input id="dNom" maxlength="32" placeholder="Dr Mordu" autocomplete="name"></label>
+      <label>La garde du<input id="dDate" maxlength="30" placeholder="vendredi soir au samedi matin"></label>
+      <div class="two">
+        <label>Cafés/cocas bus<input id="dCafe" maxlength="6" inputmode="numeric"></label>
+        <label>Stylos perdus<input id="dStylo" maxlength="6" inputmode="numeric"></label>
+        <label>Appels des admissions<input id="dAppels" maxlength="6" inputmode="numeric"></label>
+        <label>Minutes de vrai sommeil<input id="dSommeil" maxlength="6" inputmode="numeric"></label>
+      </div>
+    </div>
+    <canvas id="dCanvas" width="1080" height="1350" aria-label="Aperçu de ton diplôme"></canvas>
+    <div class="row" style="justify-content:center"><button class="btn" id="dDl">Télécharger mon diplôme</button><button class="btn teal" id="dShare" hidden>Partager</button></div>
+    <p class="note">L'image s'enregistre sur ton téléphone. Elle reste privée tant que tu ne la partages pas.</p>
+  </section>
+
+  <section class="fin">
+    <h2>Bonne garde, Mordu !</h2>
+    <span class="sub hand">Et merci de faire partie de la famille</span>
+    <img class="b" src="img/blouse.jpg" alt="">
+    <div class="compte">
+      <b>Envie de plus de Mordus ?</b>
+      <p>Crée ton compte gratuit et profite des numéros de Mordus de Médecine.</p>
+      <a class="btn" href="https://mordus2med.com/?inscription=kit-de-survie">Créer mon compte gratuit</a>
+    </div>
+    <div class="box">
+      <div class="item"><img src="img/docteur-telephone.png" alt=""><span><b>Envoie Mordus à un collègue de garde</b><span class="hand">il te doit un café ou un coca</span></span></div>
+      <div class="item"><img src="img/doctoresse-parle.png" alt=""><span><b>Un nouvel article chaque mercredi</b><span class="hand">sur le blog mordus2med.com</span></span></div>
+      <div class="item"><img src="img/docteur-pense.png" alt=""><span><b>Raconte ta garde la plus folle</b><span class="hand">sur la page Mordus de Médecine</span></span></div>
+    </div>
+    <div class="row" style="justify-content:center"><button class="btn" id="shareMordus">Envoyer Mordus à un collègue</button><a class="btn ghost" href="https://mordus2med.com/blog/">Lire le blog</a></div>
+  </section>
+
+  <div class="foot"><img src="img/logo.jpg" alt="Mordus de Médecine"><span>mordus2med.com</span></div>
+</div>
+
+<script>
+(function(){
+var KEY = "mordus-kit-survie-v1";
+var SAC = [["Ton téléphone chargé","et le chargeur, avec un câble assez long"],["Deux stylos","un pour toi, un caché. L'autre, on te le prendra."],["Ton stéthoscope","le tien, celui qui a ton nom dessus"],["Une gourde d'eau","pas trois gorgées au lavabo entre deux patients"],["Un vrai repas","pas seulement un paquet de biscuits"],["Un snack de secours","pour le creux de la nuit"],["Un pull ou une veste","la clim de la salle de garde ne négocie pas"],["Brosse à dents et déodorant","pour tes collègues du matin"],["Un petit carnet","pour noter ce que tu devras transmettre"],["Ta bonne humeur","facultative, mais très recommandée"]];
+var DICO = [["Calme","adj.","Mot interdit en garde. Le dire à voix haute fait arriver trois ambulances en dix minutes."],["Pause","n. f.","Légende urbaine de l'hôpital. Plusieurs internes disent en avoir vu une. Aucune preuve à ce jour."],["Cinq minutes","loc.","Unité de temps variable, comprise entre cinq minutes et la fin de la garde."],["Sommeil","n. m.","Notion étudiée en physiologie. Rarement observée chez l'interne de garde."],["Repas","n. m.","Ce qui attend au fond du sac depuis midi, et qu'on mange froid au milieu de la nuit."],["Petit truc rapide","loc.","Demande qui prend 45 minutes, deux examens et un coup de fil au senior."],["À la tournée","loc.","Formule magique qui renvoie tout problème au lendemain matin, au chef."]];
+var BINGO = ["Les urgences appellent pendant ton repas","Quelqu'un dit « c'est calme »","Ton stylo disparaît","Les admissions appellent deux fois de suite","Ton repas refroidit, oublié","« Tu peux regarder un petit truc ? »","Un dossier introuvable","Tu cherches un tensiomètre 10 minutes","Le patient veut voir « le vrai docteur »",null,"L'appareil à ECG tombe en panne","Tu t'endors assis(e), deux minutes","Une famille arrive en pleine nuit","« Je reviens dans cinq minutes »","Tu manges debout","Le senior répond au premier appel (rare)"];
+var FREE = 9;
+var PHRASES = [["« C'est calme ce soir. »","Dernières paroles connues."],["« Je vais pouvoir dormir un peu. »","Le téléphone a entendu."],["« Personne ne m'a appelé(e) depuis une heure. »","Ça vient. Ça vient toujours."],["« Ça ne peut pas être pire. »","Si."],["« Je mange vite fait avant que ça commence. »","Ça commence à la première bouchée."],["« Il ne me reste qu'un patient à voir. »","Les admissions ont d'autres projets."],["« On finira à l'heure. »","Optimisme non validé."],["« Facile, ce cas-là. »","Le cas a entendu, lui aussi."]];
+var SURV = [["doctoresse-cafe","J'ai bu de l'eau","les cafés/les cocas ne comptent pas"],["docteur-soupe","J'ai mangé un vrai repas","assis(e), si possible"],["doctoresse-calme","J'ai fait une vraie pause","même courte"],["docteur-dort","J'ai fermé les yeux un moment","quand la garde le permet"],["doctoresse-telephone","J'ai demandé de l'aide","quand il le fallait"],["docteur-calme","Je suis allé(e) aux toilettes","oui, ça compte"]];
+var COLS = ["Début","Milieu de nuit","Fin"];
+
+// --- sauvegarde : chaque changement est écrit tout de suite dans le navigateur ---
+var st = {sac:[], dico:[], phrases:[], bingo:[], survie:[], diplome:{}, top:{}};
+var storageOK = true;
+try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); for (var k in st) if (o && o[k]) st[k] = o[k]; } } catch (e) { storageOK = false; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { storageOK = false; } }
+window.addEventListener("pagehide", save);
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") save(); });
+if (!storageOK) document.querySelector(".saved").textContent = "Ton navigateur bloque l'enregistrement (navigation privée ?) : tes cases seront perdues si tu fermes la page.";
+
+function el(t, c, h){ var e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+// --- sac ---
+var sacList = document.getElementById("sacList");
+SAC.forEach(function(it, i){
+  var lab = el("label", "item"); var cb = el("input"); cb.type = "checkbox"; cb.checked = st.sac.indexOf(i) > -1;
+  cb.addEventListener("change", function(){ st.sac = st.sac.filter(function(x){ return x !== i; }); if (cb.checked) st.sac.push(i); save(); sacUpd(); });
+  lab.appendChild(cb); lab.appendChild(el("span", "", "<b>" + esc(it[0]) + "</b><span class=\"hand\">" + esc(it[1]) + "</span>"));
+  sacList.appendChild(lab);
+});
+function sacUpd(){ document.getElementById("sacCount").textContent = st.sac.length + " / " + SAC.length + " dans le sac"; document.getElementById("sacDone").hidden = st.sac.length !== SAC.length; }
+sacUpd();
+
+// --- listes qui révèlent un texte quand on coche ---
+function revealList(id, key, data, html, onUpd){
+  var box = document.getElementById(id);
+  data.forEach(function(d, i){
+    var lab = el("label", "item rev"), cb = el("input"); cb.type = "checkbox"; cb.checked = st[key].indexOf(i) > -1;
+    cb.addEventListener("change", function(){ st[key] = st[key].filter(function(x){ return x !== i; }); if (cb.checked) st[key].push(i); save(); onUpd(); });
+    lab.appendChild(cb); lab.appendChild(el("span", "", html(d, i))); box.appendChild(lab);
+  });
+  onUpd();
+}
+function dicoUpd(){ document.getElementById("dicoCount").textContent = st.dico.length + " / " + DICO.length + " mots découverts"; }
+revealList("dicoList", "dico", DICO, function(d){ return "<span class=\"w\">" + esc(d[0]) + "</span><span class=\"g hand\">" + esc(d[1]) + "</span><span class=\"tap\">coche pour lire la définition</span><span class=\"def\">" + esc(d[2]) + "</span>"; }, dicoUpd);
+var PHR_V = [[0, "doctoresse-calme", "Prudence exemplaire", "Ou mémoire très sélective."], [1, "doctoresse-cache-les-yeux", "Imprudent(e), mais encore debout", "Le téléphone a pris note."], [4, "docteur-depassee", "Tu cherches les ennuis", "Avoue, tu aimes quand ça bouge."], [7, "docteur-telephone", "Les admissions te connaissent par ton prénom", "Ta réputation te précède."]];
+function verdict(boxId, tiers, n){ var t = tiers[0]; tiers.forEach(function(x){ if (n >= x[0]) t = x; }); document.getElementById(boxId).innerHTML = "<img src=\"img/" + t[1] + ".png\" alt=\"\"><span><b>" + esc(t[2]) + "</b><span class=\"hand\">" + esc(t[3]) + "</span></span>"; }
+function phrUpd(){ document.getElementById("phrCount").textContent = "Tu en as dit " + st.phrases.length + " sur " + PHRASES.length; verdict("phrVerdict", PHR_V, st.phrases.length); }
+revealList("phrasesList", "phrases", PHRASES, function(d, i){ return "<b>" + (i + 1) + ". " + esc(d[0]) + "</b><span class=\"tap\">coche si tu l'as déjà dite</span><span class=\"def hand\">" + esc(d[1]) + "</span>"; }, phrUpd);
+
+// --- bingo ---
+var grid = document.getElementById("bingoGrid"), cells = [];
+var LINES = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+BINGO.forEach(function(t, i){
+  var b = el("button"); b.type = "button";
+  if (i === FREE) { b.className = "free"; b.innerHTML = "<img src=\"img/doctoresse-calme.png\" alt=\"\">Case gratuite<br><span class=\"hand\" style=\"font-size:.95rem\">ta garde a commencé</span>"; }
+  else { b.textContent = t; b.addEventListener("click", function(){ var k = st.bingo.indexOf(i); if (k > -1) st.bingo.splice(k, 1); else st.bingo.push(i); save(); bingoUpd(true); }); }
+  cells.push(b); grid.appendChild(b);
+});
+var lastWins = -1;
+function bingoUpd(anim){
+  var on = st.bingo.concat([FREE]), wins = 0;
+  cells.forEach(function(c, i){ c.classList.toggle("on", i !== FREE && on.indexOf(i) > -1); c.classList.remove("win"); c.setAttribute("aria-pressed", on.indexOf(i) > -1); });
+  LINES.forEach(function(l){ if (l.every(function(i){ return on.indexOf(i) > -1; })) { wins++; if (anim) l.forEach(function(i){ void cells[i].offsetWidth; cells[i].classList.add("win"); }); } });
+  var bang = document.getElementById("bang"); bang.classList.toggle("on", wins > 0); bang.textContent = wins > 1 ? "Bingo ! × " + wins : "Bingo !";
+  document.getElementById("bingoCount").textContent = st.bingo.length + " / 15 cochées";
+  lastWins = wins;
+}
+bingoUpd(false);
+
+// --- tableau de survie ---
+var tb = document.getElementById("survTable");
+var hr = el("tr"); hr.appendChild(el("th")); COLS.forEach(function(c){ hr.appendChild(el("th", "", esc(c))); }); tb.appendChild(hr);
+SURV.forEach(function(r, i){
+  var tr = el("tr"); tr.appendChild(el("td", "l", "<img src=\"img/" + r[0] + ".png\" alt=\"\"><span><b>" + esc(r[1]) + "</b><span class=\"hand\">" + esc(r[2]) + "</span></span>"));
+  COLS.forEach(function(c, j){
+    var id = i + "-" + j, td = el("td", "c"), cb = el("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", r[1] + " : " + c); cb.checked = st.survie.indexOf(id) > -1;
+    cb.addEventListener("change", function(){ st.survie = st.survie.filter(function(x){ return x !== id; }); if (cb.checked) st.survie.push(id); save(); survUpd(); });
+    td.appendChild(cb); tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+});
+var SURV_V = [[0, "docteur-dort", "Zombie de garde", "Tu as tout donné aux autres. La prochaine case est pour toi."], [5, "doctoresse-depassee", "Survivant(e) en mode économie", "Pas mal pour une nuit pareille. Une pause de plus et tu montes d'un niveau."], [10, "docteur-calme", "Pro de la garde", "Ton corps te dit merci. Tes patients aussi."], [15, "doctoresse-cafe", "Légende de la salle de garde", "Même ton café est jaloux."]];
+function survUpd(){ var n = st.survie.length, t = SURV.length * 3; document.getElementById("survScore").textContent = n + " / " + t; document.getElementById("survBar").style.width = Math.round(n / t * 100) + "%"; verdict("survVerdict", SURV_V, n); }
+survUpd();
+
+// --- remises à zéro ---
+document.querySelectorAll("[data-reset]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var k = b.getAttribute("data-reset");
+    if (!b.dataset.armed) { b.dataset.armed = b.textContent; b.textContent = "Sûr ? Touche encore"; setTimeout(function(){ if (b.dataset.armed) { b.textContent = b.dataset.armed; delete b.dataset.armed; } }, 3000); return; }
+    b.textContent = b.dataset.armed; delete b.dataset.armed;
+    st[k] = []; save();
+    if (k === "sac") { sacList.querySelectorAll("input").forEach(function(c){ c.checked = false; }); sacUpd(); }
+    if (k === "dico") { document.querySelectorAll("#dicoList input").forEach(function(c){ c.checked = false; }); dicoUpd(); }
+    if (k === "phrases") { document.querySelectorAll("#phrasesList input").forEach(function(c){ c.checked = false; }); phrUpd(); }
+    if (k === "survie") { tb.querySelectorAll("input").forEach(function(c){ c.checked = false; }); survUpd(); }
+    if (k === "bingo") bingoUpd(false);
+  });
+});
+
+// --- diplôme ---
+var F = {dNom:"nom", dDate:"date", dCafe:"cafe", dStylo:"stylo", dAppels:"appels", dSommeil:"sommeil"};
+var cv = document.getElementById("dCanvas"), cx = cv.getContext("2d"), bg = new Image(), ready = false;
+bg.onload = function(){ ready = true; draw(); }; bg.src = "img/diplome-fond.png";
+Object.keys(F).forEach(function(id){
+  var inp = document.getElementById(id); inp.value = st.diplome[F[id]] || "";
+  inp.addEventListener("input", function(){ st.diplome[F[id]] = inp.value; save(); draw(); });
+});
+function fit(t, font, size, maxw){ cx.font = font.replace("@", size); while (cx.measureText(t).width > maxw && size > 20) { size -= 2; cx.font = font.replace("@", size); } }
+function draw(){
+  if (!ready) return; var d = st.diplome;
+  cx.drawImage(bg, 0, 0, 1080, 1350); cx.fillStyle = "#14255f"; cx.textAlign = "center"; cx.textBaseline = "alphabetic";
+  if (d.nom) { fit(d.nom, "700 @px 'Caveat K', cursive", 72, 720); cx.fillText(d.nom, 540, 462); }
+  if (d.date) { fit(d.date, "700 @px 'Caveat K', cursive", 54, 500); cx.fillText(d.date, 540, 604); }
+  cx.fillStyle = "#d633aa";
+  [["cafe", 0], ["stylo", 1], ["appels", 2], ["sommeil", 3]].forEach(function(p){ var v = d[p[0]]; if (v) { fit(v, "700 @px 'Caveat K', cursive", 52, 180); cx.fillText(v, 785, 758 + p[1] * 62); } });
+}
+if (document.fonts && document.fonts.load) document.fonts.load("700 40px 'Caveat K'").then(draw, draw);
+function fileName(){ return "diplome-survie-de-garde" + (st.diplome.nom ? "-" + st.diplome.nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".png"; }
+document.getElementById("dDl").addEventListener("click", function(){
+  draw(); cv.toBlob(function(b){ var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, "image/png");
+});
+var shareBtn = document.getElementById("dShare");
+if (navigator.canShare && window.File) {
+  try { if (navigator.canShare({files:[new File([""], "t.png", {type:"image/png"})]})) shareBtn.hidden = false; } catch (e) {}
+}
+shareBtn.addEventListener("click", function(){
+  draw(); cv.toBlob(function(b){ var f = new File([b], fileName(), {type:"image/png"}); navigator.share({files:[f], text:"J'ai survécu à ma garde ! Diplôme signé Mordus de Médecine, mordus2med.com"}).catch(function(){}); }, "image/png");
+});
+
+// --- prénom et date en haut : gardés, et repris dans le diplôme tant qu'il n'a pas été changé ---
+[["tPrenom", "prenom", "nom", "dNom"], ["tDate", "date", "date", "dDate"]].forEach(function(p){
+  var inp = document.getElementById(p[0]); inp.value = st.top[p[1]] || "";
+  inp.addEventListener("input", function(){
+    var old = st.top[p[1]] || "";
+    if (!st.diplome[p[2]] || st.diplome[p[2]] === old) { st.diplome[p[2]] = inp.value; document.getElementById(p[3]).value = inp.value; }
+    st.top[p[1]] = inp.value; save(); draw();
+  });
+});
+
+// --- partager Mordus (vers le blog, pour que le collègue s'inscrive et reçoive son propre kit) ---
+document.getElementById("shareMordus").addEventListener("click", function(){
+  var url = "https://mordus2med.com/blog/", txt = "Je viens de recevoir le Kit de survie de garde de Mordus de Médecine. Inscris-toi au blog pour avoir le tien :";
+  if (navigator.share) navigator.share({title:"Mordus de Médecine", text:txt, url:url}).catch(function(){});
+  else window.open("https://wa.me/?text=" + encodeURIComponent(txt + " " + url), "_blank", "noopener");
+});
+})();
+
+// --- compteur : chaque navigateur qui ouvre le kit compte une fois (visible dans l'admin, Activités par type) ---
+(function(){
+  try {
+    if (/[?&]vit=1/.test(location.search) || localStorage.getItem("mm_kit_compte")) return;
+    var U = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    var mk = function(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function(){ return Math.floor(Math.random() * 16).toString(16); }); };
+    var vis = localStorage.getItem("mm_visitor"); if (!U.test(vis || "")) { vis = mk(); localStorage.setItem("mm_visitor", vis); }
+    var sid = sessionStorage.getItem("mm_sid"); if (!U.test(sid || "")) { sid = mk(); sessionStorage.setItem("mm_sid", sid); }
+    var API = "https://qjrdhdwazoteemhgpclb.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_6ShoQb2xn_yOlvwsU-gmVw__YzvbYOV";
+    var post = function(fn, body){ return fetch(API + fn, { method: "POST", keepalive: true, headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }); };
+    var src = (new URLSearchParams(location.search).get("src") || "direct").slice(0, 40);
+    post("track_session", { p_session: sid, p_visitor: vis, p_device: /Mobi/.test(navigator.userAgent) ? "mobile" : "ordinateur", p_os: "", p_browser: "", p_screen: screen.width + "x" + screen.height, p_lang: navigator.language || "", p_tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), p_referrer: (document.referrer || "").slice(0, 100) })
+      .then(function(){ return post("track_event", { p_session: sid, p_visitor: vis, p_type: "kit_cadeau", p_label: "kit ouvert · " + src }); })
+      .then(function(r){ if (r && r.ok) localStorage.setItem("mm_kit_compte", "1"); })
+      .catch(function(){});
+  } catch (e) {}
+})();
+</script>
+</body></html>
