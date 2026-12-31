@@ -186,7 +186,7 @@ canvas{width:100%;height:auto;display:block;margin-top:14px;border-radius:14px;b
     <span class="sub hand">Pour passer la main sans rien oublier</span>
     <div class="box navy" style="text-align:center">
       <p>Une page A4 avec deux fiches à remplir à la main : chambre, patient, ce qui s'est passé cette nuit, à surveiller, à faire, et à qui tu as transmis.</p>
-      <a class="btn" href="fiche-de-relais.pdf" download>Télécharger la fiche à imprimer</a>
+      <a class="btn" id="relaisDl" href="fiche-de-relais.pdf" download>Télécharger la fiche à imprimer</a>
       <p class="note">Modèle libre, à adapter. Les procédures de ton service passent toujours avant cette fiche. Elle contient des informations sur tes patients : ne la laisse pas traîner.</p>
     </div>
   </section>
@@ -243,6 +243,42 @@ canvas{width:100%;height:auto;display:block;margin-top:14px;border-radius:14px;b
 </div>
 
 <script>
+// --- suivi anonyme de l'usage du kit (admin > stats de visite > Activités par type) ---
+// Une fois par navigateur et par rubrique. Aucun nom, aucune adresse, rien de ce qu'on écrit ne part du téléphone. ?vit=1 ne compte pas.
+window.kitTrack = (function(){
+  var noop = function(){};
+  try {
+    if (/[?&]vit=1/.test(location.search)) return noop;
+    var U = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    var mk = function(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function(){ return Math.floor(Math.random() * 16).toString(16); }); };
+    var API = "https://qjrdhdwazoteemhgpclb.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_6ShoQb2xn_yOlvwsU-gmVw__YzvbYOV";
+    var post = function(fn, body){ return fetch(API + fn, { method: "POST", keepalive: true, headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }); };
+    var DONE = "mm_kit_suivi", pending = {}, sessP = null;
+    var done = function(){ try { return JSON.parse(localStorage.getItem(DONE) || "{}") || {}; } catch (e) { return {}; } };
+    var mark = function(k){ var d = done(); d[k] = 1; try { localStorage.setItem(DONE, JSON.stringify(d)); } catch (e) {} };
+    if (localStorage.getItem("mm_kit_compte") && !done().kit_cadeau) mark("kit_cadeau");
+    var sess = function(){
+      if (sessP) return sessP;
+      var vis = localStorage.getItem("mm_visitor"); if (!U.test(vis || "")) { vis = mk(); localStorage.setItem("mm_visitor", vis); }
+      var sid = sessionStorage.getItem("mm_sid"); if (!U.test(sid || "")) { sid = mk(); sessionStorage.setItem("mm_sid", sid); }
+      sessP = post("track_session", { p_session: sid, p_visitor: vis, p_device: /Mobi/.test(navigator.userAgent) ? "mobile" : "ordinateur", p_os: "", p_browser: "", p_screen: screen.width + "x" + screen.height, p_lang: navigator.language || "", p_tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), p_referrer: (document.referrer || "").slice(0, 100) })
+        .then(function(r){ if (!r.ok) throw new Error("session"); return { sid: sid, vis: vis }; });
+      sessP.catch(function(){ sessP = null; });
+      return sessP;
+    };
+    return function(type, label){
+      try {
+        if (done()[type] || pending[type]) return;
+        pending[type] = 1;
+        sess().then(function(s){ return post("track_event", { p_session: s.sid, p_visitor: s.vis, p_type: type, p_label: String(label || "").slice(0, 120) }); })
+          .then(function(r){ delete pending[type]; if (r && r.ok) { mark(type); if (type === "kit_cadeau") localStorage.setItem("mm_kit_compte", "1"); } })
+          .catch(function(){ delete pending[type]; });
+      } catch (e) {}
+    };
+  } catch (e) { return noop; }
+})();
+</script>
+<script>
 (function(){
 var KEY = "mordus-kit-survie-v1";
 var SAC = [["Ton téléphone chargé","et le chargeur, avec un câble assez long"],["Deux stylos","un pour toi, un caché. L'autre, on te le prendra."],["Ton stéthoscope","le tien, celui qui a ton nom dessus"],["Une gourde d'eau","pas trois gorgées au lavabo entre deux patients"],["Un vrai repas","pas seulement un paquet de biscuits"],["Un snack de secours","pour le creux de la nuit"],["Un pull ou une veste","la clim de la salle de garde ne négocie pas"],["Brosse à dents et déodorant","pour tes collègues du matin"],["Un petit carnet","pour noter ce que tu devras transmettre"],["Ta bonne humeur","facultative, mais très recommandée"]];
@@ -269,7 +305,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&
 var sacList = document.getElementById("sacList");
 SAC.forEach(function(it, i){
   var lab = el("label", "item"); var cb = el("input"); cb.type = "checkbox"; cb.checked = st.sac.indexOf(i) > -1;
-  cb.addEventListener("change", function(){ st.sac = st.sac.filter(function(x){ return x !== i; }); if (cb.checked) st.sac.push(i); save(); sacUpd(); });
+  cb.addEventListener("change", function(){ st.sac = st.sac.filter(function(x){ return x !== i; }); if (cb.checked) { st.sac.push(i); kitTrack("kit_sac", "sac de garde"); } save(); sacUpd(); });
   lab.appendChild(cb); lab.appendChild(el("span", "", "<b>" + esc(it[0]) + "</b><span class=\"hand\">" + esc(it[1]) + "</span>"));
   sacList.appendChild(lab);
 });
@@ -281,7 +317,7 @@ function revealList(id, key, data, html, onUpd){
   var box = document.getElementById(id);
   data.forEach(function(d, i){
     var lab = el("label", "item rev"), cb = el("input"); cb.type = "checkbox"; cb.checked = st[key].indexOf(i) > -1;
-    cb.addEventListener("change", function(){ st[key] = st[key].filter(function(x){ return x !== i; }); if (cb.checked) st[key].push(i); save(); onUpd(); });
+    cb.addEventListener("change", function(){ st[key] = st[key].filter(function(x){ return x !== i; }); if (cb.checked) { st[key].push(i); kitTrack(key === "dico" ? "kit_dico" : "kit_phrases", key === "dico" ? "dictionnaire de garde" : "phrases interdites"); } save(); onUpd(); });
     lab.appendChild(cb); lab.appendChild(el("span", "", html(d, i))); box.appendChild(lab);
   });
   onUpd();
@@ -299,7 +335,7 @@ var LINES = [[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13]
 BINGO.forEach(function(t, i){
   var b = el("button"); b.type = "button";
   if (i === FREE) { b.className = "free"; b.innerHTML = "<img src=\"img/doctoresse-calme.png\" alt=\"\">Case gratuite<br><span class=\"hand\" style=\"font-size:.95rem\">ta garde a commencé</span>"; }
-  else { b.textContent = t; b.addEventListener("click", function(){ var k = st.bingo.indexOf(i); if (k > -1) st.bingo.splice(k, 1); else st.bingo.push(i); save(); bingoUpd(true); }); }
+  else { b.textContent = t; b.addEventListener("click", function(){ var k = st.bingo.indexOf(i); if (k > -1) st.bingo.splice(k, 1); else { st.bingo.push(i); kitTrack("kit_bingo", "bingo de garde"); } save(); bingoUpd(true); }); }
   cells.push(b); grid.appendChild(b);
 });
 var lastWins = -1;
@@ -309,6 +345,7 @@ function bingoUpd(anim){
   LINES.forEach(function(l){ if (l.every(function(i){ return on.indexOf(i) > -1; })) { wins++; if (anim) l.forEach(function(i){ void cells[i].offsetWidth; cells[i].classList.add("win"); }); } });
   var bang = document.getElementById("bang"); bang.classList.toggle("on", wins > 0); bang.textContent = wins > 1 ? "Bingo ! × " + wins : "Bingo !";
   document.getElementById("bingoCount").textContent = st.bingo.length + " / 15 cochées";
+  if (anim && wins > 0) kitTrack("kit_bingo_gagne", "bingo complété");
   lastWins = wins;
 }
 bingoUpd(false);
@@ -320,13 +357,15 @@ SURV.forEach(function(r, i){
   var tr = el("tr"); tr.appendChild(el("td", "l", "<img src=\"img/" + r[0] + ".png\" alt=\"\"><span><b>" + esc(r[1]) + "</b><span class=\"hand\">" + esc(r[2]) + "</span></span>"));
   COLS.forEach(function(c, j){
     var id = i + "-" + j, td = el("td", "c"), cb = el("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", r[1] + " : " + c); cb.checked = st.survie.indexOf(id) > -1;
-    cb.addEventListener("change", function(){ st.survie = st.survie.filter(function(x){ return x !== id; }); if (cb.checked) st.survie.push(id); save(); survUpd(); });
+    cb.addEventListener("change", function(){ st.survie = st.survie.filter(function(x){ return x !== id; }); if (cb.checked) { st.survie.push(id); kitTrack("kit_survie", "tableau de survie"); } save(); survUpd(true); });
     td.appendChild(cb); tr.appendChild(td);
   });
   tb.appendChild(tr);
 });
 var SURV_V = [[0, "docteur-dort", "Zombie de garde", "Tu as tout donné aux autres. La prochaine case est pour toi."], [5, "doctoresse-depassee", "Survivant(e) en mode économie", "Pas mal pour une nuit pareille. Une pause de plus et tu montes d'un niveau."], [10, "docteur-calme", "Pro de la garde", "Ton corps te dit merci. Tes patients aussi."], [15, "doctoresse-cafe", "Légende de la salle de garde", "Même ton café est jaloux."]];
-function survUpd(){ var n = st.survie.length, t = SURV.length * 3; document.getElementById("survScore").textContent = n + " / " + t; document.getElementById("survBar").style.width = Math.round(n / t * 100) + "%"; verdict("survVerdict", SURV_V, n); }
+var SURV_T = ["kit_v_zombie", "kit_v_economie", "kit_v_pro", "kit_v_legende"];
+function survUpd(user){ var n = st.survie.length, t = SURV.length * 3; document.getElementById("survScore").textContent = n + " / " + t; document.getElementById("survBar").style.width = Math.round(n / t * 100) + "%"; verdict("survVerdict", SURV_V, n);
+  if (user && n > 0) SURV_V.forEach(function(v, i){ if (n >= v[0]) kitTrack(SURV_T[i], v[2] + " (" + n + "/" + t + ")"); }); }
 survUpd();
 
 // --- remises à zéro ---
@@ -364,14 +403,14 @@ function draw(){
 if (document.fonts && document.fonts.load) document.fonts.load("700 40px 'Caveat K'").then(draw, draw);
 function fileName(){ return "diplome-survie-de-garde" + (st.diplome.nom ? "-" + st.diplome.nom.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") : "") + ".png"; }
 document.getElementById("dDl").addEventListener("click", function(){
-  draw(); cv.toBlob(function(b){ var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, "image/png");
+  draw(); kitTrack("kit_diplome_dl", "diplôme téléchargé"); cv.toBlob(function(b){ var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = fileName(); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, "image/png");
 });
 var shareBtn = document.getElementById("dShare");
 if (navigator.canShare && window.File) {
   try { if (navigator.canShare({files:[new File([""], "t.png", {type:"image/png"})]})) shareBtn.hidden = false; } catch (e) {}
 }
 shareBtn.addEventListener("click", function(){
-  draw(); cv.toBlob(function(b){ var f = new File([b], fileName(), {type:"image/png"}); navigator.share({files:[f], text:"J'ai survécu à ma garde ! Diplôme signé Mordus de Médecine, mordus2med.com"}).catch(function(){}); }, "image/png");
+  draw(); cv.toBlob(function(b){ var f = new File([b], fileName(), {type:"image/png"}); navigator.share({files:[f], text:"J'ai survécu à ma garde ! Diplôme signé Mordus de Médecine, mordus2med.com"}).then(function(){ kitTrack("kit_diplome_partage", "diplôme partagé"); }).catch(function(){}); }, "image/png");
 });
 
 // --- prénom et date en haut : gardés, et repris dans le diplôme tant qu'il n'a pas été changé ---
@@ -392,21 +431,15 @@ document.getElementById("shareMordus").addEventListener("click", function(){
 });
 })();
 
-// --- compteur : chaque navigateur qui ouvre le kit compte une fois (visible dans l'admin, Activités par type) ---
+// --- compteur : chaque navigateur qui ouvre le kit compte une fois, puis une fois s'il revient un autre jour ---
 (function(){
   try {
-    if (/[?&]vit=1/.test(location.search) || localStorage.getItem("mm_kit_compte")) return;
-    var U = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-    var mk = function(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, function(){ return Math.floor(Math.random() * 16).toString(16); }); };
-    var vis = localStorage.getItem("mm_visitor"); if (!U.test(vis || "")) { vis = mk(); localStorage.setItem("mm_visitor", vis); }
-    var sid = sessionStorage.getItem("mm_sid"); if (!U.test(sid || "")) { sid = mk(); sessionStorage.setItem("mm_sid", sid); }
-    var API = "https://qjrdhdwazoteemhgpclb.supabase.co/rest/v1/rpc/", KEY = "sb_publishable_6ShoQb2xn_yOlvwsU-gmVw__YzvbYOV";
-    var post = function(fn, body){ return fetch(API + fn, { method: "POST", keepalive: true, headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) }); };
-    var src = (new URLSearchParams(location.search).get("src") || "direct").slice(0, 40);
-    post("track_session", { p_session: sid, p_visitor: vis, p_device: /Mobi/.test(navigator.userAgent) ? "mobile" : "ordinateur", p_os: "", p_browser: "", p_screen: screen.width + "x" + screen.height, p_lang: navigator.language || "", p_tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""), p_referrer: (document.referrer || "").slice(0, 100) })
-      .then(function(){ return post("track_event", { p_session: sid, p_visitor: vis, p_type: "kit_cadeau", p_label: "kit ouvert · " + src }); })
-      .then(function(r){ if (r && r.ok) localStorage.setItem("mm_kit_compte", "1"); })
-      .catch(function(){});
+    document.getElementById("relaisDl").addEventListener("click", function(){ kitTrack("kit_relais", "fiche de relais téléchargée"); });
+    if (/[?&]vit=1/.test(location.search)) return;
+    kitTrack("kit_cadeau", "kit ouvert · " + (new URLSearchParams(location.search).get("src") || "direct").slice(0, 40));
+    var d = new Date(), today = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), first = localStorage.getItem("mm_kit_jour");
+    if (!first) localStorage.setItem("mm_kit_jour", today);
+    else if (first !== today) kitTrack("kit_retour", "revenu un autre jour");
   } catch (e) {}
 })();
 </script>
