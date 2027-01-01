@@ -12492,6 +12492,61 @@ window.addEventListener('load',function(){if(location.hash==='#concours')setTime
 <div id="cht-tabs" style="position:relative"><button type="button" id="cht-tab-red" class="on" onclick="chtTab('red')">🩺 Rédaction<span class="cht-sd" id="cht-red-sd"></span></button><button type="button" id="cht-tab-live" onclick="chtTab('live')">🛋️ Le Dortoir<span id="cht-on-n"></span></button></div><div id="cht-tour"><div class="card"><div class="dots" id="cht-tour-d"></div><b id="cht-tour-t"></b><p id="cht-tour-p"></p><label id="cht-tour-off"><input type="checkbox" id="cht-tour-skip" onchange="chtTourOff(this.checked)"> Ne plus afficher ce tutoriel</label><div class="row"><button type="button" class="skip" onclick="chtTourEnd()">Passer</button><button type="button" class="go" id="cht-tour-b" onclick="chtTourNext()">Suivant</button></div></div></div><div id="cht-note"></div><div id="cht-msgs"></div><div id="cht-chips"></div>
 <div id="cht-leave"><b style="font-size:12px;color:#92400e">✉️ Laissez-nous votre courriel et votre message</b><div style="font-size:11px;color:#92400e;margin-top:2px">📬 Pensez à vérifier vos courriels indésirables (spam / junk) au cas où notre réponse s’y glisserait.</div><input id="cht-lem" type="email" maxlength="120" placeholder="Votre courriel" autocomplete="email"><textarea id="cht-lms" rows="3" maxlength="900" placeholder="Votre message"></textarea><div class="row"><button type="button" style="background:#f59e0b;color:#fff" onclick="chtLeave()">Envoyer</button><button type="button" style="background:#e2e8f0;color:#334155" onclick="chtLeaveShow(false)">Annuler</button></div></div>
 <div id="cht-games" aria-label="Jeux de société"></div><form id="cht-form" onsubmit="chtFormSubmit(event)"><div id="cht-stk"></div><button type="button" id="cht-stk-btn" aria-label="Émojis et stickers" onclick="chtStkToggle()">😊</button><button type="button" id="cht-gm-btn" aria-label="Jeux de société (version bêta)" title="Jeux de société · bêta" onclick="chtGmOpen()">🎲</button><input id="cht-in" maxlength="300" autocomplete="off" placeholder="Décrivez vos symptômes… ou votre question"><button aria-label="Envoyer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l-2-2M21 3l-3 3M17 7L7 17l-3 1 1-3L15 5zM14 8l2 2M3 21l3-3M10 14l-2-2"/></svg></button></form></div>
+<style id="fete-hti-css">
+/* Fête de l'Indépendance (1er et 2 janvier) : décor du Chat. S'active seulement avec html.fete-hti (script ci-dessous). */
+html.fete-hti #cht-panel .cht-ph:not(#zz){background:linear-gradient(120deg,#00209F,#D21034)!important}
+html.fete-hti #cht-tabs:not(#zz):not(#zy){background:#eef2ff!important}
+html.fete-hti #cht-tabs:not(#zz):not(#zy) button:not(.neon){background:#fff!important;color:#00209F!important;border-color:#c7d2fe!important;text-shadow:none!important;box-shadow:none!important}
+html.fete-hti #cht-tabs:not(#zz):not(#zy) button.on:not(.neon){background:linear-gradient(135deg,#00209F,#D21034)!important;color:#fff!important;border-color:#00209F!important}
+html.fete-hti #cht-note:not(#zz):not(.off){background:#e0e7ff!important;color:#1e3a8a!important}
+html.fete-hti #cht-msgs:not(#zz){background-color:#f8faff!important;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22320%22 height=%22320%22 viewBox=%220 0 320 320%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 stroke-width=%222%22%3E%3Cg stroke=%22%2300209F%22 opacity=%22.34%22%3E%3Cg transform=%22translate(62 72)%22%3E%3Ccircle cx=%22-14%22 cy=%22-40%22 r=%223%22/%3E%3Ccircle cx=%2214%22 cy=%22-40%22 r=%223%22/%3E%3Cpath d=%22M-14 -37V-16C-14 4 14 4 14 -16V-37%22/%3E%3Cpath d=%22M0 2V16C0 34 26 42 34 27%22/%3E%3Ccircle cx=%2234%22 cy=%2218%22 r=%229%22/%3E%3Ccircle cx=%2234%22 cy=%2218%22 r=%223.5%22/%3E%3C/g%3E%3Cg transform=%22translate(252 62)%22%3E%3Cpath d=%22M-7 -34V-10L-24 22C-27 29 -23 34 -16 34H16C23 34 27 29 24 22L7 -10V-34%22/%3E%3Cpath d=%22M-10 -34H10%22/%3E%3Cpath d=%22M-19 12C-10 16 -4 8 4 12S16 14 21 12%22/%3E%3Ccircle cx=%22-4%22 cy=%2224%22 r=%222.2%22/%3E%3Ccircle cx=%228%22 cy=%2220%22 r=%221.6%22/%3E%3Ccircle cx=%222%22 cy=%22-2%22 r=%221.8%22/%3E%3C/g%3E%3Cg transform=%22translate(294 156) rotate(18)%22%3E%3Cpath d=%22M-5 24V-35a5 5 0 0 1 10 0V24a10 10 0 1 1-10 0Z%22/%3E%3Cpath d=%22M5 -28h5M5 -20h5M5 -12h5M5 -4h5M5 4h5%22/%3E%3Ccircle cx=%220%22 cy=%2230%22 r=%224%22/%3E%3Cpath d=%22M0 26V2%22/%3E%3C/g%3E%3Cg transform=%22translate(266 268)%22%3E%3Cpath d=%22M-14 -30L-4 -38L8 -14L-2 -8Z%22/%3E%3Cpath d=%22M-8 -41L0 -46%22/%3E%3Cpath d=%22M-2 -8L-6 2%22/%3E%3Cpath d=%22M-20 12H8%22/%3E%3Cpath d=%22M-22 32H22%22/%3E%3Cpath d=%22M8 32C32 32 34 -6 10 -18%22/%3E%3Ccircle cx=%2216%22 cy=%226%22 r=%224%22/%3E%3Cpath d=%22M-12 12V32M2 12V32%22/%3E%3C/g%3E%3Cg transform=%22translate(122 128) rotate(24)%22%3E%3Cpath d=%22M-6 -34V20a6 6 0 0 0 12 0V-34%22/%3E%3Cpath d=%22M-9 -34H9%22/%3E%3Cpath d=%22M-6 0H6%22/%3E%3Ccircle cx=%221%22 cy=%2210%22 r=%221.6%22/%3E%3Ccircle cx=%22-2%22 cy=%22-8%22 r=%221.4%22 opacity=%220%22/%3E%3C/g%3E%3C/g%3E%3Cg stroke=%22%23D21034%22 opacity=%22.32%22%3E%3Cg transform=%22translate(176 170) rotate(-35)%22%3E%3Crect x=%22-30%22 y=%22-8%22 width=%2256%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M-18 -8v5M-8 -8v5M2 -8v5M12 -8v5%22/%3E%3Cpath d=%22M-30 -13V13%22/%3E%3Cpath d=%22M-30 0H-46M-48 -8V8%22/%3E%3Cpath d=%22M26 -4H34V4H26%22/%3E%3Cpath d=%22M34 0H64%22/%3E%3Cpath d=%22M-26 3H-14%22 opacity=%220%22/%3E%3C/g%3E%3Cg transform=%22translate(62 186) rotate(-30)%22%3E%3Crect x=%22-28%22 y=%22-11%22 width=%2256%22 height=%2222%22 rx=%2211%22/%3E%3Cpath d=%22M0 -11V11%22/%3E%3Cpath d=%22M-20 -5h8%22/%3E%3C/g%3E%3Cg transform=%22translate(82 266)%22%3E%3Cpath d=%22M0 16C-30 -2 -18 -26 0 -10C18 -26 30 -2 0 16Z%22/%3E%3Cpath d=%22M-44 6H-16L-9 -6L-1 16L7 -12L13 6H44%22 opacity=%22.9%22/%3E%3C/g%3E%3Cg transform=%22translate(224 110)%22%3E%3Cpath d=%22M-4 -12H4V-4H12V4H4V12H-4V4H-12V-4H-4Z%22/%3E%3C/g%3E%3C/g%3E%3Cg stroke=%22%2300209F%22 opacity=%22.3%22%3E%3Cg transform=%22translate(184 288) rotate(-15)%22%3E%3Crect x=%22-34%22 y=%22-11%22 width=%2268%22 height=%2222%22 rx=%2211%22/%3E%3Crect x=%22-12%22 y=%22-11%22 width=%2224%22 height=%2222%22/%3E%3Cpath d=%22M-4 -4h0M4 -4h0M-4 4h0M4 4h0%22 stroke-width=%223%22/%3E%3C/g%3E%3Cg transform=%22translate(146 12) scale(.8)%22%3E%3Cpath d=%22M18 160c-8-8-4-22 8-22 6 0 8 3 12 3s6-3 12-3c12 0 16 14 8 22-4 6-4 20-8 30-3 7-7 2-8-6-1-6-2-8-4-8s-3 2-4 8c-1 8-5 13-8 6-4-10-4-24-8-30z%22 transform=%22translate(-6 -135)%22/%3E%3C/g%3E%3Cpath d=%22M20 118v12M14 124h12%22/%3E%3Cpath d=%22M304 96v10M299 101h10%22/%3E%3Cpath d=%22M20 306v10M15 311h10%22/%3E%3C/g%3E%3Cg stroke=%22%23D21034%22 opacity=%22.24%22%3E%3Ccircle cx=%2224%22 cy=%22236%22 r=%223%22/%3E%3Ccircle cx=%22122%22 cy=%22212%22 r=%222.4%22/%3E%3Ccircle cx=%22214%22 cy=%22226%22 r=%222.6%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%223%22/%3E%3C/g%3E%3C/svg%3E")!important;background-size:320px 320px!important}
+html.fete-hti #cht-form:not(#zz){border-top-color:#c7d2fe!important}
+html.fete-hti #cht-form:not(#zz) input{border-color:#c7d2fe!important;background:#f5f7ff!important}
+html.fete-hti #cht-form:not(#zz) > button[aria-label="Envoyer"]{background:linear-gradient(135deg,#00209F,#D21034)!important;box-shadow:0 3px 0 #0a1a6e!important}
+html.fete-hti #cht-form:not(#zz) > button[aria-label="Envoyer"] svg{stroke:#fff!important}
+html.fete-hti #cht-panel:not(#zz) .cht-m.me .cht-bub,html.fete-hti #cht-panel:not(#zz) .cht-lv.me .cht-bub{background:#00209F!important;border-color:#00209F!important;box-shadow:0 2px 0 #0a1a6e!important;color:#fff!important}
+html.fete-hti #cht-fab:not(#zz){background:linear-gradient(135deg,#00209F,#D21034)!important;box-shadow:0 6px 18px rgba(0,32,159,.4)!important}
+html.fete-hti #cht-fab:not(#zz)::before{border-color:#D21034!important}
+#cht-fab .fh-fl,#cht-fab .fh-bol{display:none;position:absolute;pointer-events:none}
+html.fete-hti #cht-fab .fh-fl{display:block;top:-11px;right:-12px;width:30px;height:18px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.3);transform:rotate(12deg)}
+html.fete-hti #cht-fab .fh-bol{display:block;bottom:-6px;left:-18px;width:36px;height:31px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+#fete-hti-top{display:none}
+html.fete-hti #fete-hti-top{display:block;position:relative;padding:14px 12px 6px;background:#f8faff url("data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2215%22 viewBox=%220 0 40 15%22%3E%3Cpath d=%22M0 1.5H40%22 stroke=%22%2394a3b8%22 stroke-width=%221%22/%3E%3Cpath d=%22M2 1.5H18L10 14Z%22 fill=%22%2300209F%22/%3E%3Cpath d=%22M22 1.5H38L30 14Z%22 fill=%22%23D21034%22/%3E%3C/svg%3E") repeat-x 0 0/40px 15px;flex-shrink:0}
+#fete-hti-top .fh-ord{background:#fffdf5;border:2px solid #fcd34d;border-radius:14px;box-shadow:0 3px 0 #e2e8f0;padding:8px 12px 8px;color:#14213D;font-size:12px}
+#fete-hti-top .fh-h{display:flex;align-items:center;gap:6px;font-weight:800;color:#92400e;font-size:12.5px;cursor:pointer;user-select:none}
+#fete-hti-top .fh-h i{display:inline-block;width:22px;height:13px;background:linear-gradient(#00209F 50%,#D21034 50%);border-radius:2px;flex-shrink:0}
+#fete-hti-top .fh-h span{flex:1}
+#fete-hti-top .fh-h b{font-size:14px;color:#92400e;line-height:1;padding:0 2px}
+#fete-hti-top .fh-b{display:flex;gap:10px;align-items:center;margin-top:6px}
+#fete-hti-top .fh-b img{width:74px;height:64px;flex-shrink:0}
+#fete-hti-top .fh-b strong{display:block;font-size:14px;margin-bottom:1px}
+#fete-hti-top .fh-b div{line-height:1.35;color:#334155}
+#fete-hti-top .fh-e{margin-top:4px;font-weight:800;color:#D21034;font-size:11.5px}
+#fete-hti-top .fh-s{text-align:right;font:700 12px Georgia,serif;color:#475569}
+#fete-hti-top.plie .fh-b,#fete-hti-top.plie .fh-e,#fete-hti-top.plie .fh-s{display:none}
+</style>
+<script id="fete-hti-js">
+/* Fête de l'Indépendance : le décor du Chat s'affiche jusqu'à la fin du 2 janvier 2027 (heure d'Haïti), puis plus rien. */
+(function(){
+  if (Date.now() >= Date.UTC(2027, 0, 3, 5, 0, 0)) return;
+  document.documentElement.classList.add('fete-hti');
+  var fab = document.getElementById('cht-fab');
+  if (fab) fab.insertAdjacentHTML('beforeend', '<img class="fh-fl" src="/fete-independance/drapeau.svg" alt=""><img class="fh-bol" src="/fete-independance/joumou.svg" alt="">');
+  var note = document.getElementById('cht-note');
+  if (!note) return;
+  var d = document.createElement('div'); d.id = 'fete-hti-top';
+  d.innerHTML = '<div class="fh-ord"><div class="fh-h" role="button" tabindex="0" aria-label="Replier ou déplier l\'ordonnance"><i></i><span>📌 Ordonnance du 1er janvier</span><b>–</b></div>'
+    + '<div class="fh-b"><img src="/fete-independance/joumou.svg" alt="Bol de soupe joumou"><div><strong>℞ Soupe joumou</strong>1 bol toutes les 4 heures, à renouveler jusqu\'au 2. Sans ordonnance pour la 2e portion.</div></div>'
+    + '<div class="fh-e">Effet secondaire connu : fierté nationale 🇭🇹</div><div class="fh-s">Dr Raamyah, de garde</div></div>';
+  note.parentNode.insertBefore(d, note.nextSibling);
+  var h = d.querySelector('.fh-h'), k = 'mm_fete_ord_plie';
+  function paint(p){ d.classList.toggle('plie', p); h.querySelector('b').textContent = p ? '+' : '–'; }
+  try { paint(localStorage.getItem(k) === '1'); } catch (e) {}
+  function tog(){ var p = !d.classList.contains('plie'); paint(p); try { localStorage.setItem(k, p ? '1' : '0'); } catch (e) {} }
+  h.addEventListener('click', tog);
+  h.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+})();
+</script>
 <style>
 #cht-games{--gt:#c026d3;--ga:#c026d3;--gat:#fff;--gi:#14213D;--gsh:#14b8a6;--gsel:#fbbf24;--gxa:#c026d3;--gxb:#0d9488}
 html[data-skin="lav"][data-pal="paille"] #cht-games{--gt:#A8482A;--ga:#A8482A;--gat:#FFF8E1;--gi:#2E2A27;--gsh:#E8C9A0;--gsel:#EED98A;--gxa:#A8482A;--gxb:#2E2A27}
