@@ -8315,7 +8315,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         async function loadSlides() {
             const { data, error } = await sb.from('carousel_slides').select('*').eq('visible', true).order('sort').order('id');
             if (!error) {
-                carouselSlides = (data || []).map(r => ({ badge: r.badge || '', title: r.title || '', description: r.description || '', image: r.image || '', ctaText: r.cta_text || '', ctaTarget: r.cta_target || 'numeros' }));
+                carouselSlides = (data || []).map(r => ({ badge: r.badge || '', title: r.title || '', description: r.description || '', image: r.image || '', ctaText: r.cta_text || '', ctaTarget: r.cta_target || 'numeros', duration: r.duration_s || 0 }));
             } else { carouselSlides = []; if (!loadSlides._retry) { loadSlides._retry = 1; setTimeout(loadSlides, 3000); } }
             if (currentSlide >= carouselSlides.length) currentSlide = 0;
             renderCarousel();
@@ -8328,6 +8328,7 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
         let slideVidDone = true;
         function isVideoUrl(u) { return /\.(mp4|webm|m4v)(\?[^#]*)?(#.*)?$/i.test(String(u || '')); }
         function renderCarousel() {
+            slideElapsed = 0;
             const container = document.getElementById('carousel-container');
             const dotsContainer = document.getElementById('carousel-dots');
             const hero = document.getElementById('hero-banner');
@@ -8383,7 +8384,8 @@ Cette politique peut évoluer ; la date de mise à jour figure en haut de cette 
             renderCarousel();
         }
 
-        setInterval(() => { if (!slideVidDone) return; nextSlide(); }, 6000);
+        var slideElapsed = 0;
+        setInterval(() => { if (!slideVidDone) return; slideElapsed++; const cs = carouselSlides[currentSlide]; if (slideElapsed >= ((cs && cs.duration) || 6)) nextSlide(); }, 1000);
 
         const issues = [];
 
